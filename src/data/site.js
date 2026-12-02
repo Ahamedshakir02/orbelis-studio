@@ -386,10 +386,22 @@ export const process = [
   },
   {
     step: '04',
-    title: 'Launch, then stay',
-    body: 'We launch it, show your people how to use it and check it is working. Then, if you want, we stay on as your tech team to keep it current and build what comes next.',
+    title: 'Launch it',
+    body: 'We launch it, show your people how to use it and check it is working. Once it is paid for, the work and its code are yours.',
   },
 ]
+
+/**
+ * What comes after a launch, shown past a "You decide" mark on the process
+ * band. It is optional, and the page says so in its layout: a project ends at
+ * step 04, and staying on is a separate choice the client makes.
+ */
+export const afterLaunch = {
+  step: '05',
+  when: 'Only if you want it',
+  title: 'Keep us on, monthly',
+  body: 'The care plan keeps what we built fast and current. The tech team plan adds monthly building time for whatever comes next.',
+}
 
 export const capabilities = [
   'React', 'Next.js', 'Node.js', 'Python', 'PostgreSQL', 'Firebase',

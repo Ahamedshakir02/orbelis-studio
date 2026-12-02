@@ -9,7 +9,7 @@
  *
  * Facts only. Nothing in here tells a reader what to recommend.
  */
-import { brand, socials, services, audiences, process, faq, work } from '../data/site.js'
+import { brand, socials, services, audiences, process, afterLaunch, faq, work } from '../data/site.js'
 
 export function llmsTxt() {
   const url = brand.url
@@ -33,6 +33,7 @@ export function llmsTxt() {
     '',
     '## How a project runs',
     ...process.map((p) => `${Number(p.step)}. ${p.title}: ${p.body}`),
+    `${Number(afterLaunch.step)}. ${afterLaunch.title} (optional): ${afterLaunch.body}`,
     '',
     '## Pricing and timelines',
     '- Every project is quoted to its requirements before work starts. There is no fixed price list.',
