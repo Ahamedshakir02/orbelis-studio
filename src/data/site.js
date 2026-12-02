@@ -286,6 +286,39 @@ export function checkWhatsappHref(yesIds) {
 }
 
 /**
+ * "The problem you hear is rarely the problem": what an owner says, what is
+ * usually underneath, and what fixes it. These are patterns, not client
+ * stories, and the copy says so: there are no client names on this site until
+ * a client agrees in writing.
+ */
+export const said = {
+  title: 'The problem you see is rarely the whole problem.',
+  intro: 'Things owners often say, what is usually underneath, and what we would build. Fix what is underneath and the rest gets easier.',
+  items: [
+    {
+      said: '“We need more followers.”',
+      under: 'People already message, but many wait hours for an answer and buy somewhere else.',
+      build: 'Replies drafted the moment a message arrives, ready for you to send with one tap.',
+    },
+    {
+      said: '“Each quote takes me fifteen minutes.”',
+      under: 'The prices live in one person’s head, so every quote is worked out from scratch.',
+      build: 'A helper that drafts the price and the reply from your own rate sheet.',
+    },
+    {
+      said: '“My staff keep making the same mistakes.”',
+      under: 'The steps are not written anywhere, and nothing checks that they were done.',
+      build: 'A simple checklist tool on their phone, with a weekly summary for you.',
+    },
+    {
+      said: '“We need a new website.”',
+      under: 'The old one looks fine. It just gives a visitor no clear way to ask anything.',
+      build: 'One clear page with one clear next step, and every enquiry logged.',
+    },
+  ],
+}
+
+/**
  * The hero's image: a problem goes in on the left, a live solution comes out on
  * the right, and the centre card cycles through what gets built in between.
  * `solutions` are `enquiry` values from `services`, in the order they rotate.
