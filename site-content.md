@@ -17,7 +17,7 @@ Every piece of copy on the Orbelis website, in page order, generated from the si
 
 We work inside your business like your own tech team. We learn how you run, build what you need, and stay until it works.
 
-*Buttons:* Book a free consultation · See the services
+*Buttons:* Book a free consultation · Take the 1-minute check
 
 *Menu button:* Free consultation · *Phone bar:* Book a free consultation
 
@@ -51,7 +51,35 @@ Re-entering data between forms, spreadsheets and WhatsApp. Answering the same qu
 
 ---
 
-## 3. Services
+## 3. 1-minute check
+
+### Which of these sounds like your week?
+
+Six quick questions. Tap yes or no, and see what would help.
+
+One card at a time, Yes or No (or swipe). The result lists each yes with what would help, and a button that writes the yeses into a WhatsApp message.
+
+**1. Do you answer the same questions on WhatsApp every day?**  
+If yes, the result says: *I answer the same questions every day* → An assistant that answers the common questions for you, at any hour.
+
+**2. Do new enquiries wait more than an hour for a reply?**  
+If yes, the result says: *New enquiries wait more than an hour* → Enquiries answered and logged the moment they arrive.
+
+**3. Do you type the same details into more than one place?**  
+If yes, the result says: *I type the same details into more than one place* → Your forms, sheets and WhatsApp connected, so details are entered once.
+
+**4. Do you lose track of who still owes you a reply or a payment?**  
+If yes, the result says: *I lose track of who owes me a reply or a payment* → Follow-ups that go out on time, without anyone having to remember.
+
+**5. Does your website bring in fewer enquiries than your Instagram?**  
+If yes, the result says: *My website brings in fewer enquiries than Instagram* → A website built to turn a visitor into an enquiry, fast on a phone.
+
+**6. Is there an idea for your business that has stayed on paper for a year?**  
+If yes, the result says: *An idea has stayed on paper for a year* → A first version of the idea that real people can try, built in stages.
+
+---
+
+## 4. Services
 
 ### Pick what you need.
 
@@ -156,11 +184,35 @@ Most people are not. Tell us what is slowing the business down and we will tell 
 
 ---
 
-## 5. Process
+## 5. Underneath
+
+### The problem you see is rarely the whole problem.
+
+Things owners often say, what is usually underneath, and what we would build. Fix what is underneath and the rest gets easier.
+
+**1. “We need more followers.”**  
+*Underneath:* People already message, but many wait hours for an answer and buy somewhere else.  
+*What we would build:* Replies drafted the moment a message arrives, ready for you to send with one tap.
+
+**2. “Each quote takes me fifteen minutes.”**  
+*Underneath:* The prices live in one person’s head, so every quote is worked out from scratch.  
+*What we would build:* A helper that drafts the price and the reply from your own rate sheet.
+
+**3. “My staff keep making the same mistakes.”**  
+*Underneath:* The steps are not written anywhere, and nothing checks that they were done.  
+*What we would build:* A simple checklist tool on their phone, with a weekly summary for you.
+
+**4. “We need a new website.”**  
+*Underneath:* The old one looks fine. It just gives a visitor no clear way to ask anything.  
+*What we would build:* One clear page with one clear next step, and every enquiry logged.
+
+---
+
+## 6. Process
 
 ### How we work: like your own tech team.
 
-Close to your business, built in small steps, and still here after launch.
+Close to your business, built in small steps, and still here after launch if you want us.
 
 **01 Learn how you work**  
 A free consultation first. Then we look at how your business really runs: your tools, your customers' questions and the jobs that eat your day. In person in Kerala, online everywhere else.
@@ -171,12 +223,17 @@ The smallest thing that fixes the biggest problem. It is scoped and quoted befor
 **03 Build it with you**  
 Built on your real information, with working pieces shown as we go, so there are no surprises at the end. A site or app has to be fast on a mid-range phone over 4G before we call it done.
 
-**04 Launch, then stay**  
-We launch it, show your people how to use it and check it is working. Then, if you want, we stay on as your tech team to keep it current and build what comes next.
+**04 Launch it**  
+We launch it, show your people how to use it and check it is working. Once it is paid for, the work and its code are yours.
+
+*Then a "You decide" mark, and on its own card:*
+
+**05 Keep us on, monthly** (Only if you want it)  
+The care plan keeps what we built fast and current. The tech team plan adds monthly building time for whatever comes next.
 
 ---
 
-## 6. One example
+## 7. One example
 
 ### An enquiry, handled end to end.
 
@@ -190,7 +247,7 @@ What one of these solutions looks like once it is running: an assistant answers,
 
 ---
 
-## 7. Who it is for
+## 8. Who it is for
 
 ### For businesses that run on enquiries.
 
@@ -243,7 +300,7 @@ One page that makes a stranger trust you, and a way to catch everyone it convinc
 
 ---
 
-## 8. Standards
+## 9. Standards
 
 ### Numbers you can hold us to.
 
@@ -254,7 +311,7 @@ One page that makes a stranger trust you, and a way to catch everyone it convinc
 
 ---
 
-## 9. About
+## 10. About
 
 ### Your own tech team, without the hiring.
 
@@ -277,7 +334,7 @@ Orbelis was established in 2026 in Edappal, Kerala, to close a clear gap: growin
 
 ---
 
-## 10. FAQ
+## 11. FAQ
 
 ### Straight answers.
 
@@ -340,7 +397,7 @@ Email orbelisstudio@gmail.com, call or WhatsApp +91 75105 33289, or use the enqu
 
 ---
 
-## 11. Contact
+## 12. Contact
 
 *Label:* Book a free consultation
 
@@ -361,7 +418,7 @@ Tell us what you want to build or what is holding the business back. In a free 2
 
 ---
 
-## 12. Chat assistant (Orb)
+## Chat assistant (Orb)
 
 I'm Orb, the kind of assistant Orbelis builds into client sites. I answer from this site's own content: what gets built, how pricing works, process and timelines. Ask anything, or start here:
 
