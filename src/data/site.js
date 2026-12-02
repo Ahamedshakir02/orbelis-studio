@@ -224,6 +224,68 @@ export const problems = [
 ]
 
 /**
+ * The 1-minute check: six yes-or-no cards, one at a time. Each card is one
+ * everyday symptom, and `fits` is the solution that answers it, so the result
+ * never says "talk to us" without saying about what. `id` is a stable slug:
+ * add new ones, never rename.
+ *
+ * Nothing the visitor taps is stored or sent by the site. The yeses are
+ * written into the visitor's own WhatsApp message, and only they send it.
+ */
+export const check = {
+  title: 'Which of these sounds like your week?',
+  intro: 'Six quick questions. Tap yes or no, and see what would help.',
+  questions: [
+    {
+      id: 'same-questions',
+      question: 'Do you answer the same questions on WhatsApp every day?',
+      said: 'I answer the same questions every day',
+      fits: 'An assistant that answers the common questions for you, at any hour.',
+    },
+    {
+      id: 'slow-reply',
+      question: 'Do new enquiries wait more than an hour for a reply?',
+      said: 'New enquiries wait more than an hour',
+      fits: 'Enquiries answered and logged the moment they arrive.',
+    },
+    {
+      id: 'retyping',
+      question: 'Do you type the same details into more than one place?',
+      said: 'I type the same details into more than one place',
+      fits: 'Your forms, sheets and WhatsApp connected, so details are entered once.',
+    },
+    {
+      id: 'lose-track',
+      question: 'Do you lose track of who still owes you a reply or a payment?',
+      said: 'I lose track of who owes me a reply or a payment',
+      fits: 'Follow-ups that go out on time, without anyone having to remember.',
+    },
+    {
+      id: 'quiet-website',
+      question: 'Does your website bring in fewer enquiries than your Instagram?',
+      said: 'My website brings in fewer enquiries than Instagram',
+      fits: 'A website built to turn a visitor into an enquiry, fast on a phone.',
+    },
+    {
+      id: 'idea-on-paper',
+      question: 'Is there an idea for your business that has stayed on paper for a year?',
+      said: 'An idea has stayed on paper for a year',
+      fits: 'A first version of the idea that real people can try, built in stages.',
+    },
+  ],
+}
+
+/** The WhatsApp link for a finished check, with the visitor's yeses written in. */
+export function checkWhatsappHref(yesIds) {
+  if (!brand.whatsapp) return null
+  const said = check.questions.filter((q) => yesIds.includes(q.id)).map((q) => `- ${q.said}`)
+  const text = said.length
+    ? `Hi Orbelis, I took the quick check on your site. These sound like my week:\n${said.join('\n')}\nCan we talk about it?`
+    : "Hi Orbelis, I took the quick check on your site. I'd like to talk about something else."
+  return `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(text)}`
+}
+
+/**
  * The hero's image: a problem goes in on the left, a live solution comes out on
  * the right, and the centre card cycles through what gets built in between.
  * `solutions` are `enquiry` values from `services`, in the order they rotate.

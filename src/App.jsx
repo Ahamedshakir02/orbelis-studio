@@ -6,6 +6,7 @@ import Hero from './sections/Hero.jsx'
 import Stats from './sections/Stats.jsx'
 import Work from './sections/Work.jsx'
 import Problems from './sections/Problems.jsx'
+import Check from './sections/Check.jsx'
 import Services from './sections/Services.jsx'
 import Flow from './sections/Flow.jsx'
 import Audience from './sections/Audience.jsx'
@@ -25,10 +26,12 @@ export default function App() {
       <Nav />
 
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        {/* Solutions lead: the gap, what gets built to close it, the proof,
-            how a project runs, one example at work, then the people. */}
+        {/* Solutions lead: the gap, the 1-minute check that names the
+            visitor's own version of it, what gets built to close it, the
+            proof, how a project runs, one example at work, then the people. */}
         <Hero />
         <Problems />
+        <Check />
         <Services />
         <Work />
         <Process />

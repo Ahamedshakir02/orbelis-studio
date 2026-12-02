@@ -47,10 +47,10 @@ export default function Hero() {
             Book a free consultation
           </a>
           <a
-            href="#services"
+            href="#check"
             className="inline-flex h-11 items-center rounded-full border border-link px-6 text-[17px] text-link transition hover:bg-link/10 active:scale-[0.95]"
           >
-            See the services
+            Take the 1-minute check
           </a>
         </div>
 
