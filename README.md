@@ -88,9 +88,11 @@ description in the served markup:
 | `terms.html` | `/terms` | Static, no canvas |
 | `404.html` | — | `noindex`, served with a real 404 status |
 
-`public/_redirects` maps the clean URLs and the 404 status on Netlify and
-Cloudflare Pages. On another host, reproduce those three rules — a missing
-page returned as `200` is a soft 404 and gets the wrong URLs indexed.
+The clean URLs and the 404 status come from the host's own settings, not a
+`_redirects` file. Vercel uses `vercel.json` (`cleanUrls`); Cloudflare uses
+`wrangler.jsonc` (`html_handling` and `not_found_handling`). On another host,
+reproduce those three rules — a missing page returned as `200` is a soft 404
+and gets the wrong URLs indexed.
 
 Legal copy lives in `src/data/legal.js`. It describes **this** site
 specifically. Add a tracker, a CRM webhook or a hosted assistant endpoint and
