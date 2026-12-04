@@ -1,0 +1,67 @@
+{
+  "_how_to_fill": "SAMPLE RATES for demos and tests only. Not any real shop's prices.",
+  "shop": {
+    "name": "Sample Print Shop",
+    "phone": "+91 00000 00000",
+    "sign_off": "",
+    "closed_days": [
+      "sunday"
+    ]
+  },
+  "materials": {
+    "PLA": {
+      "per_kg": 1200,
+      "density": 1.24,
+      "speed_factor": 1.0
+    },
+    "PETG": {
+      "per_kg": 1500,
+      "density": 1.27,
+      "speed_factor": 0.9
+    },
+    "ABS": {
+      "per_kg": 1500,
+      "density": 1.04,
+      "speed_factor": 0.9
+    },
+    "TPU": {
+      "per_kg": 2400,
+      "density": 1.21,
+      "speed_factor": 0.6
+    },
+    "Resin": {
+      "per_kg": 3800,
+      "density": 1.12,
+      "speed_factor": 1.1
+    }
+  },
+  "default_material": "PLA",
+  "machine_per_hour": 35,
+  "price_multiplier": 2.0,
+  "setup_per_order": 150,
+  "finishing_per_piece": 8,
+  "minimum_order": 300,
+  "bulk_discounts": [
+    {
+      "from_qty": 100,
+      "percent": 20
+    },
+    {
+      "from_qty": 25,
+      "percent": 10
+    }
+  ],
+  "rush_percent": 30,
+  "courier_base": 90,
+  "courier_per_500g": 25,
+  "design_fix": 600,
+  "design_new": 1800,
+  "printers": 3,
+  "print_hours_per_day": 18,
+  "grams_per_hour": 25,
+  "infill": 0.2,
+  "days_before_dispatch": 1,
+  "delivery_days": 3,
+  "advance_percent": 50,
+  "pilot_band_percent": 15
+}

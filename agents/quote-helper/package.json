@@ -1,0 +1,15 @@
+{
+  "name": "orbelis-quote-helper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prices 3D print enquiries from the shop's own rate sheet and drafts the reply for the owner to Send, Change price or Skip.",
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "QUOTE_RATES=config/rates.sample.json node src/server.js",
+    "pilot": "node src/pilot.js",
+    "pilot:sample": "QUOTE_RATES=config/rates.sample.json node src/pilot.js pilot/enquiries.example.json",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
