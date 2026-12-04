@@ -22,6 +22,12 @@ import { brand, projectTypes, budgets, businessTypes } from '../data/site.js'
 
 const ENDPOINT = import.meta.env?.VITE_FORM_ENDPOINT || ''
 
+// Our own lead capture (automation/lead-capture) is a Google Apps Script web
+// app. Apps Script cannot answer a CORS preflight, so it gets the JSON as
+// text/plain, which the browser sends without one. It also emails the visitor
+// a confirmation, which the success message can then mention.
+const APPS_SCRIPT = /^https:\/\/script\.google\.com\//.test(ENDPOINT)
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const FIELD =
@@ -123,7 +129,10 @@ export default function EnquiryForm() {
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': APPS_SCRIPT ? 'text/plain;charset=utf-8' : 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           name: values.name,
           email: values.email,
@@ -136,6 +145,9 @@ export default function EnquiryForm() {
         }),
       })
       if (!res.ok) throw new Error(`Form endpoint returned ${res.status}`)
+      // Apps Script always answers 200, so its verdict is in the body.
+      if (APPS_SCRIPT && !(await res.json().catch(() => ({}))).ok)
+        throw new Error('Lead capture rejected the enquiry')
       setStatus('sent')
     } catch (err) {
       if (import.meta.env?.DEV) console.warn('[enquiry] submit failed:', err)
@@ -159,7 +171,7 @@ export default function EnquiryForm() {
         </h3>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
           {ENDPOINT
-            ? `We reply from ${brand.email}, usually the same day. If it is urgent, send a second note to that address.`
+            ? `${APPS_SCRIPT ? 'A confirmation is on its way to your inbox. ' : ''}We reply from ${brand.email}, usually the same day. If it is urgent, send a second note to that address.`
             : `The message is ready to go. Press send and it comes straight to ${brand.email}. If nothing opened, write to that address directly.`}
         </p>
       </div>
