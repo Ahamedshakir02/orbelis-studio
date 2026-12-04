@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Quote helper</title>
+<style>
+:root {
+  --bg: #eef1f0; --grid: rgba(20, 60, 55, 0.07); --ink: #142321; --muted: #566563; --line: #ccd6d3;
+  --accent: #0d7a6c; --accent-ink: #ffffff; --accent-soft: #d6ece8; --card: #ffffff; --draft: #d3efe9;
+  --warn: #8a4b00; --warn-soft: #f8e8d2; --bad: #a3261b; --bad-soft: #f8dcd8; --good: #0d6b3c; --good-soft: #d7f0e1;
+  --body: "Archivo", "Noto Sans Malayalam", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1716; --grid: rgba(140, 220, 205, 0.06); --ink: #e4ecea; --muted: #93a5a2; --line: #2a3a38;
+    --accent: #3cc4b0; --accent-ink: #05201c; --accent-soft: #1b3a36; --card: #1a2625; --draft: #1d4a43;
+    --warn: #f0a94a; --warn-soft: #3a2a14; --bad: #ff8a7a; --bad-soft: #3d1d19; --good: #6fd69c; --good-soft: #163324;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; color: var(--ink); font: 15px/1.45 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 40px; }
+header { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.eyebrow { font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; line-height: 1.05; margin: 4px 0 0; }
+.tally { font-size: 13px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: "add list" "rates list" ". list"; grid-template-rows: auto auto 1fr; gap: 16px 22px; align-items: start; }
+#add { grid-area: add; } .rates-panel { grid-area: rates; } .list { grid-area: list; }
+/* On a phone the waiting enquiries come before the rate sheet. */
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "add" "list" "rates"; grid-template-rows: auto; } }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.panel h2 { font-size: 15px; margin: 0; }
+label { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+input, textarea, select { width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 0; }
+textarea { resize: vertical; min-height: 96px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; width: fit-content; }
+.seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.btn { font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+.err { color: var(--bad); font-size: 13px; min-height: 1em; margin: 0; }
+.ok { color: var(--good); font-size: 13px; margin: 0; }
+.rate-list { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: 13px; }
+.rate-list div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--line); padding: 2px 0; }
+.rate-list b { font: 500 12.5px var(--mono); white-space: nowrap; }
+
+.queue { display: flex; flex-direction: column; gap: 14px; }
+.empty { color: var(--muted); text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.card .hd { padding: 10px 14px 0; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.card .bd { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.cust { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--line); padding-left: 10px; }
+.flag { color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 4px 8px; font-weight: 600; font-size: 12.5px; }
+.price { font-weight: 800; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.price small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.facts { font: 12px var(--mono); color: var(--muted); }
+.cmp { font-size: 13px; border-radius: 8px; padding: 5px 9px; width: fit-content; }
+.cmp.in { background: var(--good-soft); color: var(--good); } .cmp.out { background: var(--bad-soft); color: var(--bad); }
+details { font-size: 13px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.bk { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+.bk td { padding: 2px 0; border-bottom: 1px dotted var(--line); }
+.bk td:last-child { text-align: right; font-family: var(--mono); white-space: nowrap; padding-left: 12px; }
+.bk tr.total td { font-weight: 700; border-bottom: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+.draft { background: var(--draft); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.draft-edit { min-height: 150px; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.acts button { font: inherit; font-size: 14px; font-weight: 700; color: var(--accent); background: transparent; border: 0; padding: 11px 4px; cursor: pointer; }
+.acts button + button { border-left: 1px solid var(--line); }
+.reply-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.linkbtn { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inline input { width: 150px; flex: 1 1 130px; }
+.done { opacity: .78; }
+.done .status { font-weight: 700; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Quote helper · pilot</div>
+      <h1 id="shop">Quote helper</h1>
+    </div>
+    <div class="tally" id="tally" aria-live="polite"></div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="layout">
+      <form class="panel" id="add">
+        <h2>Add an enquiry</h2>
+        <div class="seg" role="group" aria-label="Where it came from">
+          <button type="button" data-ch="Instagram" aria-pressed="true">Instagram</button>
+          <button type="button" data-ch="WhatsApp" aria-pressed="false">WhatsApp</button>
+        </div>
+        <label>Customer's message, word for word
+          <textarea id="text" placeholder="Hi, need 60 keychains, 5cm x 3cm x 4mm, black PLA. Rate ethra aakum?"></textarea>
+        </label>
+        <label>Their STL file (optional)
+          <input type="file" id="stl" accept=".stl,model/stl,application/sla,application/octet-stream">
+        </label>
+        <div class="row">
+          <label>Customer name
+            <input id="who" autocomplete="off" placeholder="Optional">
+          </label>
+          <label>Came in on
+            <input id="received" type="date">
+          </label>
+        </div>
+        <label>Price you actually gave (pilot only)
+          <input id="real" inputmode="numeric" placeholder="Total in Rs, e.g. 1500">
+        </label>
+        <button class="btn" type="submit">Work out the price</button>
+        <p class="err" id="add-err" role="alert"></p>
+      </form>
+
+      <section class="panel rates-panel" aria-labelledby="rates-h">
+        <h2 id="rates-h">Your rates</h2>
+        <div class="rate-list" id="rates"></div>
+        <form class="inline" id="cmd">
+          <label class="sr" for="cmd-in">Change a rate</label>
+          <input id="cmd-in" placeholder="PLA 1300" autocomplete="off" style="flex:1">
+          <button class="btn ghost" type="submit">Change</button>
+        </form>
+        <p class="hint">Type a material and its price per kg, or: machine 40, minimum 400, setup 200, rush 25, courier 100, multiplier 2.2. Cards still waiting are redone with the new rate.</p>
+        <p class="err" id="cmd-msg" role="status"></p>
+        <a class="hint" href="/api/pilot.csv" id="csv">Download the pilot sheet (CSV)</a>
+      </section>
+
+    <section class="list" aria-label="Enquiries">
+      <div class="queue" id="queue"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const rs = (n) => 'Rs ' + Math.round(n).toLocaleString('en-IN')
+  const key = new URLSearchParams(location.search).get('key') || ''
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const day = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d} ${MONTHS[m - 1]}` }
+  const LANG = { en: 'English', ml: 'Malayalam', manglish: 'Manglish' }
+  const STATUS = { sent: 'Sent', 'edited-and-sent': 'Edited and sent', 'price-changed-and-sent': 'Sent with your price', skipped: 'Skipped: you answered this one yourself' }
+  let channel = 'Instagram'
+  let band = 15
+  const open = new Set()   // cards with a panel open, kept open across redraws
+
+  if (key) $('csv').href += '?key=' + encodeURIComponent(key)
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'content-type': 'application/json', ...(key ? { 'x-owner-key': key } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const data = await res.json().catch(() => ({ error: 'The helper did not answer. Is it still running?' }))
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.')
+    return data
+  }
+
+  document.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => {
+    channel = b.dataset.ch
+    document.querySelectorAll('[data-ch]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  }))
+
+  function fileToBase64(file) {
+    return new Promise((ok, fail) => {
+      const r = new FileReader()
+      r.onload = () => ok(String(r.result).split(',')[1] || '')
+      r.onerror = () => fail(new Error('Could not read that file.'))
+      r.readAsDataURL(file)
+    })
+  }
+
+  $('add').addEventListener('submit', async (ev) => {
+    ev.preventDefault()
+    $('add-err').textContent = ''
+    const file = $('stl').files[0]
+    if (file && file.size > 20e6) { $('add-err').textContent = 'That file is over 20 MB.'; return }
+    try {
+      await api('/api/enquiries', {
+        text: $('text').value, channel, who: $('who').value, received: $('received').value, ownerReal: $('real').value,
+        ...(file ? { stlBase64: await fileToBase64(file), stlName: file.name } : {}),
+      })
+      $('text').value = ''; $('stl').value = ''; $('who').value = ''; $('real').value = ''
+      await load()
+      $('queue').firstElementChild?.querySelector('.acts button')?.focus()
+    } catch (e) { $('add-err').textContent = e.message }
+  })
+
+  $('cmd').addEventListener('submit', async (ev) => {
+    ev.preventDefault()
+    const msg = $('cmd-msg')
+    try {
+      const r = await api('/api/command', { text: $('cmd-in').value })
+      msg.className = 'ok'; msg.textContent = r.message; $('cmd-in').value = ''
+      await load()
+    } catch (e) { msg.className = 'err'; msg.textContent = e.message }
+  })
+
+  function compare(e) {
+    if (e.ownerReal == null || e.quote.status !== 'priced') return ''
+    const gap = Math.round(((e.quote.total - e.ownerReal) / e.ownerReal) * 1000) / 10
+    const inBand = Math.abs(gap) <= band
+    return `<div class="cmp ${inBand ? 'in' : 'out'}">You quoted ${rs(e.ownerReal)} · helper ${gap > 0 ? '+' : ''}${gap}% · ${inBand ? `within ${band}%` : `outside ${band}%`}</div>`
+  }
+
+  function fieldsForm(e) {
+    const f = e.fields, q = e.quote
+    const v = (k, fallback) => esc(e.corrections?.[k] ?? f[k] ?? fallback ?? '')
+    const num = (k, label, val) => `<label>${label}<input name="${k}" inputmode="decimal" value="${val}"></label>`
+    return `<details data-panel="fields-${e.id}" ${open.has('fields-' + e.id) ? 'open' : ''}><summary>What the helper read (fix anything wrong)</summary>
+      <form class="fields" data-fields="${e.id}">
+        ${num('L', 'Length mm', v('L', q.L))}${num('W', 'Width mm', v('W', q.W))}${num('H', 'Height mm', v('H', q.H))}
+        ${num('qty', 'Quantity', v('qty', q.qty))}
+        <label>Material<input name="material" value="${v('material', q.material)}"></label>
+        <label>Colour<input name="colour" value="${v('colour')}"></label>
+        <label>Item<input name="item" value="${v('item')}"></label>
+        ${num('deadlineDays', 'Needed in (days)', v('deadlineDays'))}
+        <label>Design<select name="design">${['none', 'fix', 'new'].map((d) => `<option value="${d}" ${(e.corrections?.design ?? f.design) === d ? 'selected' : ''}>${{ none: 'No design', fix: 'Fix their file', new: 'New design' }[d]}</option>`).join('')}</select></label>
+        <label>Reply in<select name="lang">${Object.entries(LANG).map(([k, n]) => `<option value="${k}" ${(e.corrections?.lang ?? f.lang) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label>Rush<select name="urgent"><option value="false" ${f.urgent ? '' : 'selected'}>No</option><option value="true" ${f.urgent ? 'selected' : ''}>Yes</option></select></label>
+        <button class="btn ghost" type="submit" style="align-self:end">Redo price</button>
+      </form></details>`
+  }
+
+  function card(e) {
+    const q = e.quote, f = e.fields
+    const head = `<div class="hd"><span>${esc(e.channel)} · ${esc(e.who)} · came in ${day(e.received)}</span><span>${e.status === 'pending' ? `worked out in ${e.ms < 10 ? 'under 0.01' : (e.ms / 1000).toFixed(2)} s` : ''}</span></div>`
+    const cust = `<div class="cust">${esc(e.text || '(no message, file only)')}${e.file ? `\n<span class="facts">STL ${esc(e.file.name)} · ${e.file.L} × ${e.file.W} × ${e.file.H} mm · ${e.file.volumeCm3} cm³</span>` : ''}</div>`
+    if (e.status !== 'pending') {
+      return `<article class="card done">${head}<div class="bd">${cust}<div class="status">${esc(STATUS[e.status] || e.status)}</div>${e.sentText ? `<div class="draft">${esc(e.sentText)}</div>` : ''}${compare(e)}</div></article>`
+    }
+    const flags = [
+      ...(q.status === 'needs_details' ? [`Needs ${q.missing.join(' and ')} before it can be priced. Here is a question back to the customer.`] : []),
+      ...q.reasons,
+    ].map((r) => `<div class="flag">${esc(r)}</div>`).join('')
+    let money = ''
+    if (q.status === 'priced') {
+      const each = Math.round((e.ownerTotal ?? q.total) / q.qty), total = each * q.qty
+      money = `<div class="price">${rs(total)} <small>${rs(each)} each · incl. courier${e.ownerTotal != null ? ` · your price (helper said ${rs(q.total)})` : ''}</small></div>
+        <div class="facts">${q.qty} × ${esc(f.item || 'part')} · ${q.L}×${q.W}×${q.H} mm · ${esc(q.material)}${f.colour ? ' ' + esc(f.colour) : ''}<br>
+        ${Math.round(q.grams)} g · ${q.hours.toFixed(1)} h printing · ready ${day(q.ready)}${q.rush ? ' · rush' : ''}${q.measured ? ' · measured from file' : ' · estimated from size'}</div>
+        ${compare(e)}
+        <details data-panel="bk-${e.id}" ${open.has('bk-' + e.id) ? 'open' : ''}><summary>How this price was worked out</summary>
+          <table class="bk">${q.breakdown.map((l) => `<tr><td>${esc(l.label)}</td><td>${l.amount < 0 ? '−' : ''}${rs(Math.abs(l.amount))}</td></tr>`).join('')}
+          <tr class="total"><td>Total</td><td>${rs(q.total)}</td></tr></table></details>`
+    }
+    const editing = open.has('edit-' + e.id), pricing = open.has('price-' + e.id)
+    return `<article class="card" data-id="${e.id}">${head}<div class="bd">${cust}${flags}${money}
+      ${fieldsForm(e)}
+      <div class="reply-hd"><span class="facts">Reply ready (${LANG[f.lang] || 'English'}):</span>${q.status === 'priced' && !editing ? '<button class="linkbtn" data-a="edit">Edit the words</button>' : ''}</div>
+      ${editing ? `<label class="sr" for="ed-${e.id}">Your reply</label><textarea class="draft draft-edit" id="ed-${e.id}">${esc(e.reply)}</textarea>` : `<div class="draft">${esc(e.reply)}</div>`}
+      ${pricing ? `<form class="inline" data-price="${e.id}"><label class="sr" for="pr-${e.id}">Total price in rupees</label><input id="pr-${e.id}" inputmode="numeric" placeholder="Total, e.g. 1400"><button class="btn" type="submit">Use this price</button><button class="btn ghost" type="button" data-cancel="price-${e.id}">Cancel</button></form>` : ''}
+      <p class="err" data-err="${e.id}" role="alert"></p></div>
+      <div class="acts">
+        <button data-a="send">${editing ? 'Send my version' : 'Send'}</button>
+        <button data-a="${editing ? 'cancel-edit' : q.status === 'priced' ? 'price' : 'edit'}">${editing ? 'Cancel edit' : q.status === 'priced' ? 'Change price' : 'Edit'}</button>
+        <button data-a="skip">Skip</button>
+      </div>
+    </article>`
+  }
+
+  function render(s) {
+    $('shop').textContent = s.shop
+    document.title = `Quote helper · ${s.shop}`
+    band = s.rates.band
+    const b = $('banner')
+    b.hidden = !s.missingRates.length
+    b.textContent = s.missingRates.length ? `Fill in the rate sheet before pricing anything. Still missing: ${s.missingRates.join(', ')}.` : ''
+    const r = s.rates
+    const cell = (label, val) => val == null ? '' : `<div><span>${label}</span><b>${val}</b></div>`
+    $('rates').innerHTML = r.materials.map((m) => cell(`${esc(m.name)} per kg`, rs(m.perKg))).join('') +
+      cell('Machine per hour', r.machinePerHour != null ? rs(r.machinePerHour) : null) + cell('Multiplier', r.multiplier != null ? `${r.multiplier}×` : null) +
+      cell('Setup', r.setup != null ? rs(r.setup) : null) + cell('Minimum order', r.minimum != null ? rs(r.minimum) : null) +
+      cell('Courier', r.courier != null ? rs(r.courier) : null) + cell('Rush', r.rush != null ? `${r.rush}%` : null) +
+      cell('New design from', r.designNew != null ? rs(r.designNew) : null) + cell('Printers', r.printers)
+    const all = s.enquiries
+    const waiting = all.filter((e) => e.status === 'pending').length
+    const cmp = all.filter((e) => e.ownerReal != null && e.quote.status === 'priced')
+    const within = cmp.filter((e) => Math.abs((e.quote.total - e.ownerReal) / e.ownerReal) * 100 <= band).length
+    $('tally').innerHTML = `<span><b>${waiting}</b> waiting</span><span><b>${all.length - waiting}</b> done</span>` +
+      (cmp.length ? `<span><b>${within} of ${cmp.length}</b> within ${band}% of your price</span>` : '')
+    $('queue').innerHTML = all.length ? all.map(card).join('') : '<div class="empty">No enquiries yet. Paste one on the left, word for word as the customer wrote it.</div>'
+  }
+
+  let latest = null
+  async function load() { latest = await api('/api/state'); render(latest) }
+
+  $('queue').addEventListener('toggle', (ev) => {
+    const p = ev.target.dataset?.panel
+    if (p) ev.target.open ? open.add(p) : open.delete(p)
+  }, true)
+
+  $('queue').addEventListener('click', async (ev) => {
+    const cancel = ev.target.closest('[data-cancel]')
+    if (cancel) { open.delete(cancel.dataset.cancel); return render(latest) }
+    const btn = ev.target.closest('button[data-a]')
+    if (!btn) return
+    const el = btn.closest('.card'), id = el.dataset.id, err = el.querySelector(`[data-err="${id}"]`)
+    const a = btn.dataset.a
+    try {
+      if (a === 'edit') { open.add('edit-' + id); render(latest); el.ownerDocument.getElementById('ed-' + id)?.focus(); return }
+      if (a === 'cancel-edit') { open.delete('edit-' + id); return render(latest) }
+      if (a === 'price') { open.add('price-' + id); render(latest); $('pr-' + id)?.focus(); return }
+      if (a === 'skip') { await api(`/api/enquiries/${id}/skip`, {}); return load() }
+      if (a === 'send') {
+        const ed = $('ed-' + id)
+        const text = ed ? ed.value : latest.enquiries.find((x) => x.id === id).reply
+        // In the pilot, Send copies the reply to paste into Instagram or WhatsApp.
+        try { await navigator.clipboard.writeText(text) } catch {}
+        await api(`/api/enquiries/${id}/send`, { text })
+        open.delete('edit-' + id)
+        await load()
+        const done = $('tally'); done.insertAdjacentHTML('beforeend', '<span class="ok">Reply copied. Paste it in the chat.</span>')
+      }
+    } catch (e) { err.textContent = e.message }
+  })
+
+  $('queue').addEventListener('submit', async (ev) => {
+    ev.preventDefault()
+    const form = ev.target
+    const id = form.dataset.price || form.dataset.fields
+    const err = form.closest('.card').querySelector(`[data-err="${id}"]`)
+    try {
+      if (form.dataset.price) {
+        await api(`/api/enquiries/${id}/price`, { total: form.querySelector('input').value })
+        open.delete('price-' + id)
+      } else {
+        const corrections = Object.fromEntries(new FormData(form))
+        await api(`/api/enquiries/${id}/fields`, { corrections })
+      }
+      await load()
+    } catch (e) { err.textContent = e.message }
+  })
+
+  load().catch((e) => { $('queue').innerHTML = `<div class="empty">${esc(e.message)}</div>` })
+})()
+</script>
+</body>
+</html>
