@@ -1,0 +1,8 @@
+node_modules/
+data/
+# The shop's real rates and real enquiries stay off GitHub.
+config/rates.json
+pilot/enquiries.json
+pilot/files/
+pilot/report.md
+pilot/report.csv

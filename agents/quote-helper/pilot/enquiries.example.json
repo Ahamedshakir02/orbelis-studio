@@ -1,0 +1,48 @@
+{
+  "_how_to_fill": "SAMPLE enquiries, made up for testing. For the pilot, copy this file to pilot/enquiries.json and put in the shop's last 5 real enquiries: the customer's message word for word, the date it came in, the total price the owner actually quoted, and (if known) how many minutes it took him and whether it became an order. If the customer sent an STL, put the file in pilot/files/ and give its name.",
+  "owner_minutes_per_quote": 12,
+  "enquiries": [
+    {
+      "id": "E1",
+      "received": "2026-11-20",
+      "channel": "Instagram",
+      "text": "Hi, need 4 phone mounts for my car dashboard, about 90 x 60 x 40 mm, ABS in black because it gets hot inside the car. I have the STL. Can you ship in 7 days?",
+      "owner_total": 1100,
+      "owner_minutes": 12,
+      "ordered": true
+    },
+    {
+      "id": "E2",
+      "received": "2026-11-21",
+      "channel": "WhatsApp",
+      "text": "Chetta, 60 keychain venam, 5cm x 3cm x 4mm, black PLA il. Shop logo und, STL ayakkam. 10 divasathinullil kittumo? Rate ethra aakum?",
+      "owner_total": 1500,
+      "owner_minutes": 15,
+      "ordered": false
+    },
+    {
+      "id": "E3",
+      "received": "2026-11-23",
+      "channel": "Instagram",
+      "text": "Hi bro, need 120 keychains with our cafe logo, about 50 x 30 x 4 mm, PLA in black and gold. Can you do it within 10 days? Delivery to Kochi. What's the price?",
+      "owner_total": 2600,
+      "owner_minutes": 14
+    },
+    {
+      "id": "E4",
+      "received": "2026-11-25",
+      "channel": "Instagram",
+      "text": "Hi, a plastic clip on my mixer broke. Can you print a new one? I can send a photo.",
+      "owner_total": null,
+      "owner_minutes": 5
+    },
+    {
+      "id": "E5",
+      "received": "2026-11-27",
+      "channel": "WhatsApp",
+      "text": "Hey, I need a custom name plate for my shop counter, around 30cm x 8cm. No file, can you design it? 2 pieces, any colour except red. Need in 2 weeks.",
+      "owner_total": 3000,
+      "owner_minutes": 15
+    }
+  ]
+}

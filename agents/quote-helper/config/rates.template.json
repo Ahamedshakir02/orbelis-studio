@@ -1,0 +1,39 @@
+{
+  "_how_to_fill": "Copy this file to config/rates.json and fill every null with the shop's own number. The helper refuses to price anything while a needed number is still null, so it never quotes from a guess. Prices are in rupees.",
+  "shop": {
+    "name": null,
+    "phone": null,
+    "sign_off": "",
+    "closed_days": ["sunday"]
+  },
+  "materials": {
+    "PLA":   { "per_kg": null, "density": 1.24, "speed_factor": 1.0 },
+    "PETG":  { "per_kg": null, "density": 1.27, "speed_factor": 0.9 },
+    "ABS":   { "per_kg": null, "density": 1.04, "speed_factor": 0.9 },
+    "TPU":   { "per_kg": null, "density": 1.21, "speed_factor": 0.6 },
+    "Resin": { "per_kg": null, "density": 1.12, "speed_factor": 1.1 }
+  },
+  "default_material": "PLA",
+  "machine_per_hour": null,
+  "price_multiplier": null,
+  "setup_per_order": null,
+  "finishing_per_piece": null,
+  "minimum_order": null,
+  "bulk_discounts": [
+    { "from_qty": 100, "percent": null },
+    { "from_qty": 25, "percent": null }
+  ],
+  "rush_percent": null,
+  "courier_base": null,
+  "courier_per_500g": null,
+  "design_fix": null,
+  "design_new": null,
+  "printers": null,
+  "print_hours_per_day": null,
+  "grams_per_hour": 25,
+  "infill": 0.2,
+  "days_before_dispatch": 1,
+  "delivery_days": 3,
+  "advance_percent": 50,
+  "pilot_band_percent": 15
+}
