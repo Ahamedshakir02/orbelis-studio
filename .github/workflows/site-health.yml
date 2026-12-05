@@ -1,0 +1,124 @@
+# Client site health check. Code: automation/site-health. History is saved on the
+# separate branch "site-health-data" (which has its own vercel.json with deployments
+# off), so these runs never commit to main or start a website build.
+name: Client site health
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # uptime + certificate every 3 hours (PageSpeed on the 00:17 UTC run)
+    - cron: "30 2 1 * *"     # monthly report, 1st of the month 08:00 IST
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [check, check-with-pagespeed, report, report-and-email]
+        default: check-with-pagespeed
+      month:
+        description: "Report month YYYY-MM (blank = last month)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: automation/site-health
+    env:
+      DATA_BRANCH: site-health-data
+      HEALTH_DATA_DIR: ${{ github.workspace }}/automation/site-health/_data
+      PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      REPORT_TO: ${{ secrets.REPORT_TO }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      HEALTH_SHEET_ID: ${{ secrets.HEALTH_SHEET_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/site-health/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Get the history branch
+        run: |
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null; then
+            git fetch --depth 1 origin "$DATA_BRANCH"
+            git worktree add "$HEALTH_DATA_DIR" FETCH_HEAD
+            git -C "$HEALTH_DATA_DIR" switch -c "$DATA_BRANCH"
+          else
+            # First run: start an empty branch that holds only history and turns Vercel off.
+            git worktree add --orphan -b "$DATA_BRANCH" "$HEALTH_DATA_DIR"
+            printf '{\n  "git": { "deploymentEnabled": false }\n}\n' > "$HEALTH_DATA_DIR/vercel.json"
+            printf '# Site health history\n\nWritten by the "Client site health" workflow. Code is in automation/site-health on main.\n' > "$HEALTH_DATA_DIR/README.md"
+          fi
+
+      - name: Decide what to run
+        id: plan
+        run: |
+          task="${{ inputs.task }}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "30 2 1 * *" ]; then
+              task=report-and-email
+            elif [ "$(date -u +%H)" = "00" ]; then
+              task=check-with-pagespeed
+            else
+              task=check
+            fi
+          fi
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+          echo "Running: $task"
+
+      - name: Check sites
+        if: startsWith(steps.plan.outputs.task, 'check')
+        run: |
+          if [ "${{ steps.plan.outputs.task }}" = "check-with-pagespeed" ]; then
+            python -m health.run check --pagespeed
+          else
+            python -m health.run check
+          fi
+
+      - name: Monthly report
+        if: startsWith(steps.plan.outputs.task, 'report')
+        env:
+          MONTH: ${{ inputs.month }}
+        run: |
+          args=""
+          [ -n "$MONTH" ] && args="--month $MONTH"
+          [ "${{ steps.plan.outputs.task }}" = "report-and-email" ] && args="$args --send"
+          python -m health.run report $args
+
+      - name: Keep the reports as a download
+        if: startsWith(steps.plan.outputs.task, 'report')
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-reports
+          path: automation/site-health/_data/reports/
+          retention-days: 90
+
+      - name: Save history to the history branch
+        working-directory: automation/site-health/_data
+        run: |
+          git config user.name "site-health-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -q -m "chore(data): health check $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do
+            git push -q origin "HEAD:$DATA_BRANCH" && exit 0
+            git pull -q --rebase origin "$DATA_BRANCH" || true
+            sleep $((i * 5))
+          done
+          exit 1
