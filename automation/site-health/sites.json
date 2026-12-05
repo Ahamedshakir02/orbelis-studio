@@ -1,0 +1,40 @@
+{
+  "_note": "Live client sites to check. Set \"active\": false to pause a site without deleting its history. No client emails or phone numbers here: nothing in this project ever contacts a client.",
+  "sites": [
+    {
+      "id": "holytouch",
+      "name": "Holytouch",
+      "url": "https://www.holytouch.in/",
+      "active": true,
+      "timezone": "Asia/Kolkata"
+    },
+    {
+      "id": "safari-typing",
+      "name": "Safari Typing Services",
+      "url": "https://safaritypingservices.com/",
+      "active": true,
+      "timezone": "Asia/Dubai"
+    },
+    {
+      "id": "sea-shark",
+      "name": "Sea Shark Shipping Services",
+      "url": "https://www.seasharkuae.com/",
+      "active": true,
+      "timezone": "Asia/Dubai"
+    },
+    {
+      "id": "mr-eggy",
+      "name": "Mr Eggy",
+      "url": "",
+      "active": false,
+      "timezone": "Asia/Kolkata"
+    },
+    {
+      "id": "vfc",
+      "name": "VFC Arts, Sports & Welfare Club",
+      "url": "https://vfc-website-mu.vercel.app/",
+      "active": true,
+      "timezone": "Asia/Kolkata"
+    }
+  ]
+}
