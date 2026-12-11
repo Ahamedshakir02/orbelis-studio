@@ -51,3 +51,7 @@ checked_at,site_id,url,up,status,response_ms,error,ssl_days_left,ssl_expires,ssl
 2026-12-11T05:57:28+00:00,safari-typing,https://safaritypingservices.com/,yes,200,236,,52,2027-02-01,Let's Encrypt,,,,,,,,,,,,,,,,
 2026-12-11T05:57:28+00:00,sea-shark,https://www.seasharkuae.com/,yes,200,173,,46,2027-01-27,Let's Encrypt,,,,,,,,,,,,,,,,
 2026-12-11T05:57:28+00:00,vfc,https://vfc-website-mu.vercel.app/,no,404,57,HTTP 404,49,2027-01-29,Google Trust Services,,,,,,,,,,,,,,,,
+2026-12-11T23:42:37+00:00,holytouch,https://www.holytouch.in/,no,0,,"ConnectionError: HTTPSConnectionPool(host='www.holytouch.in', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPSConnection(host='www.holytouch.in', port=443): Failed to ",,,,gaierror: [Errno -2] Name or service not known,,,,,,,,,,,,,,,
+2026-12-11T23:42:37+00:00,safari-typing,https://safaritypingservices.com/,yes,200,598,,51,2027-02-01,Let's Encrypt,,,,,,,,,,,,,,,,
+2026-12-11T23:42:37+00:00,sea-shark,https://www.seasharkuae.com/,yes,200,145,,46,2027-01-27,Let's Encrypt,,,,,,,,,,,,,,,,
+2026-12-11T23:42:37+00:00,vfc,https://vfc-website-mu.vercel.app/,no,404,84,HTTP 404,48,2027-01-29,Google Trust Services,,,,,,,,,,,,,,,,
