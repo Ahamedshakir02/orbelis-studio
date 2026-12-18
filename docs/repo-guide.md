@@ -70,7 +70,7 @@ npm run preview   # serves that build locally
 | `public/` | Files served as they are: icons, share image, robots.txt, the PDF, the demo page |
 | `index.html`, `privacy.html`, `terms.html`, `404.html` | The four pages |
 | `site-content.md` | Every word on the site in page order, for reading and editing. Rebuilt by `npm run content` |
-| `vercel.json`, `public/_redirects` | Clean addresses (`/privacy` not `/privacy.html`) and the real 404. Vercel uses the first; the second is for Netlify or Cloudflare |
+| `vercel.json`, `wrangler.jsonc`, `.node-version` | Clean addresses (`/privacy` not `/privacy.html`) and the real 404. Vercel uses the first; Cloudflare uses the second, and builds on the Node version in the third |
 
 **Status: Live.** Still open from the launch list: buy orbelis.co, have a lawyer read the legal text, and connect the enquiry form (see Lead capture).
 
