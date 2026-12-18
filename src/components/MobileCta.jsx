@@ -61,7 +61,7 @@ export default function MobileCta() {
         href="#contact"
         className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-action px-5 text-sm font-medium text-onaction"
       >
-        Book a free consultation
+        Get in touch
         <span aria-hidden>→</span>
       </a>
 

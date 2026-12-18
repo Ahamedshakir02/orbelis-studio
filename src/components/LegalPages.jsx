@@ -41,7 +41,7 @@ function NotFound() {
     { href: '/#process', label: 'How we work' },
     { href: '/#services', label: 'Services' },
     { href: '/#faq', label: 'Questions, answered' },
-    { href: '/#contact', label: 'Book a free consultation' },
+    { href: '/#contact', label: 'Get in touch' },
   ]
 
   return (
