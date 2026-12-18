@@ -16,7 +16,7 @@ import { SITE_URL } from './domain.js'
 export const brand = {
   name: 'Orbelis',
   full: 'Orbelis',
-  tagline: 'Your ideas, built and launched.',
+  tagline: 'Your own tech team, without the hiring.',
   email: 'orbelisstudio@gmail.com',
   /**
    * Phone, WhatsApp, street and social links are null until the real value
@@ -72,6 +72,7 @@ export const socials = brand.socials.filter((s) => s.href)
 // In page order: what is sold comes before what has been built.
 export const nav = [
   { label: 'Services', href: '#services' },
+  { label: 'Work', href: '#work' },
   { label: 'Process', href: '#process' },
   { label: 'About', href: '#studio' },
 ]
@@ -79,20 +80,13 @@ export const nav = [
 export const manifesto = [
   'Start with the problem, not the package. Sometimes the answer is an app, sometimes a page, sometimes one automation.',
   'Shaped to how your business already runs, not a template it has to fit into.',
-  'We own the result, from the first sketch to the campaign that brings people in.',
+  'We own the result, from the first sketch to launch, and after.',
 ]
 
 /**
- * ORDER MATTERS. What gets built leads (applications, websites, the brand),
- * then what keeps running (automation, the assistant, dashboards, care), then
- * the marketing that brings people to it: that is the order the studio sells
- * them in, and the first two get the wide cards. After those two
- * the cards sit three to a row, so keep the count at two plus a multiple of
- * three.
- *
- * `group` sorts the list into three bands: what gets built (Build), what keeps
- * running afterwards (Run), and what brings people in (Grow). `enquiry` is the matching option in `projectTypes`, so
- * "Get a quote" on a service opens the form with that service already chosen.
+ * Three things, in this order: websites, apps, AI tools. `enquiry` is the
+ * matching option in `projectTypes`, so "Get a quote" on a card opens the form
+ * with that service already chosen.
  *
  * There is no `price` field, on purpose. Projects are quoted to their
  * requirements, so the site states how pricing works and never a figure.
@@ -100,103 +94,79 @@ export const manifesto = [
 export const services = [
   {
     index: '01',
-    group: 'Build',
-    enquiry: 'SaaS or web application',
-    title: 'SaaS & web applications',
-    body: 'Software built for your business or your idea: a SaaS product, a customer portal, an internal tool, a mobile app. It starts as a first version real users can try, and is built so it can grow from there.',
-    points: ['A first version for a startup', 'Custom web and mobile apps', 'Logins, payments and integrations', 'Built in stages, each with a date'],
-  },
-  {
-    index: '02',
-    group: 'Build',
-    enquiry: 'Website or landing page',
-    title: 'Websites & landing pages',
-    body: 'From one landing page that turns a stranger into an enquiry to a complete site that takes bookings. Designed for your brand, not from a template, fast on a phone, and editable by your team where the content changes often.',
+    enquiry: 'Website',
+    title: 'Websites',
+    body: 'From one page to a full site that takes bookings. Designed for your business, not from a template, fast on a phone and easy for your team to update.',
     points: ['One page, or as many as the business needs', 'Enquiry and booking forms', 'An editor for content that changes often', 'Small sites live in two weeks'],
   },
   {
+    index: '02',
+    enquiry: 'App',
+    title: 'Apps',
+    body: 'Web and mobile apps built around how you work: a customer portal, an internal tool, a dashboard or a new product. A first version people can use, then built up in stages.',
+    points: ['Web and mobile apps', 'Logins, payments and links to your tools', 'Dashboards from your own numbers', 'Built in stages, each with a date'],
+  },
+  {
     index: '03',
-    group: 'Build',
-    enquiry: 'Brand identity & UI/UX',
-    title: 'Brand identity & UI/UX',
-    body: 'How the business looks and how its product feels to use. A logo and a visual identity with rules you can follow, and screens designed so people find what they came for.',
-    points: ['Logo and visual identity', 'Brand guidelines', 'Screen design for websites and apps', 'A check of where people get stuck'],
-  },
-  {
-    index: '04',
-    group: 'Run',
-    enquiry: 'Business automation',
-    title: 'Business automation',
-    body: 'The repetitive work between your tools, done for you. Follow-ups go out, leads are logged, invoices and approvals move along, and the weekly report writes itself. It starts with a short audit of what is actually worth automating.',
-    points: ['WhatsApp and lead follow-up', 'CRM and spreadsheet sync', 'Invoices, onboarding, approvals', 'A weekly report of what ran'],
-  },
-  {
-    index: '05',
-    group: 'Run',
-    enquiry: 'AI assistant',
-    title: 'AI assistant',
-    body: 'A chat assistant that has read your prices, timings and policies. It answers customers day and night, in your words, and hands over to you when it should.',
-    points: ['Answers only from your content', 'Replies at any hour', 'Hands over on WhatsApp', 'Kept current on the care plan'],
-  },
-  {
-    index: '06',
-    group: 'Run',
-    enquiry: 'Dashboards & analytics',
-    title: 'Dashboards & analytics',
-    body: 'The numbers that run the business, in one place and up to date. We agree with you which figures matter, pull them out of the tools you already use, and put them on a dashboard that updates itself.',
-    points: ['The few numbers that matter, agreed first', 'Live dashboards', 'Reports sent automatically', 'Pulled from your existing tools'],
-  },
-  {
-    index: '07',
-    group: 'Run',
-    enquiry: 'Care plan',
-    title: 'Care plan',
-    body: 'Hosting, updates and a monthly report, so what we built stays fast and current instead of quietly going stale. Or take the tech team plan: monthly building time with the care plan included.',
-    points: ['Managed hosting', 'Content changes', 'Assistant and automation upkeep', 'A monthly report'],
-  },
-  {
-    index: '08',
-    group: 'Grow',
-    enquiry: 'Meta & Google ads',
-    title: 'Meta & Google ads',
-    body: 'Paid campaigns on Instagram, Facebook and Google. Google reaches the people already searching for what you sell; Meta reaches the ones who have not searched yet. We set the campaigns up, trace each enquiry back to the ad it came from, and move the budget to what works.',
-    points: ['Campaign setup and targeting', 'Ad copy and creatives', 'Tracking from click to enquiry', 'A plain monthly report'],
-  },
-  {
-    index: '09',
-    group: 'Grow',
-    enquiry: 'SEO',
-    title: 'SEO',
-    body: 'Being found on Google without paying for every click. We fix what holds the site back, write the pages people actually search for, and set up your Google Business Profile so nearby customers can find you. It builds over months, not days.',
-    points: ['Technical and speed fixes', 'Pages for what people search for', 'Google Business Profile', 'A monthly ranking report'],
-  },
-  {
-    index: '10',
-    group: 'Grow',
-    enquiry: 'Social media management',
-    title: 'Social media management',
-    body: 'Your Instagram, Facebook and LinkedIn planned and kept active, so the page looks alive when a customer checks it. The month is agreed in advance, the posts and captions are made for you, and comments and messages get answered.',
-    points: ['A monthly content calendar', 'Posts, reels and captions', 'Comments and messages handled', 'A report on what worked'],
-  },
-  {
-    index: '11',
-    group: 'Grow',
-    enquiry: 'Creative design',
-    title: 'Creative design',
-    body: 'The visuals everything else runs on: posters, ad creatives, reels and short videos, made to catch the eye in a busy feed and still look like your brand.',
-    points: ['Posts and ad creatives', 'Reels and short videos', 'Motion graphics', 'Sized for every platform'],
+    enquiry: 'AI tool',
+    title: 'AI tools',
+    body: 'Tools that take repeat work off your hands: an assistant that answers customers from your own information, and automations that move data, send follow-ups and write the weekly report.',
+    points: ['Answers only from your own content', 'Follow-ups that never forget', 'Works with WhatsApp, email and spreadsheets', 'Told plainly when something is not worth automating'],
   },
 ]
+
+/** The line under the three service cards. */
+export const afterLaunch = 'After launch, a care plan keeps it running, or take the monthly tech team plan and keep building.'
 
 /**
  * `id` is the stable handle for an entry — titles get reworded, ids do not.
  * `href` is optional: add it once a project has a public URL and the card
  * grows a link; leave it off and nothing renders.
  */
-// Empty until a client agrees in writing to be named. The Work section, its
-// nav link, the brochure page and the assistant's answer all hide while this
-// list is empty.
-export const work = []
+// Shakir, 18 Dec 2026: client work is shown by name. `href` only once the
+// link is checked and loads; `status` says plainly whether it is live.
+export const work = [
+  {
+    id: 'holytouch',
+    title: 'Holytouch',
+    status: 'Live',
+    year: '2026',
+    role: 'Website',
+    summary: 'The website for a construction and design company in Kerala: who they are, what they build, and a quick way to get in touch.',
+    stack: ['React', 'Vite', 'Tailwind'],
+    metrics: [
+      { k: 'Business', v: 'Construction and design' },
+      { k: 'Where', v: 'Kerala, India' },
+    ],
+  },
+  {
+    id: 'safari-typing',
+    title: 'Safari Typing Services',
+    status: 'Live',
+    year: '2026',
+    role: 'Website',
+    summary: 'The website for a typing and document services centre in the UAE, so customers can see every service and reach the office in one tap.',
+    stack: [],
+    href: 'https://safaritypingservices.com',
+    metrics: [
+      { k: 'Business', v: 'Document services' },
+      { k: 'Where', v: 'Ajman, UAE' },
+    ],
+  },
+  {
+    id: 'sea-shark',
+    title: 'Sea Shark Shipping',
+    status: 'In progress',
+    year: '2026',
+    role: 'Website',
+    summary: 'A new multi-page website for a ship agency on the UAE east coast: agency services, marine survey, their water barge and the ports they cover.',
+    stack: ['React', 'Vite'],
+    metrics: [
+      { k: 'Business', v: 'Ship agency' },
+      { k: 'Where', v: 'Khorfakkan and Fujairah, UAE' },
+    ],
+  },
+]
 
 /**
  * The problem section: ideas that never get built and problems that never get
@@ -231,7 +201,7 @@ export const problems = [
  */
 export const heroStage = {
   before: { step: '01', title: 'You name the problem', body: 'In plain words. We work out what would actually fix it.' },
-  solutions: ['SaaS or web application', 'Website or landing page', 'AI assistant', 'Business automation'],
+  solutions: ['Website', 'App', 'AI tool'],
   after: { step: '04', title: 'It goes live', body: 'Fast on a phone, and kept current with a care plan if you want one.' },
 }
 
@@ -244,40 +214,20 @@ export const flow = [
   { step: '05', title: 'You get the report', body: 'Weekly: what came in, what was answered, what still needs a person.' },
 ]
 
-/** Who the studio builds for, and what each gets. */
-export const audiences = [
-  {
-    title: 'Brands & companies',
-    body: 'Software built around how you already work, and the busywork between your tools taken off your people.',
-    outcomes: ['Custom apps, portals and internal tools', 'Follow-up that never forgets', 'Reports that write themselves', 'The tools you already use, connected', 'Ads, SEO and social media run for you'],
-  },
-  {
-    title: 'Clinics & healthcare',
-    body: 'Patients ask the same questions at every hour. The site answers them, and the front desk gets its day back.',
-    outcomes: ['Appointment requests without phone tag', 'Timings, fees and preparation answered', 'Reminders sent automatically', 'Departments and doctors easy to find', 'Found on Google by patients nearby'],
-  },
-  {
-    title: 'Shops & local businesses',
-    body: 'Retailers, restaurants, salons, showrooms and service businesses: customers nearby are searching and messaging, and the shop that answers first gets the sale.',
-    outcomes: ['A website or online store', 'Orders and enquiries handled on WhatsApp', 'A Google Maps listing that brings in nearby customers', 'Social media kept active', 'Ads that keep customers coming back'],
-  },
-  {
-    title: 'Institutions',
-    body: 'Admissions season should not mean the office phone ringing all day about eligibility and fees.',
-    outcomes: ['Courses easy to browse and compare', 'Eligibility and fee questions answered', 'Every enquiry logged in one place', 'Content your staff can update', 'Admission campaigns on Meta and Google'],
-  },
-  {
-    title: 'Founders',
-    body: 'One page that makes a stranger trust you, and a way to catch everyone it convinces.',
-    outcomes: ['A landing page in two weeks', 'Leads routed to your inbox and CRM', 'An assistant that knows the product', 'Analytics you can read', 'A first version of your app, built in stages'],
-  },
-]
+/**
+ * Who it is for: anyone. Said once, in one natural block, not as a list of
+ * industries. The same line is used on LinkedIn, Instagram and in emails.
+ */
+export const audience = {
+  title: 'Big project or small, it gets the same care.',
+  body: 'A single page for a local shop or a full app for a growing company: we build both the same way. We learn how you work, build what fits and stay after launch. No job is too small to do properly, and none too big to take on in stages.',
+}
 
 export const process = [
   {
     step: '01',
     title: 'Learn how you work',
-    body: 'A free consultation first. Then we look at how your business really runs: your tools, your customers\' questions and the jobs that eat your day. In person in Kerala, online everywhere else.',
+    body: 'A short conversation first. Then we look at how your business really runs: your tools, your customers\' questions and the jobs that eat your day. In person or online.',
   },
   {
     step: '02',
@@ -304,13 +254,13 @@ export const capabilities = [
 export const studio = {
   lead: 'Your own tech team, without the hiring.',
   // The one line the Studio section shows under its headline.
-  intro: 'We learn how your business runs, then design, build and market what it needs, all in-house. One team answers for the result.',
+  intro: 'We learn how your business runs, then design and build what it needs, all in-house. One team answers for the result.',
   // The section's centrepiece: what building a team yourself takes, crossed
   // out line by line, beside what working with us takes instead.
   hiring: {
     label: 'Building a tech team yourself',
     items: [
-      'Write job posts for a developer, a designer and a marketer',
+      'Write job posts for a developer and a designer',
       'Spend months interviewing',
       'Pay salaries before anything is built',
       'Buy laptops, software and desk space',
@@ -331,12 +281,12 @@ export const studio = {
   // From the company profile's long description and story; keep them in step.
   body: [
     'Most businesses know what would help them grow. What they lack is a tech team to build it, and hiring one is out of reach for most. Orbelis works as that team. We don\'t start from a menu of services. We start by learning how your business actually runs: the tools you use, the questions your customers ask and where time and money are lost.',
-    'Then we build what fits, whether that\'s software, a website, an AI assistant, an automation, a brand or a campaign. We build it on your real information, show you working pieces early and change course as we learn. We don\'t treat a project as finished when it\'s handed over. It\'s finished when your business is using it, and we stay on to keep it working and improving.',
-    'All design, development and marketing is delivered in-house, giving you a single point of accountability from start to finish. Every engagement is scoped and quoted before work begins, and ongoing support is available after launch to keep each solution secure, current and performing.',
-    'Orbelis was established in 2026 in Edappal, Kerala, to close a clear gap: growing businesses knew what would help them but lacked the technical team to deliver it. Agencies typically offered a single service, and building an in-house team was beyond the reach of most.',
+    'Then we build what fits, whether that\'s a website, an app or an AI tool. We build it on your real information, show you working pieces early and change course as we learn. We don\'t treat a project as finished when it\'s handed over. It\'s finished when your business is using it, and we stay on to keep it working and improving.',
+    'All design and building is done in-house, giving you a single point of accountability from start to finish. Every engagement is scoped and quoted before work begins, and ongoing support is available after launch to keep each solution secure, current and performing.',
+    'Orbelis was established in 2026 to close a clear gap: growing businesses knew what would help them but lacked the technical team to deliver it. Agencies typically offered a single service, and building an in-house team was beyond the reach of most.',
   ],
   facts: [
-    { k: 'Based', v: 'Edappal, Kerala, India' },
+    { k: 'We build', v: 'Websites, apps, AI tools' },
     { k: 'Founded', v: '2026' },
     { k: 'Clients in', v: 'India & the UAE' },
     { k: 'Typical website', v: '2 weeks' },
@@ -352,7 +302,6 @@ export const availability = {
 export const assurances = [
   'Quoted to your requirements',
   'Small sites live in two weeks',
-  'Your tech team, without the hiring',
 ]
 
 export const stats = [
@@ -378,7 +327,7 @@ export const assistant = {
     'What can you build for my business?',
     'How is a project priced?',
     'How long does a build take?',
-    'Do you run ads and social media?',
+    'Do you take small jobs?',
   ],
   // Shown when retrieval finds nothing confident enough to stand behind.
   fallback:
@@ -386,30 +335,7 @@ export const assistant = {
 }
 
 /** Project types offered in the enquiry form; mirrors the service list. */
-export const projectTypes = [
-  'SaaS or web application',
-  'Website or landing page',
-  'Brand identity & UI/UX',
-  'Business automation',
-  'AI assistant',
-  'Dashboards & analytics',
-  'Care plan',
-  'Meta & Google ads',
-  'SEO',
-  'Social media management',
-  'Creative design',
-  'Something else',
-]
-
-/** Asked in the enquiry form so the first reply can be specific to the business. */
-export const businessTypes = [
-  'Brand or company',
-  'Clinic or healthcare',
-  'Shop or local business',
-  'School, college or institute',
-  'Founder or startup',
-  'Something else',
-]
+export const projectTypes = ['Website', 'App', 'AI tool', 'Not sure yet']
 
 /** A rough band, so a quote can be shaped to it. "Not sure yet" is the default. */
 export const budgets = [
@@ -429,27 +355,31 @@ export const budgets = [
 export const faq = [
   {
     q: 'What is Orbelis?',
-    a: 'Orbelis is your own tech team, without the hiring. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. We learn how your business runs, then build what it needs: SaaS products and web apps, websites and landing pages, brand identities, AI assistants and business automation, and the ads, SEO and social media that bring people in. Every project is scoped and quoted before work begins, and we can stay on each month after launch.',
+    a: 'Orbelis is your own tech team, without the hiring. We build websites, apps and AI tools. We learn how your business runs, build what it needs and stay on after launch. Big project or small, it gets the same care. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. Every project is scoped and quoted before work begins.',
   },
   {
     q: 'What do you build?',
-    a: 'Whatever the problem needs: a SaaS product or web app, a website or landing page, a brand, an AI assistant, automation between your tools, or the marketing that brings people in. You describe the problem, we suggest the smallest thing that solves it, and we say so when the answer is none of these.',
+    a: 'Websites, apps and AI tools. A website can be one page or a full site that takes bookings. An app can be a customer portal, an internal tool, a dashboard or a new product. An AI tool can be an assistant that answers customers from your own information, or an automation that takes repeat work off your hands. You describe what you need, and we suggest the smallest thing that solves it.',
   },
   {
     q: 'What does "your own tech team" mean?',
     a: 'It means we work the way an in-house team would. We learn how your business runs before suggesting anything, build in small steps you can see, and stay after launch to keep it working and build what comes next. You get the attention of an in-house team without having to hire one.',
   },
   {
+    q: 'Do you take small jobs?',
+    a: 'Yes. Big project or small, it gets the same care. A single landing page and a full app are both quoted to what they need, and both get the same attention from start to launch.',
+  },
+  {
+    q: 'Do you build apps?',
+    a: 'Yes. Web and mobile apps, customer portals, internal tools and dashboards. A build starts with a first version real people can use, and grows in agreed stages from there.',
+  },
+  {
     q: 'How is a project priced?',
-    a: 'To your requirements. There is no fixed price list, because a five-page site and a booking system with an assistant are not the same job. Send a short brief and you get a quote before any work starts, based on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Applications are quoted stage by stage. Marketing work is quoted by the month, to the channels you want run.',
+    a: 'To your requirements. There is no fixed price list, because a five-page site and a booking system with an assistant are not the same job. Send a short brief and you get a quote before any work starts, based on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Apps are quoted stage by stage.',
   },
   {
     q: 'How long does it take?',
-    a: 'About two weeks for a landing page or a small site, from agreed scope to launch. Larger sites take three to four weeks. Apps are built in stages, with a date agreed for each, and SEO builds over months. The schedule holds because scope is locked before work starts, not renegotiated halfway.',
-  },
-  {
-    q: 'Do you build SaaS products and web applications?',
-    a: 'Yes. SaaS products, customer portals, internal tools, dashboards and mobile apps. A build starts with a first version real users can try, and grows in agreed stages from there.',
+    a: 'About two weeks for a landing page or a small site, from agreed scope to launch. Larger sites take three to four weeks. Apps are built in stages, with a date agreed for each. The schedule holds because scope is locked before work starts, not renegotiated halfway.',
   },
   {
     q: 'What can you automate?',
@@ -464,14 +394,6 @@ export const faq = [
     a: 'A chat window on your site that has read your own documents: prices, timings, policies, procedures. It answers from those rather than making things up, replies at any hour, and hands over to a person when a question is beyond it.',
   },
   {
-    q: 'Do you do marketing as well?',
-    a: 'Yes. Meta and Google ads, SEO, social media management, and the creative design for all of them. They work best as one lead system: ads and search bring people in, the landing page turns them into enquiries, and automation follows each one up. You can also take any one of them on its own.',
-  },
-  {
-    q: 'Who pays for the ads?',
-    a: 'You do, straight to Meta or Google from your own ad account, so you can see everything that is spent. Our fee is for running the campaigns and is quoted separately. We do not promise a number of leads; we report what was spent and what came in.',
-  },
-  {
     q: 'Can I edit the site myself afterwards?',
     a: 'Yes. Sites whose content changes often come with an editor your team can use without touching code. For simpler sites, content changes are part of the care plan.',
   },
@@ -484,23 +406,15 @@ export const faq = [
     a: 'Yes. The tech team plan is a monthly plan with a set amount of building time each month, a monthly check-in on what to build next, and the care plan included. It is quoted to your business, like every project, and you can stop it at any time.',
   },
   {
-    q: 'What happens on the free consultation?',
-    a: 'A 20-minute call. You tell us what you want to build or what is holding the business back, and you do not need to know which service you want. We come back with a clear recommendation: what we would build, what it would cost, and what is not worth doing.',
-  },
-  {
     q: 'Where are you based? Do you work outside Kerala?',
     a: 'We are based in Edappal, Kerala, and work with clients across India and in the UAE. In Kerala we can meet in person; everywhere else, calls and reviews happen online, so you do not need to be near Edappal to work with us.',
   },
   {
-    q: 'Do you set up Google Business Profile and local SEO?',
-    a: 'Yes. Local SEO is part of our SEO service: we set up or complete your Google Business Profile, keep your name, address and phone number the same everywhere they appear, and build the pages nearby customers search for. Results build over months, not days.',
-  },
-  {
     q: 'Who does the work? Do you outsource it?',
-    a: 'Everything is done in-house at Orbelis: design, build and marketing. Nothing is handed to an outside vendor you have never met, and one team answers for the result.',
+    a: 'Everything is done in-house at Orbelis: design and build. Nothing is handed to an outside vendor you have never met, and one team answers for the result.',
   },
   {
     q: 'How do I contact Orbelis?',
-    a: `Email ${brand.email}, call or WhatsApp ${brand.phone}, or use the enquiry form on this page. The first step is a free 20-minute consultation.`,
+    a: `Email ${brand.email}, call or WhatsApp ${brand.phone}, or use the enquiry form on this page. Tell us what you need, and we reply with what we would build, the price and a date.`,
   },
 ]

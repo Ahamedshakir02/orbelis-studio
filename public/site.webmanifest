@@ -1,7 +1,7 @@
 {
   "name": "Orbelis",
   "short_name": "Orbelis",
-  "description": "Your own tech team: software, websites, AI and marketing, built around your business.",
+  "description": "Your own tech team, without the hiring. Websites, apps and AI tools.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#08090c",

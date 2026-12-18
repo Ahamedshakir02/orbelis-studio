@@ -32,9 +32,9 @@ export default function Section({ id, label, title, intro, children, width = 'wi
           )}
         </header>
 
-        <div ref={body} className={'mx-auto mt-12 md:mt-16 ' + (width === 'narrow' ? 'max-w-3xl' : 'max-w-[980px]')}>
+        {children && (<div ref={body} className={'mx-auto mt-12 md:mt-16 ' + (width === 'narrow' ? 'max-w-3xl' : 'max-w-[980px]')}>
           {children}
-        </div>
+        </div>)}
       </div>
     </section>
   )

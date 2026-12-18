@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { brand, projectTypes, budgets, businessTypes } from '../data/site.js'
+import { brand, projectTypes, budgets } from '../data/site.js'
 
 /**
  * The conversion path.
@@ -51,7 +51,7 @@ function mailtoFallback(values) {
   const body = [
     `Name: ${values.name}`,
     `Email: ${values.email}`,
-    `Business: ${values.business}`,
+    ...(values.business.trim() ? [`Business: ${values.business.trim()}`] : []),
     `Project: ${values.projectType}`,
     `Budget: ${values.budget}`,
     ...(values.blocker.trim() ? [`Slowing us down: ${values.blocker.trim()}`] : []),
@@ -67,7 +67,7 @@ export default function EnquiryForm() {
   const [values, setValues] = useState({
     name: '',
     email: '',
-    business: businessTypes[0],
+    business: '',
     projectType: projectTypes[0],
     budget: budgets[budgets.length - 1],
     blocker: '',
@@ -136,7 +136,7 @@ export default function EnquiryForm() {
         body: JSON.stringify({
           name: values.name,
           email: values.email,
-          business: values.business,
+          business: values.business.trim(),
           projectType: values.projectType,
           budget: values.budget,
           blocker: values.blocker,
@@ -231,21 +231,18 @@ export default function EnquiryForm() {
 
       <div>
         <label className={LABEL} htmlFor="ef-business">
-          Your business
+          Your business <span className="text-muted">(optional)</span>
         </label>
-        <select
+        <input
           id="ef-business"
           name="business"
+          type="text"
+          autoComplete="organization"
           value={values.business}
           onChange={set('business')}
           className={FIELD}
-        >
-          {businessTypes.map((t) => (
-            <option key={t} value={t} className="bg-surface">
-              {t}
-            </option>
-          ))}
-        </select>
+          placeholder="Name, or what the business does"
+        />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -316,7 +313,7 @@ export default function EnquiryForm() {
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? 'ef-message-error' : undefined}
           className={FIELD + ' resize-none' + (errors.message ? ' border-link' : '')}
-          placeholder="A booking system for our clinic, and a website that answers patients at night."
+          placeholder="A website that takes bookings, and a tool that answers customers at night."
         />
         {errors.message && (
           <p id="ef-message-error" role="alert" className="mt-2 text-xs text-link">

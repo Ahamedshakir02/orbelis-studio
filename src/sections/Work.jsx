@@ -47,9 +47,9 @@ export default function Work() {
   return (
     <Section
       id="work"
-      label="Work"
-      title="Recent client work."
-      intro="Shown with permission."
+      label="Our work"
+      title="Work we’ve built."
+      intro="Websites for businesses in India and the UAE."
     >
       <div className="stagger grid gap-4">
         {work.map((item) => (
@@ -88,10 +88,10 @@ export default function Work() {
                       <dd className="mt-1 text-[15px] font-medium">{m.v}</dd>
                     </div>
                   ))}
-                  <div>
+                  {item.stack.length > 0 && (<div>
                     <dt className="text-xs text-muted">Built with</dt>
                     <dd className="mt-1 font-mono text-xs leading-relaxed text-muted">{item.stack.join(' · ')}</dd>
-                  </div>
+                  </div>)}
                 </dl>
               </div>
             </div>
