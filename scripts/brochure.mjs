@@ -24,7 +24,8 @@ import {
   problems,
   problemIntro,
   flow,
-  audiences,
+  audience,
+  afterLaunch,
   process as steps,
   stats,
   studio,
@@ -66,12 +67,6 @@ const serviceBlock = (s) => `
     <ul class="dots">${s.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
   </article>`
 
-const groups = [...new Set(services.map((s) => s.group))]
-const groupIntro = {
-  Build: 'What gets built.',
-  Grow: 'What brings people in.',
-  Run: 'What keeps running afterwards.',
-}
 
 const contactLines = [
   ['Email', brand.email],
@@ -92,12 +87,12 @@ const pages = [
      <p class="eyebrow">Company profile</p>
      <h1>${esc(brand.name)}<span class="brass">.</span></h1>
      <p class="tagline">${esc(brand.tagline)}</p>
-     <p class="cover-foot">${esc(brand.location)}${printHost ? `<br>${esc(printHost)}` : ''}</p>`,
+     <p class="cover-foot">Websites, apps and AI tools${printHost ? `<br>${esc(printHost)}` : ''}</p>`,
     { cover: true },
   ),
 
   page(
-    `${head('Who we are', studio.lead)}
+    `${head('Who we are', 'Websites, apps and AI tools.')}
      ${studio.body.map((p) => `<p class="lede">${esc(p)}</p>`).join('')}
      <dl class="facts">${studio.facts.map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl>
      <div class="rule"></div>
@@ -117,29 +112,10 @@ const pages = [
   ),
 
   page(
-    `${head('Services at a glance', 'Build, run and grow, from one team.')}
-     <table>${services
-       .map(
-         (s) =>
-           `<tr><td class="num">${esc(s.index)}</td><td class="grp">${esc(s.group)}</td><td class="ttl">${esc(s.title)}</td></tr>`,
-       )
-       .join('')}</table>
-     <p class="note">Every project is quoted to its requirements, before any work starts. Quotes are in Indian Rupees and exclude any taxes that apply.</p>`,
+    `${head('Services', 'Websites, apps and AI tools.')}
+     <div class="stack">${services.map(serviceBlock).join('')}</div>
+     <p class="note">${esc(afterLaunch)} Every project is quoted to its requirements, before any work starts. Quotes are in Indian Rupees and exclude any taxes that apply.</p>`,
   ),
-
-  // A page holds three services. A bigger group is split evenly over two
-  // pages rather than left to run off the bottom of one.
-  ...groups.flatMap((g) => {
-    const inGroup = services.filter((s) => s.group === g)
-    const half = Math.ceil(inGroup.length / 2)
-    const parts = inGroup.length > 3 ? [inGroup.slice(0, half), inGroup.slice(half)] : [inGroup]
-    return parts.map((part) =>
-      page(
-        `${head(`Services — ${g}`, groupIntro[g] ?? g)}
-         <div class="stack">${part.map(serviceBlock).join('')}</div>`,
-      ),
-    )
-  }),
 
   page(
     `${head('One example', 'An enquiry, handled end to end.')}
@@ -149,13 +125,8 @@ const pages = [
   ),
 
   page(
-    `${head('Who it is for', 'For businesses that run on enquiries.')}
-     <div class="grid3 tight">${audiences
-       .map(
-         (a) =>
-           `<article class="card"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><ul class="dots one">${a.outcomes.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></article>`,
-       )
-       .join('')}</div>`,
+    `${head('Who it is for', audience.title)}
+     <p class="lede">${esc(audience.body)}</p>`,
   ),
 
   page(
@@ -171,7 +142,7 @@ const pages = [
   ),
 
   work.length && page(
-    `${head('Work', 'Proof, labelled honestly.')}
+    `${head('Our work', 'Work we’ve built.')}
      <div class="stack">${work
        .map(
          (w) => `
@@ -187,10 +158,10 @@ const pages = [
 
   page(
     `<div class="orb low"></div>
-     <p class="eyebrow">Book a free consultation</p>
-     <h2 class="xl">Let’s talk about your business.</h2>
+     <p class="eyebrow">Start a project</p>
+     <h2 class="xl">Tell us what you need.</h2>
      <dl class="contact">${contactLines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-     <p class="note">A free 20-minute call. Tell us what you want to build or what is holding the business back, and we come back with a clear recommendation: what we would build, what it would cost, and what isn’t worth doing.</p>`,
+     <p class="note">A few lines are enough. We reply with what we would build, what it would cost and how long it takes. Big project or small, it gets the same care.</p>`,
   ),
 ]
 
