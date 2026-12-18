@@ -21,16 +21,17 @@ import {
   capabilities,
   manifesto,
   flow,
-  audiences,
+  audience,
 } from '../../data/site.js'
 
 /** Extra query words a passage should match that its prose does not contain. */
 const money = 'price pricing cost costs charge fee fees budget quote rate rupees inr lakh'
 const timing = 'time timeline duration schedule long weeks delivery deadline fast'
 // Words a visitor uses for a whole group of services that no single card says.
-const groupHints = {
-  Build: 'build develop development developer make create software',
-  Grow: 'marketing digital marketing promote promotion advertise advertising growth leads customers agency',
+const serviceHints = {
+  Website: 'site web page landing build develop design',
+  App: 'app application software mobile portal dashboard saas build develop',
+  'AI tool': 'ai assistant chatbot automation automate workflow',
 }
 
 export const passages = [
@@ -39,7 +40,7 @@ export const passages = [
     section: 'About',
     title: brand.full,
     href: '#top',
-    text: `${brand.full}. ${brand.tagline} It works as a business's own tech team, learning how the business runs and then building the solution it needs: SaaS products and web applications, fast websites, brand identity and UI/UX design, AI assistants that answer from the client's own content, automation of repetitive work, and the marketing that brings people to it (Meta and Google ads, SEO, social media and creative design), based in ${brand.location}.`,
+    text: `${brand.full}. ${brand.tagline} It works as a business's own tech team, learning how the business runs and then building what it needs: websites, apps and AI tools. ${audience.title} Based in ${brand.location}.`,
     keywords: 'orbelis who what about intro name based located kerala india where offer',
   },
   {
@@ -72,7 +73,7 @@ export const passages = [
     section: 'Services',
     title: 'How pricing works',
     href: '#services',
-    text: `Every project is quoted to its requirements; there is no fixed price list. The cost depends on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Applications are quoted stage by stage. Marketing work is quoted by the month, to the channels you want run; the ad budget itself is paid by you directly to Meta or Google. A short brief through the form gets a quote before any work starts. Services that can be quoted: ${services
+    text: `Every project is quoted to its requirements; there is no fixed price list. The cost depends on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Apps are quoted stage by stage. A short brief through the form gets a quote before any work starts. Services that can be quoted: ${services
       .map((s) => s.title)
       .join(', ')}.`,
     keywords: `${money} how much expensive cheap afford total range`,
@@ -83,14 +84,14 @@ export const passages = [
     title: s.title,
     href: '#services',
     text: `${s.title}. ${s.body} Includes: ${s.points.join(', ')}. Quoted to your requirements.`,
-    keywords: `${money} service ${s.group} ${groupHints[s.group] ?? ''} ${s.points.join(' ')}`,
+    keywords: `${money} service ${serviceHints[s.enquiry] ?? ''} ${s.points.join(' ')}`,
   })),
   ...work.map((w) => ({
     id: `work-${w.id}`,
     section: 'Work',
     title: w.title,
     href: '#work',
-    text: `${w.title} (${w.status}, ${w.year}). Role: ${w.role}. ${w.summary} Built with ${w.stack.join(', ')}. ${w.metrics.map((m) => `${m.k}: ${m.v}`).join('. ')}.`,
+    text: `${w.title} (${w.status}, ${w.year}). Role: ${w.role}. ${w.summary} ${w.stack.length ? `Built with ${w.stack.join(', ')}. ` : ''}${w.metrics.map((m) => `${m.k}: ${m.v}`).join('. ')}.`,
     keywords: 'work portfolio project case study example built client shipped previous',
   })),
   {
@@ -102,15 +103,15 @@ export const passages = [
     keywords:
       'automation automate automated workflow whatsapp crm lead follow up reminder invoice approval report integration process',
   },
-  ...audiences.map((a) => ({
-    id: `audience-${a.title}`,
+  {
+    id: 'audience',
     section: 'Who it is for',
-    title: a.title,
+    title: audience.title,
     href: '#services',
-    text: `${a.title}. ${a.body} Includes: ${a.outcomes.join(', ')}.`,
+    text: `${audience.title} ${audience.body}`,
     keywords:
-      'who for industry sector clients clinic hospital doctor school college institute startup founder brand company business',
-  })),
+      'who for industry sector clients small big large job project shop company startup founder business',
+  },
   ...process.map((p) => ({
     id: `process-${p.step}`,
     section: 'Process',
@@ -124,7 +125,7 @@ export const passages = [
     section: 'Process',
     title: 'How long a build takes',
     href: '#process',
-    text: 'About two weeks for a landing page or a small site, from agreed scope to launch. Larger sites take three to four weeks. Apps are built in stages, with a date agreed for each, and SEO builds over months. The schedule holds because scope is locked before work starts, not renegotiated halfway.',
+    text: 'About two weeks for a landing page or a small site, from agreed scope to launch. Larger sites take three to four weeks. Apps are built in stages, with a date agreed for each. The schedule holds because scope is locked before work starts, not renegotiated halfway.',
     keywords: `${timing} quick soon rush urgent`,
   },
   {

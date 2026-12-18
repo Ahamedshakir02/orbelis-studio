@@ -33,7 +33,7 @@ function matchIntent(query) {
 
   if (/^(hi|hey|hello|yo|hai|namaskaram|good (morning|evening|afternoon))\b/.test(q)) {
     return {
-      text: `Hello. I can answer anything on this page: what gets built, how pricing works, timelines and marketing. What problem do you want solved?`,
+      text: `Hello. I can answer anything on this page: what gets built, how pricing works and timelines. What problem do you want solved?`,
     }
   }
 
@@ -48,7 +48,7 @@ function matchIntent(query) {
   if (has(q, 'cost', 'price', 'pricing', 'charge', 'budget', 'how much', 'rate', 'quote')) {
     const lines = services.map((s) => `· ${s.title}`).join('\n')
     return {
-      text: `Every project is quoted to its requirements, so there is no fixed price list. The cost depends on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Applications are quoted stage by stage, and marketing by the month. Send a short brief through the form and you get a quote before any work starts.\n\nWhat can be quoted:\n\n${lines}`,
+      text: `Every project is quoted to its requirements, so there is no fixed price list. The cost depends on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Apps are quoted stage by stage. Send a short brief through the form and you get a quote before any work starts.\n\nWhat can be quoted:\n\n${lines}`,
       source: { label: 'Services', href: '#services' },
       actions: ['enquiry'],
     }
@@ -64,16 +64,13 @@ function matchIntent(query) {
     }
   }
 
-  // Marketing as a whole is answered by the question written for it, not by
-  // whichever of the four marketing cards happens to rank first.
-  if (has(q, 'marketing', 'more leads', 'more customers', 'more enquiries', 'more patients', 'more sales')) {
-    const entry = faq.find((f) => f.q.toLowerCase().includes('marketing'))
-    if (entry) {
-      return {
-        text: entry.a,
-        source: { label: 'Services', href: '#services' },
-        actions: ['enquiry'],
-      }
+  // Marketing is not something we sell; say so plainly instead of letting
+  // retrieval guess.
+  if (has(q, 'marketing', 'ads', 'advertis', 'social media', 'seo', 'branding', 'logo')) {
+    return {
+      text: `We build websites, apps and AI tools. Marketing, ads and branding are not services we offer on their own. If you tell us what you need, we will say plainly whether we are the right fit.`,
+      source: { label: 'Services', href: '#services' },
+      actions: ['enquiry'],
     }
   }
 
@@ -116,7 +113,7 @@ function matchIntent(query) {
   // A question every prospect asks and no site answers well.
   if (has(q, 'why you', 'why should', 'better than', 'different', 'instead of')) {
     return {
-      text: `Because the pieces usually come from different vendors. One builds the site or the app, another runs the ads, a third wires up the automation, and nobody owns the result. Here one team does all of it and answers for it.`,
+      text: `Because the pieces usually come from different vendors. One designs, another builds, a third wires up the automation, and nobody owns the result. Here one team does all of it and answers for it.`,
       source: { label: 'Studio', href: '#studio' },
     }
   }

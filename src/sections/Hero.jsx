@@ -21,22 +21,22 @@ export default function Hero() {
     <section id="top" className="tile overflow-hidden">
       <div className="container-x pb-20 pt-32 text-center md:pb-28 md:pt-44">
         <p className="rise eyebrow" style={delay(0)}>
-          {brand.full} · Edappal, Kerala
+          {brand.full}
         </p>
 
         <h1
           className="rise mx-auto mt-4 max-w-4xl text-[clamp(30px,8.4vw,40px)] font-semibold leading-[1.04] tracking-[-0.035em] [text-wrap:balance] md:text-[72px] lg:text-[80px]"
           style={delay(80)}
         >
-          Your ideas, <span className="block text-muted">built and launched.</span>
+          Your own tech team, <span className="block text-muted">without the hiring.</span>
         </h1>
 
         <p
           className="rise mx-auto mt-6 max-w-2xl text-lg leading-snug text-muted [text-wrap:balance] md:text-2xl md:leading-[1.3]"
           style={delay(180)}
         >
-          We work inside your business like your own tech team. We learn how you run, build what you need,
-          and stay until it works.
+          We build websites, apps and AI tools. Big project or small, it gets the same care, from the first
+          idea to launch and after.
         </p>
 
         <div className="rise mt-9 flex flex-wrap items-center justify-center gap-3" style={delay(280)}>
@@ -44,13 +44,13 @@ export default function Hero() {
             href="#contact"
             className="inline-flex h-11 items-center rounded-full bg-action px-6 text-[17px] text-onaction transition hover:bg-actionhover active:scale-[0.95]"
           >
-            Book a free consultation
+            Tell us what you need
           </a>
           <a
-            href="#services"
+            href="#work"
             className="inline-flex h-11 items-center rounded-full border border-link px-6 text-[17px] text-link transition hover:bg-link/10 active:scale-[0.95]"
           >
-            See the services
+            See our work
           </a>
         </div>
 
