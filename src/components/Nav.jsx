@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { brand, nav, whatsappHref } from '../data/site.js'
 import { lockScroll } from '../lib/scroll.js'
 import ThemeToggle from './ThemeToggle.jsx'
+import Logo from './Logo.jsx'
 
 /**
  * Header: wordmark left, four links centred, one action right. 64px tall
@@ -45,9 +46,8 @@ export default function Nav() {
       <header className="fixed inset-x-0 top-0 z-[97] border-b border-line bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
         <div className="container-x flex h-16 items-center justify-between md:h-[76px]">
           {/* The wordmark is the one place the brand face is kept. */}
-          <a href="#top" onClick={close} className="relative z-[95] inline-flex h-11 items-center font-display text-[22px] tracking-tight md:text-[26px]">
-            {brand.name}
-            <span className="text-brass">.</span>
+          <a href="#top" onClick={close} className="relative z-[95] inline-flex h-11 items-center text-mist">
+            <Logo className="h-[19px] md:h-[22px]" title={brand.name} />
           </a>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
