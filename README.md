@@ -32,7 +32,7 @@ components, so changing the name or a service is a one-file edit.
 
 The web address lives in `src/data/domain.js`. The chosen domain is
 **orbelis.co**, live since 19 Dec 2026 on Cloudflare, with
-`DOMAIN_LIVE = true`. https://orbelis.vercel.app still answers as a fallback.
+`DOMAIN_LIVE = true`. https://orbelis.vercel.app redirects there (`vercel.json`).
 Flipping `DOMAIN_LIVE` and rebuilding moves canonicals, Open Graph, the sitemap,
 robots.txt, the structured data, llms.txt, the brochure and the social pack
 together. Then re-run `npm run brochure`, `npm run social` and

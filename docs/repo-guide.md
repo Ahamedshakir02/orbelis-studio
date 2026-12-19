@@ -32,13 +32,13 @@ Written 5 Dec 2026 from the repository itself (main at commit 4531dd3, plus open
 
 ## 1. The website
 
-**What it is.** The Orbelis company site, live at https://orbelis.co (Cloudflare, since 19 Dec 2026; orbelis.vercel.app still answers as a fallback). Built with Vite and React 18, styled with Tailwind. Cloudflare builds it from the `main` branch.
+**What it is.** The Orbelis company site, live at https://orbelis.co (Cloudflare, since 19 Dec 2026; orbelis.vercel.app redirects there, set in `vercel.json`). Built with Vite and React 18, styled with Tailwind. Cloudflare builds it from the `main` branch.
 
 **What it shows**, top to bottom: Hero ("Your ideas, built and launched."), Problems, Services (11 services, from apps and websites to ads and the care plan), Process, an automation example (Flow), who it is for (Audience), numbers (Stats), About, Questions (FAQ), and Contact with the enquiry form. A floating WhatsApp button and a phone-only "book a consultation" bar sit on top. The Work section is in the code but shows nothing, because `work` is empty until a client agrees in writing to be named.
 
 **Other pages:** `/privacy`, `/terms` and a real 404 page.
 
-**How to change the words.** Almost every word lives in one file, `src/data/site.js`. That one file feeds the page, the search data (JSON-LD and `llms.txt`), the company profile PDF and `site-content.md`. The web address lives in `src/data/domain.js`: it is set to orbelis.co (`DOMAIN_LIVE = true`); one switch moves everything back to orbelis.vercel.app if ever needed.
+**How to change the words.** Almost every word lives in one file, `src/data/site.js`. That one file feeds the page, the search data (JSON-LD and `llms.txt`), the company profile PDF and `site-content.md`. The web address lives in `src/data/domain.js`: it is set to orbelis.co (`DOMAIN_LIVE = true`); to move back to orbelis.vercel.app, flip that switch and remove the redirect in `vercel.json`.
 
 **How to run it**
 
