@@ -7,7 +7,7 @@
  * we speak as "we", never about who works here; no languages are named; we say
  * "clients in India and the UAE", never "worldwide"; "two weeks" is only ever
  * said about websites and landing pages; the call to action is
- * "Book a free consultation".
+ * "Tell us what you need".
  *
  * Positioning (approved 16 Oct 2026, strategy/orbelis-forward-deployed-2026-10-16.md):
  * we work inside the client's business like their own tech team. We learn how
@@ -44,13 +44,13 @@ A booking system. A faster reply to every customer. A website that brings in enq
 
 What they usually don't have is a tech team to build it, and hiring one is out of reach for most.
 
-That's the gap Orbelis fills. We work inside your business like your own tech team. We learn how you actually run, build what you need (software, websites, AI, design or marketing) and stay until it's working.
+That's the gap Orbelis fills. We work inside your business like your own tech team. We learn how you actually run, build what you need (websites, apps and AI tools) and stay until it's working.
 
 We work with businesses in India and the UAE.
 
-The first step is a free 20-minute consultation. Tell us what you want to build or what's holding the business back, and we'll come back with a clear recommendation.
+The first step is a message. Tell us what you want to build or what's holding the business back, and we'll come back with a clear recommendation.
 
-Book a free consultation: ${SITE_HOST}`,
+Tell us what you need: ${SITE_HOST}`,
     tags: ['#Orbelis', '#SmallBusiness', '#Kerala', '#WebDevelopment', '#DigitalTransformation'],
   },
   {
@@ -84,7 +84,7 @@ Which one sounds most like your business right now?`,
     format: 'Carousel (upload the PDF as a document)',
     slides: [
       { type: 'statement', kicker: 'How we work', title: ['Like your own'], muted: ['tech team.'], sub: 'Close to the business, in small steps, and still there after launch.' },
-      { type: 'point', n: '01', title: 'Learn how you work.', body: 'A free consultation first. Then we look at how the business really runs: your tools, your customers’ questions and the jobs that eat your day.' },
+      { type: 'point', n: '01', title: 'Learn how you work.', body: 'You tell us what you need. Then we look at how the business really runs: your tools, your customers’ questions and the jobs that eat your day.' },
       { type: 'point', n: '02', title: 'Pick what to build first.', body: 'The smallest thing that fixes the biggest problem, scoped and quoted before any work starts.' },
       { type: 'point', n: '03', title: 'Build it with you.', body: 'Built on your real information, with working pieces shown as we go, so there are no surprises at the end.' },
       { type: 'point', n: '04', title: 'Launch, then stay.', body: 'We launch it, show your people how to use it and check it’s working. Then we can stay on as your tech team.' },
@@ -101,7 +101,7 @@ We do it the other way round, the way your own tech team would:
 
 Sometimes the honest answer is that you don't need anything from us. We'd rather say that than sell you something you won't use.
 
-Book a free consultation: ${SITE_HOST}`,
+Tell us what you need: ${SITE_HOST}`,
     tags: ['#SmallBusiness', '#TechTeam', '#DigitalTransformation', '#Orbelis'],
   },
   {
@@ -208,9 +208,9 @@ export const instagram = [
 
 Your own tech team, without the hiring. We learn how your business runs, build what it needs and stay until it works.
 
-Software, websites, AI, design and marketing, for businesses in India and the UAE.
+Websites, apps and AI tools, for businesses in India and the UAE.
 
-First step? A free consultation. Link in bio.`,
+First step? Tell us what you need. Link in bio.`,
     tags: ['#orbelis', '#kerala', '#edappal', '#malappuram', '#keralabusiness', '#smallbusinessindia', '#uaebusiness', '#webdesign', '#appdevelopment', '#digitalmarketing'],
   },
   {
@@ -256,7 +256,7 @@ Here's what usually makes the biggest difference:
 3️⃣ Showing up on Google Maps when people nearby search
 4️⃣ Social media and ads that bring customers back
 
-Not sure where to start? That's what the free consultation is for. We learn how your shop runs first, then build what helps most. Link in bio.`,
+Not sure where to start? Tell us what you need and we'll work it out with you. We learn how your shop runs first, then build what helps most. Link in bio.`,
     tags: ['#orbelis', '#localbusiness', '#shoplocal', '#keralabusiness', '#edappal', '#malappuram', '#googlemaps', '#whatsappbusiness', '#smallbusinessindia'],
   },
   {
@@ -264,20 +264,20 @@ Not sure where to start? That's what the free consultation is for. We learn how 
     day: 'Fri 30 Oct',
     format: 'Single image',
     slides: [
-      { type: 'statement', kicker: 'Free consultation', title: ['You don’t need to know', 'which service you need.'], muted: ['That’s our job.'], sub: 'Tell us the problem. We’ll tell you what would fix it.' },
+      { type: 'statement', kicker: 'Not sure where to start?', title: ['You don’t need to know', 'which service you need.'], muted: ['That’s our job.'], sub: 'Tell us the problem. We’ll tell you what would fix it.' },
     ],
     caption: `Website? App? Ads? Automation? 🤔
 
 You don't have to figure that out before talking to us.
 
-Book a free 20-minute consultation, tell us what you want to build or what's holding the business back, and we'll come back with:
+Tell us what you want to build or what's holding the business back, and we'll come back with:
 
 ✅ What we'd build
 ✅ What it would cost
 ✅ What isn't worth doing
 
 Link in bio, or WhatsApp us on +91 75105 33289.`,
-    tags: ['#orbelis', '#freeconsultation', '#smallbusiness', '#keralabusiness', '#uaebusiness', '#entrepreneur', '#businessgrowth'],
+    tags: ['#orbelis', '#smallbusiness', '#keralabusiness', '#uaebusiness', '#entrepreneur', '#businessgrowth'],
   },
   {
     id: 'ig-05-for-clinics',
@@ -299,7 +299,7 @@ We help clinics:
 📅 Take appointment requests without phone tag
 📍 Get found by patients nearby on Google
 
-Swipe to see how, and book a free consultation via the link in bio.`,
+Swipe to see how, and tell us what you need via the link in bio.`,
     tags: ['#orbelis', '#clinic', '#healthcare', '#dentalclinic', '#clinicmarketing', '#keralabusiness', '#uaebusiness', '#healthcaremarketing'],
   },
   {
@@ -339,7 +339,7 @@ We help schools, colleges and institutes:
 🗂️ Keep every enquiry in one place for follow-up
 📣 Run admission campaigns that reach the right students
 
-Get ready before the rush. Free consultation via the link in bio.`,
+Get ready before the rush. Tell us what you need via the link in bio.`,
     tags: ['#orbelis', '#admissions', '#education', '#college', '#school', '#institute', '#keralaeducation', '#edtech'],
   },
   {
@@ -361,14 +361,14 @@ Here's how we take a founder's idea to launch:
 2. Build a first version real users can try
 3. Launch it, market it and keep improving it, as your own tech team
 
-Got an idea you keep coming back to? Tell us about it. Free consultation via the link in bio 🚀`,
+Got an idea you keep coming back to? Tell us about it via the link in bio 🚀`,
     tags: ['#orbelis', '#startup', '#founder', '#mvp', '#startupindia', '#appdevelopment', '#saas', '#entrepreneur'],
   },
 ]
 
 export const stories = [
   {
-    id: 'story-01-book-a-free-consultation',
+    id: 'story-01-tell-us-what-you-need',
     day: 'Mon 19 Oct, and again any quiet day',
     format: 'Story',
     note: `Add a Link sticker over the button area, pointing to ${SITE_HOST}.`,
@@ -391,14 +391,13 @@ export const stories = [
 ]
 
 export const instagramProfile = {
-  name: 'Orbelis | Tech team',
+  name: 'Orbelis',
   username: '@orbelis.co',
   category: 'Software company',
   bio: [
     'Your own tech team, without the hiring.',
-    'Apps · Web · AI · Design · Marketing',
-    '📍 Edappal, Kerala · India & UAE',
-    '👇 Book a free consultation',
+    'Websites, apps and AI tools.',
+    'Big project or small, it gets the same care.',
   ],
   link: SITE_URL,
   contact: ['Email: orbelisstudio@gmail.com', 'Phone / WhatsApp: +91 75105 33289'],

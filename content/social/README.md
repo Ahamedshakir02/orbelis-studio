@@ -16,7 +16,7 @@ Four weeks from 2026-10-19: LinkedIn on Tuesday and Thursday, Instagram on Monda
 | Day | Platform | Post | Format | Files |
 |---|---|---|---|---|
 | Mon 19 Oct | Instagram | Your ideas, built and launched. | Single image | [slide-01.png](instagram/ig-01-your-ideas-built-and-launched/slide-01.png) |
-| Mon 19 Oct, and again any quiet day | Instagram story | story-01-book-a-free-consultation | Story | [story-01-book-a-free-consultation.png](stories/story-01-book-a-free-consultation.png) |
+| Mon 19 Oct, and again any quiet day | Instagram story | story-01-tell-us-what-you-need | Story | [story-01-tell-us-what-you-need.png](stories/story-01-tell-us-what-you-need.png) |
 | Tue 20 Oct | LinkedIn | Your ideas, built and launched. | Single image | [slide-01.png](linkedin/li-01-introducing-orbelis/slide-01.png) |
 | Thu 22 Oct | LinkedIn | Ideas that never get built. Problems that never get solved. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-02-ideas-that-never-get-built/li-02-ideas-that-never-get-built.pdf) + 6 PNGs |
 | Fri 23 Oct | Instagram | Build. Design. Grow. Keep. | Carousel, 6 slides | [slide-01.png](instagram/ig-02-what-we-build/slide-01.png) |
@@ -39,20 +39,19 @@ Four weeks from 2026-10-19: LinkedIn on Tuesday and Thursday, Instagram on Monda
 Instagram: [@orbelis.co](https://www.instagram.com/orbelis.co/). The website footer and its search data already link to it.
 
 - **Profile picture:** [brand/profile-instagram.png](../../brand/profile-instagram.png)
-- **Name:** Orbelis | Tech team
+- **Name:** Orbelis
 - **Username:** @orbelis.co
 - **Category:** Software company
 - **Link:** https://orbelis.co
 - **Contact buttons:** Email: orbelisstudio@gmail.com; Phone / WhatsApp: +91 75105 33289
 - **Highlight covers to create:** About, Services, Work, Contact
 
-Bio (135 of 150 characters):
+Bio (113 of 150 characters):
 
 ```text
 Your own tech team, without the hiring.
-Apps · Web · AI · Design · Marketing
-📍 Edappal, Kerala · India & UAE
-👇 Book a free consultation
+Websites, apps and AI tools.
+Big project or small, it gets the same care.
 ```
 
 ## LinkedIn cover
@@ -71,9 +70,9 @@ Hello, we're Orbelis 👋
 
 Your own tech team, without the hiring. We learn how your business runs, build what it needs and stay until it works.
 
-Software, websites, AI, design and marketing, for businesses in India and the UAE.
+Websites, apps and AI tools, for businesses in India and the UAE.
 
-First step? A free consultation. Link in bio.
+First step? Tell us what you need. Link in bio.
 
 #orbelis #kerala #edappal #malappuram #keralabusiness #smallbusinessindia #uaebusiness #webdesign #appdevelopment #digitalmarketing
 ```
@@ -90,13 +89,13 @@ A booking system. A faster reply to every customer. A website that brings in enq
 
 What they usually don't have is a tech team to build it, and hiring one is out of reach for most.
 
-That's the gap Orbelis fills. We work inside your business like your own tech team. We learn how you actually run, build what you need (software, websites, AI, design or marketing) and stay until it's working.
+That's the gap Orbelis fills. We work inside your business like your own tech team. We learn how you actually run, build what you need (websites, apps and AI tools) and stay until it's working.
 
 We work with businesses in India and the UAE.
 
-The first step is a free 20-minute consultation. Tell us what you want to build or what's holding the business back, and we'll come back with a clear recommendation.
+The first step is a message. Tell us what you want to build or what's holding the business back, and we'll come back with a clear recommendation.
 
-Book a free consultation: orbelis.co
+Tell us what you need: orbelis.co
 
 #Orbelis #SmallBusiness #Kerala #WebDevelopment #DigitalTransformation
 ```
@@ -155,7 +154,7 @@ Here's what usually makes the biggest difference:
 3️⃣ Showing up on Google Maps when people nearby search
 4️⃣ Social media and ads that bring customers back
 
-Not sure where to start? That's what the free consultation is for. We learn how your shop runs first, then build what helps most. Link in bio.
+Not sure where to start? Tell us what you need and we'll work it out with you. We learn how your shop runs first, then build what helps most. Link in bio.
 
 #orbelis #localbusiness #shoplocal #keralabusiness #edappal #malappuram #googlemaps #whatsappbusiness #smallbusinessindia
 ```
@@ -177,7 +176,7 @@ We do it the other way round, the way your own tech team would:
 
 Sometimes the honest answer is that you don't need anything from us. We'd rather say that than sell you something you won't use.
 
-Book a free consultation: orbelis.co
+Tell us what you need: orbelis.co
 
 #SmallBusiness #TechTeam #DigitalTransformation #Orbelis
 ```
@@ -211,7 +210,7 @@ Website? App? Ads? Automation? 🤔
 
 You don't have to figure that out before talking to us.
 
-Book a free 20-minute consultation, tell us what you want to build or what's holding the business back, and we'll come back with:
+Tell us what you want to build or what's holding the business back, and we'll come back with:
 
 ✅ What we'd build
 ✅ What it would cost
@@ -219,7 +218,7 @@ Book a free 20-minute consultation, tell us what you want to build or what's hol
 
 Link in bio, or WhatsApp us on +91 75105 33289.
 
-#orbelis #freeconsultation #smallbusiness #keralabusiness #uaebusiness #entrepreneur #businessgrowth
+#orbelis #smallbusiness #keralabusiness #uaebusiness #entrepreneur #businessgrowth
 ```
 
 ### Mon 2 Nov · Instagram · Fewer missed calls. More booked appointments.
@@ -237,7 +236,7 @@ We help clinics:
 📅 Take appointment requests without phone tag
 📍 Get found by patients nearby on Google
 
-Swipe to see how, and book a free consultation via the link in bio.
+Swipe to see how, and tell us what you need via the link in bio.
 
 #orbelis #clinic #healthcare #dentalclinic #clinicmarketing #keralabusiness #uaebusiness #healthcaremarketing
 ```
@@ -313,7 +312,7 @@ We help schools, colleges and institutes:
 🗂️ Keep every enquiry in one place for follow-up
 📣 Run admission campaigns that reach the right students
 
-Get ready before the rush. Free consultation via the link in bio.
+Get ready before the rush. Tell us what you need via the link in bio.
 
 #orbelis #admissions #education #college #school #institute #keralaeducation #edtech
 ```
@@ -354,13 +353,13 @@ Here's how we take a founder's idea to launch:
 2. Build a first version real users can try
 3. Launch it, market it and keep improving it, as your own tech team
 
-Got an idea you keep coming back to? Tell us about it. Free consultation via the link in bio 🚀
+Got an idea you keep coming back to? Tell us about it via the link in bio 🚀
 
 #orbelis #startup #founder #mvp #startupindia #appdevelopment #saas #entrepreneur
 ```
 
 ## Stories
 
-- **Mon 19 Oct, and again any quiet day:** [story-01-book-a-free-consultation.png](stories/story-01-book-a-free-consultation.png). Add a Link sticker over the button area, pointing to orbelis.co.
+- **Mon 19 Oct, and again any quiet day:** [story-01-tell-us-what-you-need.png](stories/story-01-tell-us-what-you-need.png). Add a Link sticker over the button area, pointing to orbelis.co.
 - **Thu 29 Oct (with the LinkedIn stages post):** [story-02-which-stage-are-you-at.png](stories/story-02-which-stage-are-you-at.png). Add a Poll sticker in the empty space with four options: Just an idea / Launching / Running / Growing.
 - **Tue 27 Oct (with the LinkedIn how-we-work post):** [story-03-your-own-tech-team.png](stories/story-03-your-own-tech-team.png). Add a Link sticker pointing to orbelis.co, or a Question sticker: "What would you build if you had a tech team?"

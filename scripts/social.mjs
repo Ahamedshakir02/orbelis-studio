@@ -132,9 +132,9 @@ const bodies = {
 
   cta: () => `
     <div style="display:flex;flex-direction:column;gap:48px">
-      ${kicker('Free consultation')}
+      ${kicker('Get in touch')}
       <div style="${H(104)}"><div>Let’s talk about</div><div style="color:${MUTED}">your business.</div></div>
-      <div style="align-self:flex-start;background:${BRASS};color:${INK};${sans(40, INK, 600)};border-radius:999px;padding:30px 52px">Book a free consultation</div>
+      <div style="align-self:flex-start;background:${BRASS};color:${INK};${sans(40, INK, 600)};border-radius:999px;padding:30px 52px">Tell us what you need</div>
       <div style="display:flex;flex-direction:column;gap:18px;margin-top:8px">
         ${[`WhatsApp  ${brand.phone}`, brand.email, host].filter(Boolean).map((t) => `<div style="${sans(36, MIST, 400)}">${esc(t)}</div>`).join('')}
       </div>
@@ -149,13 +149,13 @@ function frame(slide, { w, h, page, total }) {
   const pad = 84
   const g = [glow(900, 220, 460), glow(180, h - 200, 380), glow(940, h - 320, 420)][(page - 1) % 3]
   const counter = total > 1 ? `<div style="${sans(28, MUTED, 500, 'letter-spacing:0.04em')}">${String(page).padStart(2, '0')} / ${String(total).padStart(2, '0')}</div>` : ''
-  const swipe = total > 1 && page < total ? `<div style="${sans(28, MUTED, 500)}">Swipe →</div>` : `<div style="${sans(28, BRASS, 500)}">Book a free consultation</div>`
+  const swipe = total > 1 && page < total ? `<div style="${sans(28, MUTED, 500)}">Swipe →</div>` : `<div style="${sans(28, BRASS, 500)}">Tell us what you need</div>`
   const body = (bodies[slide.type] ?? bodies.statement)(slide, total === 1)
   return `${g}
     <div style="position:absolute;left:${pad}px;right:${pad}px;top:${story ? 200 : pad}px;display:flex;justify-content:space-between;align-items:center">${wordmark(story ? 64 : 52)}${counter}</div>
     <div style="position:absolute;left:${pad}px;right:${pad}px;top:${story ? 300 : 200}px;bottom:${story ? 420 : 190}px;display:flex;flex-direction:column;justify-content:center">${body}</div>
     <div style="position:absolute;left:${pad}px;right:${pad}px;bottom:${story ? 260 : pad}px;display:flex;justify-content:space-between;border-top:1px solid ${LINE};padding-top:28px">
-      <div style="${sans(28, MUTED, 400)}">${slide.type === 'cta' || !host ? '' : host}</div>${story ? `<div style="${sans(28, BRASS, 500)}">Book a free consultation</div>` : swipe}
+      <div style="${sans(28, MUTED, 400)}">${slide.type === 'cta' || !host ? '' : host}</div>${story ? `<div style="${sans(28, BRASS, 500)}">Tell us what you need</div>` : swipe}
     </div>`
 }
 
