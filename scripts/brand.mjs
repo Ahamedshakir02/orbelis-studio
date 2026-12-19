@@ -67,8 +67,8 @@ const headline = (px) => `
 const small = (px, text) =>
   `<div style="font-family:Inter,sans-serif;font-size:${px}px;color:${MUTED};letter-spacing:-0.01em">${text}</div>`
 
-const services = 'Software · Websites · AI · Design · Marketing'
-const cta = 'Book a free consultation'
+const services = 'Websites, apps and AI tools'
+const cta = 'Tell us what you need'
 
 const pill = (px, text) =>
   `<div style="display:inline-block;font-family:Inter,sans-serif;font-weight:600;font-size:${px}px;color:${INK};background:${BRASS};border-radius:999px;padding:${Math.round(px * 0.55)}px ${Math.round(px * 1.1)}px">${text}</div>`
