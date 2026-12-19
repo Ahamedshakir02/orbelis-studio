@@ -42,7 +42,7 @@ Instagram: [@orbelis.co](https://www.instagram.com/orbelis.co/). The website foo
 - **Name:** Orbelis | Tech team
 - **Username:** @orbelis.co
 - **Category:** Software company
-- **Link:** https://orbelis.vercel.app
+- **Link:** https://orbelis.co
 - **Contact buttons:** Email: orbelisstudio@gmail.com; Phone / WhatsApp: +91 75105 33289
 - **Highlight covers to create:** About, Services, Work, Contact
 
@@ -96,7 +96,7 @@ We work with businesses in India and the UAE.
 
 The first step is a free 20-minute consultation. Tell us what you want to build or what's holding the business back, and we'll come back with a clear recommendation.
 
-Book a free consultation: orbelis.vercel.app
+Book a free consultation: orbelis.co
 
 #Orbelis #SmallBusiness #Kerala #WebDevelopment #DigitalTransformation
 ```
@@ -177,7 +177,7 @@ We do it the other way round, the way your own tech team would:
 
 Sometimes the honest answer is that you don't need anything from us. We'd rather say that than sell you something you won't use.
 
-Book a free consultation: orbelis.vercel.app
+Book a free consultation: orbelis.co
 
 #SmallBusiness #TechTeam #DigitalTransformation #Orbelis
 ```
@@ -361,6 +361,6 @@ Got an idea you keep coming back to? Tell us about it. Free consultation via the
 
 ## Stories
 
-- **Mon 19 Oct, and again any quiet day:** [story-01-book-a-free-consultation.png](stories/story-01-book-a-free-consultation.png). Add a Link sticker over the button area, pointing to orbelis.vercel.app.
+- **Mon 19 Oct, and again any quiet day:** [story-01-book-a-free-consultation.png](stories/story-01-book-a-free-consultation.png). Add a Link sticker over the button area, pointing to orbelis.co.
 - **Thu 29 Oct (with the LinkedIn stages post):** [story-02-which-stage-are-you-at.png](stories/story-02-which-stage-are-you-at.png). Add a Poll sticker in the empty space with four options: Just an idea / Launching / Running / Growing.
-- **Tue 27 Oct (with the LinkedIn how-we-work post):** [story-03-your-own-tech-team.png](stories/story-03-your-own-tech-team.png). Add a Link sticker pointing to orbelis.vercel.app, or a Question sticker: "What would you build if you had a tech team?"
+- **Tue 27 Oct (with the LinkedIn how-we-work post):** [story-03-your-own-tech-team.png](stories/story-03-your-own-tech-team.png). Add a Link sticker pointing to orbelis.co, or a Question sticker: "What would you build if you had a tech team?"
