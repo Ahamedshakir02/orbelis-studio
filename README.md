@@ -31,11 +31,11 @@ process, capabilities, contact details. Nothing is hard-coded in the
 components, so changing the name or a service is a one-file edit.
 
 The web address lives in `src/data/domain.js`. The chosen domain is
-**orbelis.co** (not bought yet); until it is, everything uses
-https://orbelis.vercel.app. When the domain is live, set
-`DOMAIN_LIVE = true` there and rebuild: canonicals, Open Graph, the sitemap,
+**orbelis.co**, live since 19 Dec 2026 on Cloudflare, with
+`DOMAIN_LIVE = true`. https://orbelis.vercel.app still answers as a fallback.
+Flipping `DOMAIN_LIVE` and rebuilding moves canonicals, Open Graph, the sitemap,
 robots.txt, the structured data, llms.txt, the brochure and the social pack
-all switch together. Then re-run `npm run brochure`, `npm run social` and
+together. Then re-run `npm run brochure`, `npm run social` and
 `npm run brand` so the images print the address.
 
 **No prices are published.** Every project is quoted to its requirements, so
@@ -269,7 +269,7 @@ and the same file can be uploaded to a flipbook host.
 
 Blocking — the site should not go live with these:
 
-- [ ] Buy orbelis.co, point it at Vercel, then set `DOMAIN_LIVE = true` in `src/data/domain.js`
+- [x] Buy orbelis.co, point it at the host, then set `DOMAIN_LIVE = true` in `src/data/domain.js`
 - [ ] Have a lawyer read `src/data/legal.js`, especially if you take EU or UK clients
 - [ ] Set `VITE_FORM_ENDPOINT` and send a test enquiry end to end
 

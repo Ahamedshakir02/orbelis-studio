@@ -17,7 +17,7 @@ Written 5 Dec 2026 from the repository itself (main at commit 4531dd3, plus open
 
 | Thing | Where | What it does | Status |
 |---|---|---|---|
-| The website | the repo's main folder (`src/`, `index.html`, ...) | orbelis.vercel.app: services, process, about, FAQ, enquiry form, WhatsApp button | **Live** |
+| The website | the repo's main folder (`src/`, `index.html`, ...) | orbelis.co: services, process, about, FAQ, enquiry form, WhatsApp button | **Live** |
 | Quote helper demo page | `public/demo/quote-helper.html` | Hidden page that shows the 3D-printing quote helper as two phone chats | **Live** (hidden, not in search) |
 | Company profile PDF | `public/orbelis-profile.pdf` | The brochure linked from the site footer | **Live** |
 | Lead capture | `automation/lead-capture/` | Puts every website enquiry into the Leads sheet and sends an instant "we got it" email | **Built, not switched on** |
@@ -32,13 +32,13 @@ Written 5 Dec 2026 from the repository itself (main at commit 4531dd3, plus open
 
 ## 1. The website
 
-**What it is.** The Orbelis company site, live at https://orbelis.vercel.app. Built with Vite and React 18, styled with Tailwind. Vercel builds it from the `main` branch and gives every pull request its own preview link.
+**What it is.** The Orbelis company site, live at https://orbelis.co (Cloudflare, since 19 Dec 2026; orbelis.vercel.app still answers as a fallback). Built with Vite and React 18, styled with Tailwind. Cloudflare builds it from the `main` branch.
 
 **What it shows**, top to bottom: Hero ("Your ideas, built and launched."), Problems, Services (11 services, from apps and websites to ads and the care plan), Process, an automation example (Flow), who it is for (Audience), numbers (Stats), About, Questions (FAQ), and Contact with the enquiry form. A floating WhatsApp button and a phone-only "book a consultation" bar sit on top. The Work section is in the code but shows nothing, because `work` is empty until a client agrees in writing to be named.
 
 **Other pages:** `/privacy`, `/terms` and a real 404 page.
 
-**How to change the words.** Almost every word lives in one file, `src/data/site.js`. That one file feeds the page, the search data (JSON-LD and `llms.txt`), the company profile PDF and `site-content.md`. The web address lives in `src/data/domain.js`: it uses orbelis.vercel.app until orbelis.co is bought, then one switch (`DOMAIN_LIVE = true`) moves everything.
+**How to change the words.** Almost every word lives in one file, `src/data/site.js`. That one file feeds the page, the search data (JSON-LD and `llms.txt`), the company profile PDF and `site-content.md`. The web address lives in `src/data/domain.js`: it is set to orbelis.co (`DOMAIN_LIVE = true`); one switch moves everything back to orbelis.vercel.app if ever needed.
 
 **How to run it**
 
@@ -76,7 +76,7 @@ npm run preview   # serves that build locally
 
 ## 2. Quote helper demo page
 
-**Where:** `public/demo/quote-helper.html`, live at https://orbelis.vercel.app/demo/quote-helper.
+**Where:** `public/demo/quote-helper.html`, live at https://orbelis.co/demo/quote-helper.
 
 **What it does.** A sales demo for the 3D-printing prospect. Two phones side by side: the customer asks for a price on Instagram or WhatsApp, and the owner's phone shows the drafted price and reply with Send, Change price and Skip. You can drop in an STL file. It uses the same price maths as the real quote helper.
 
