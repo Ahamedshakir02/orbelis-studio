@@ -29,7 +29,7 @@ var CONFIG = {
   source: 'Website form',
   tz: 'Asia/Kolkata',
   brandName: 'Orbelis',
-  site: 'https://orbelis.vercel.app',
+  site: 'https://orbelis.co',
   whatsapp: 'https://wa.me/917510533289',
   maxAutoRepliesPerDay: 40,
   dailyRunHour: 9, // in the script's time zone (set it to Asia/Kolkata)
