@@ -17,7 +17,7 @@ export const brand = {
   name: 'Orbelis',
   full: 'Orbelis',
   tagline: 'Your own tech team, without the hiring.',
-  email: 'orbelisstudio@gmail.com',
+  email: 'hello@orbelis.co',
   /**
    * Phone, WhatsApp, street and social links are null until the real value
    * exists. Nothing renders while a field is null — not in the footer, not in

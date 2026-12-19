@@ -4,6 +4,12 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "orbelis.vercel.app" }],
+      "destination": "https://orbelis.co/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "orbelis.vercel.app" }],
       "destination": "https://orbelis.co/:path*",
