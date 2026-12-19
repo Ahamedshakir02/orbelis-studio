@@ -1,0 +1,19 @@
+# Response headers for the Cloudflare deploy (Workers static assets).
+# Vercel ignores this file.
+
+# Built JS, CSS and fonts carry a content hash in their names, so a changed
+# file always gets a new name. Browsers can keep them for a year without
+# asking again, which makes a second visit load almost nothing.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The workers.dev addresses (the default one and every branch preview) serve
+# the same pages as orbelis.co. Keep them out of search results so the real
+# address is the only one that gets listed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Plain text for assistants and crawlers; say the encoding so dashes and
+# quotes are read correctly.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

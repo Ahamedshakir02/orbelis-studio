@@ -39,22 +39,6 @@ const pages = [
   { file: '404.html', page: 'notfound' },
 ]
 
-for (const { file, page } of pages) {
-  const path = resolve(dist, file)
-  let html = readFileSync(path, 'utf8')
-  const empty = '<div id="root"></div>'
-  if (!html.includes(empty)) throw new Error(`${file}: no empty #root to render into`)
-  html = html.replace(empty, `<div id="root">${render(page)}</div>`)
-  if (page === 'main') html = html.replace('</head>', `  ${structuredDataTag()}\n  </head>`)
-  writeFileSync(path, html)
-}
-
-writeFileSync(resolve(dist, 'llms.txt'), llmsTxt())
-
-// robots.txt is copied from public/ with a %SITE_URL% placeholder for the sitemap line.
-const robots = resolve(dist, 'robots.txt')
-writeFileSync(robots, readFileSync(robots, 'utf8').replaceAll('%SITE_URL%', site))
-
 /** Date of the last commit touching any of `paths`, or today outside git. */
 function lastmod(paths) {
   try {
@@ -64,8 +48,26 @@ function lastmod(paths) {
   return new Date().toISOString().slice(0, 10)
 }
 
+const homePaths = ['index.html', 'src/data/site.js', 'src/sections', 'src/components']
+
+for (const { file, page } of pages) {
+  const path = resolve(dist, file)
+  let html = readFileSync(path, 'utf8')
+  const empty = '<div id="root"></div>'
+  if (!html.includes(empty)) throw new Error(`${file}: no empty #root to render into`)
+  html = html.replace(empty, `<div id="root">${render(page)}</div>`)
+  if (page === 'main') html = html.replace('</head>', `  ${structuredDataTag({ dateModified: lastmod(homePaths) })}\n  </head>`)
+  writeFileSync(path, html)
+}
+
+writeFileSync(resolve(dist, 'llms.txt'), llmsTxt({ updated: lastmod(homePaths) }))
+
+// robots.txt is copied from public/ with a %SITE_URL% placeholder for the sitemap line.
+const robots = resolve(dist, 'robots.txt')
+writeFileSync(robots, readFileSync(robots, 'utf8').replaceAll('%SITE_URL%', site))
+
 const urls = [
-  { loc: '/', paths: ['index.html', 'src/data/site.js', 'src/sections', 'src/components'], freq: 'monthly', priority: '1.0' },
+  { loc: '/', paths: homePaths, freq: 'monthly', priority: '1.0' },
   { loc: '/privacy', paths: ['privacy.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
   { loc: '/terms', paths: ['terms.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
 ]

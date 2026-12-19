@@ -205,6 +205,9 @@ Yes. Big project or small, it gets the same care. A single landing page and a fu
 **Do you build apps?**  
 Yes. Web and mobile apps, customer portals, internal tools and dashboards. A build starts with a first version real people can use, and grows in agreed stages from there.
 
+**Which businesses has Orbelis worked with?**  
+Orbelis has worked with Holytouch, Safari Typing Services and Sea Shark Shipping. Holytouch is a construction and design company in Kerala, India; we built their website, and it is live. Safari Typing Services is a typing and document services centre in Ajman, UAE; we built their website, and it is live. Sea Shark Shipping is a ship agency in Khorfakkan and Fujairah, UAE; we are building their website now. Big project or small, every client gets the same care.
+
 **How is a project priced?**  
 To your requirements. There is no fixed price list, because a five-page site and a booking system with an assistant are not the same job. Send a short brief and you get a quote before any work starts, based on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Apps are quoted stage by stage.
 

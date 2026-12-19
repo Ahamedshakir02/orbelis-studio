@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { injectStructuredData } from './lib/seo.js'
 import { liftLoader } from './lib/loader.js'
+import './fonts.css'
 import './index.css'
 
 // The build already writes the structured data into the served HTML
