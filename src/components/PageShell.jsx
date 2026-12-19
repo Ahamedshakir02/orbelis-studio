@@ -1,5 +1,6 @@
 import { brand } from '../data/site.js'
 import ThemeToggle from './ThemeToggle.jsx'
+import Logo from './Logo.jsx'
 
 /**
  * Layout for the secondary pages — privacy, terms, 404.
@@ -22,9 +23,8 @@ export default function PageShell({ title, intro, children, footNote }) {
 
       <header className="border-b border-line">
         <div className="container-x flex h-16 items-center justify-between md:h-[76px]">
-          <a href="/" className="inline-flex h-11 items-center font-display text-[22px] tracking-tight md:text-[26px]">
-            {brand.name}
-            <span className="text-brass">.</span>
+          <a href="/" className="inline-flex h-11 items-center text-mist">
+            <Logo className="h-[19px] md:h-[22px]" title={brand.name} />
           </a>
           <div className="flex items-center gap-4">
             <a href="/" className="inline-flex h-10 items-center text-[15px] text-muted transition-colors hover:text-mist">
@@ -53,8 +53,11 @@ export default function PageShell({ title, intro, children, footNote }) {
 
       <footer className="border-t border-line">
         <div className="container-x flex flex-col gap-3 py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
-          <span>
-            © {year} {brand.full}
+          <span className="flex items-center gap-3 whitespace-nowrap">
+            <a href="/" className="inline-flex h-10 items-center text-mist" aria-label="Orbelis home">
+              <Logo className="h-[18px]" title={brand.name} />
+            </a>
+            <span>© {year}</span>
           </span>
           <nav className="flex flex-wrap gap-x-5" aria-label="Legal">
             <a href="/privacy" className="inline-flex h-10 min-w-10 items-center transition-colors hover:text-mist">

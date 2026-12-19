@@ -1,5 +1,6 @@
 import { brand, socials, nav } from '../data/site.js'
 import EnquiryForm from '../components/EnquiryForm.jsx'
+import Logo from '../components/Logo.jsx'
 
 /**
  * The close: one question, the form that answers it, and the other ways in
@@ -80,8 +81,11 @@ export default function Contact() {
         </div>
 
         <div className="mt-20 flex flex-col gap-2 border-t border-line py-9 text-sm text-muted md:mt-28 lg:flex-row lg:items-center lg:justify-between">
-          <span className="whitespace-nowrap">
-            © {year} {brand.full}
+          <span className="flex items-center gap-3 whitespace-nowrap">
+            <a href="#top" className="inline-flex h-10 items-center text-mist" aria-label="Orbelis, back to top">
+              <Logo className="h-[18px]" title={brand.name} />
+            </a>
+            <span>© {year}</span>
           </span>
 
           <nav className="flex flex-wrap gap-x-4 sm:gap-x-5" aria-label="Footer">

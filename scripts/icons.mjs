@@ -7,6 +7,10 @@
  * apple-touch-icon, Android installs read the manifest icons, and a few tools
  * still ask for a 32px PNG. One source file, five outputs, no design tool.
  *
+ * public/favicon.ico (16/32/48px, for crawlers and old browsers that ask for
+ * /favicon.ico by name) is made from icon-512.png after this runs:
+ *   python3 -c "from PIL import Image; Image.open('public/icon-512.png').save('public/favicon.ico', sizes=[(16,16),(32,32),(48,48)])"
+ *
  * The mark (the wordmark's O and full stop) is rendered on the brand
  * background rather than transparent —
  * a transparent icon on a dark OS theme becomes an invisible smudge.
