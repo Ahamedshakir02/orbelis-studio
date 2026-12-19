@@ -3,7 +3,7 @@
 Every piece of copy on the Orbelis website, in page order, generated from the site’s own data by `npm run content`. Edit the wording here and send it back, and we will put it into the site.
 
 **Tagline:** Your own tech team, without the hiring.  
-**Email:** orbelisstudio@gmail.com · **Phone:** +91 75105 33289 · **Location:** Edappal, Kerala. Clients in India and the UAE
+**Email:** hello@orbelis.co · **Phone:** +91 75105 33289 · **Location:** Edappal, Kerala. Clients in India and the UAE
 
 **Menu:** Services · Work · Process · About
 
@@ -239,7 +239,7 @@ We are based in Edappal, Kerala, and work with clients across India and in the U
 Everything is done in-house at Orbelis: design and build. Nothing is handed to an outside vendor you have never met, and one team answers for the result.
 
 **How do I contact Orbelis?**  
-Email orbelisstudio@gmail.com, call or WhatsApp +91 75105 33289, or use the enquiry form on this page. Tell us what you need, and we reply with what we would build, the price and a date.
+Email hello@orbelis.co, call or WhatsApp +91 75105 33289, or use the enquiry form on this page. Tell us what you need, and we reply with what we would build, the price and a date.
 
 ---
 

@@ -99,7 +99,7 @@ It is a Google Apps Script (`Code.gs`), so it runs inside the Gmail account with
 
 **Tests:** `node --test automation/lead-capture/lead-capture.test.mjs` (6 pass, checked 5 Dec).
 
-**Status: Built, not switched on.** Until it is, the form opens an email draft to orbelisstudio@gmail.com instead.
+**Status: Built, not switched on.** Until it is, the form opens an email draft to hello@orbelis.co instead.
 
 ## 4. Client site health check
 

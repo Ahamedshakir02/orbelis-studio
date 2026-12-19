@@ -284,7 +284,7 @@ from the footer, the mobile CTA and the structured data until it is set:
 Then:
 
 - [ ] Add real case-study imagery to the work cards — `image` + `imageAlt` on each entry in `work`
-- [ ] Set up a mailbox on orbelis.co. Enquiries go to orbelisstudio@gmail.com until a mailbox on the domain exists
+- [x] Set up a mailbox on orbelis.co: hello@orbelis.co forwards to orbelisstudio@gmail.com (Cloudflare Email Routing)
 - [ ] Run Lighthouse; keep performance ≥ 90 on mobile
 - [ ] Validate the JSON-LD in Google's Rich Results Test
 - [ ] Re-run the assistant question set after any copy change
