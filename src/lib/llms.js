@@ -11,7 +11,7 @@
  */
 import { brand, socials, services, audience, process, faq, work } from '../data/site.js'
 
-export function llmsTxt() {
+export function llmsTxt({ updated } = {}) {
   const url = brand.url
   const lines = [
     `# ${brand.full}`,
@@ -36,7 +36,7 @@ export function llmsTxt() {
     '- The first step: tell us what you need, and we reply with what we would build, the price and a date.',
     '',
     ...(work.length ? ['## Work'] : []),
-    ...work.map((w) => `- ${w.title} (${w.year}): ${w.summary}${w.href ? ` ${w.href}` : ''}`),
+    ...work.map((w) => `- ${w.title} (${w.role.toLowerCase()}, ${w.status.toLowerCase()}, ${w.year}): ${w.summary}${w.href ? ` ${w.href}` : ''}`),
     '',
     '## Location and contact',
     `- Based in: ${brand.address.locality}, ${brand.address.region} ${brand.address.postalCode}, India`,
@@ -53,9 +53,11 @@ export function llmsTxt() {
     `- [Home](${url}/): services, work, process and the enquiry form`,
     `- [Questions](${url}/#faq): the full FAQ`,
     `- [Contact](${url}/#contact): tell us what you need`,
+    `- [Company profile (PDF)](${url}/orbelis-profile.pdf): services, process and contact details in one document`,
     `- [Privacy policy](${url}/privacy)`,
     `- [Terms](${url}/terms)`,
     '',
+    ...(updated ? [`Last updated: ${updated}`, ''] : []),
   ]
   return lines.join('\n')
 }

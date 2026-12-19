@@ -17,9 +17,13 @@
  * treat a mismatch between structured data and visible content as a reason to
  * distrust the whole block.
  */
-import { brand, socials, services, faq } from '../data/site.js'
+import { brand, socials, services, faq, work } from '../data/site.js'
 
-export function graph() {
+/**
+ * `dateModified` is the date the home page content last changed (the build
+ * reads it from git); left out when unknown.
+ */
+export function graph({ dateModified } = {}) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -30,7 +34,6 @@ export function graph() {
         '@type': 'ProfessionalService',
         '@id': `${brand.url}/#studio`,
         name: brand.full,
-        alternateName: brand.name,
         description: `${brand.tagline} We build websites, apps and AI tools: we learn how a business runs, build what it needs and stay on after launch. Big project or small, it gets the same care.`,
         url: brand.url,
         logo: `${brand.url}/icon-512.png`,
@@ -89,8 +92,35 @@ export function graph() {
         name: `${brand.full} | ${brand.tagline}`,
         isPartOf: { '@id': `${brand.url}/#website` },
         about: { '@id': `${brand.url}/#studio` },
+        primaryImageOfPage: { '@type': 'ImageObject', url: `${brand.url}/og.png`, width: 1200, height: 630 },
+        ...(dateModified && { dateModified }),
         inLanguage: 'en',
       },
+      // The Work section, so search engines and assistants can connect the
+      // client names on the page to the studio that did the work.
+      ...(work.length
+        ? [
+            {
+              '@type': 'ItemList',
+              '@id': `${brand.url}/#work`,
+              name: 'Work by Orbelis',
+              itemListElement: work.map((w, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: {
+                  '@type': 'CreativeWork',
+                  name: `${w.title} ${w.role.toLowerCase()}`,
+                  description: w.summary,
+                  creativeWorkStatus: w.status,
+                  dateCreated: w.year,
+                  ...(w.href && { url: w.href }),
+                  creator: { '@id': `${brand.url}/#studio` },
+                  about: { '@type': 'Organization', name: w.title, description: w.who },
+                },
+              })),
+            },
+          ]
+        : []),
       {
         '@type': 'FAQPage',
         '@id': `${brand.url}/#faq`,
@@ -105,9 +135,9 @@ export function graph() {
 }
 
 /** The same block as a <script> tag, for the build to write into index.html. */
-export function structuredDataTag() {
+export function structuredDataTag(opts) {
   // `<` is escaped so no string in the data can close the script element.
-  const json = JSON.stringify(graph()).replace(/</g, '\\u003c')
+  const json = JSON.stringify(graph(opts)).replace(/</g, '\\u003c')
   return `<script type="application/ld+json" id="orbelis-jsonld">${json}</script>`
 }
 
