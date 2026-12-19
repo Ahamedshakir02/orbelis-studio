@@ -132,6 +132,8 @@ export const work = [
     status: 'Live',
     year: '2026',
     role: 'Website',
+    // Used in the FAQ, structured data and llms.txt: who the client is, in a phrase.
+    who: 'a construction and design company in Kerala, India',
     summary: 'The website for a construction and design company in Kerala: who they are, what they build, and a quick way to get in touch.',
     stack: ['React', 'Vite', 'Tailwind'],
     metrics: [
@@ -145,6 +147,7 @@ export const work = [
     status: 'Live',
     year: '2026',
     role: 'Website',
+    who: 'a typing and document services centre in Ajman, UAE',
     summary: 'The website for a typing and document services centre in the UAE, so customers can see every service and reach the office in one tap.',
     stack: [],
     href: 'https://safaritypingservices.com',
@@ -159,6 +162,7 @@ export const work = [
     status: 'In progress',
     year: '2026',
     role: 'Website',
+    who: 'a ship agency in Khorfakkan and Fujairah, UAE',
     summary: 'A new multi-page website for a ship agency on the UAE east coast: agency services, marine survey, their water barge and the ports they cover.',
     stack: ['React', 'Vite'],
     metrics: [
@@ -352,6 +356,11 @@ export const budgets = [
  * quoted wrong. The first sentence answers the question; the rest supports it.
  * The same list feeds the FAQPage structured data and llms.txt.
  */
+/** "a, b and c" */
+function listOf(items) {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+}
+
 export const faq = [
   {
     q: 'What is Orbelis?',
@@ -372,6 +381,17 @@ export const faq = [
   {
     q: 'Do you build apps?',
     a: 'Yes. Web and mobile apps, customer portals, internal tools and dashboards. A build starts with a first version real people can use, and grows in agreed stages from there.',
+  },
+  {
+    q: 'Which businesses has Orbelis worked with?',
+    // Built from `work` so the answer always matches the Work section.
+    a: `Orbelis has worked with ${listOf(work.map((w) => w.title))}. ${work
+      .map((w) =>
+        w.status === 'Live'
+          ? `${w.title} is ${w.who}; we built their ${w.role.toLowerCase()}, and it is live.`
+          : `${w.title} is ${w.who}; we are building their ${w.role.toLowerCase()} now.`,
+      )
+      .join(' ')} Big project or small, every client gets the same care.`,
   },
   {
     q: 'How is a project priced?',
