@@ -19,15 +19,15 @@ Four weeks from 2026-10-19: LinkedIn on Tuesday and Thursday, Instagram on Monda
 | Mon 19 Oct, and again any quiet day | Instagram story | story-01-tell-us-what-you-need | Story | [story-01-tell-us-what-you-need.png](stories/story-01-tell-us-what-you-need.png) |
 | Tue 20 Oct | LinkedIn | Your ideas, built and launched. | Single image | [slide-01.png](linkedin/li-01-introducing-orbelis/slide-01.png) |
 | Thu 22 Oct | LinkedIn | Ideas that never get built. Problems that never get solved. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-02-ideas-that-never-get-built/li-02-ideas-that-never-get-built.pdf) + 6 PNGs |
-| Fri 23 Oct | Instagram | Build. Design. Grow. Keep. | Carousel, 6 slides | [slide-01.png](instagram/ig-02-what-we-build/slide-01.png) |
-| Mon 26 Oct | Instagram | More customers, less running around. | Carousel, 6 slides | [slide-01.png](instagram/ig-03-for-shops-and-local-businesses/slide-01.png) |
+| Fri 23 Oct | Instagram | Websites. Apps. AI tools. | Carousel, 5 slides | [slide-01.png](instagram/ig-02-what-we-build/slide-01.png) |
+| Mon 26 Oct | Instagram | Less running around. More time for customers. | Carousel, 6 slides | [slide-01.png](instagram/ig-03-for-shops-and-local-businesses/slide-01.png) |
 | Tue 27 Oct | LinkedIn | Like your own tech team. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-03-how-we-work/li-03-how-we-work.pdf) + 6 PNGs |
 | Tue 27 Oct (with the LinkedIn how-we-work post) | Instagram story | Your own tech team, without the hiring. | Story | [story-03-your-own-tech-team.png](stories/story-03-your-own-tech-team.png) |
 | Thu 29 Oct | LinkedIn | Where is your business right now? The right first step depends on it. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-04-where-is-your-business/li-04-where-is-your-business.pdf) + 6 PNGs |
 | Thu 29 Oct (with the LinkedIn stages post) | Instagram story | Which stage is your business at? Vote below ↓ | Story | [story-02-which-stage-are-you-at.png](stories/story-02-which-stage-are-you-at.png) |
 | Fri 30 Oct | Instagram | You don’t need to know which service you need. That’s our job. | Single image | [slide-01.png](instagram/ig-04-you-dont-need-to-know/slide-01.png) |
 | Mon 2 Nov | Instagram | Fewer missed calls. More booked appointments. | Carousel, 5 slides | [slide-01.png](instagram/ig-05-for-clinics/slide-01.png) |
-| Tue 3 Nov | LinkedIn | Build. Design. Grow. Keep. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-05-build-design-grow-keep/li-05-build-design-grow-keep.pdf) + 6 PNGs |
+| Tue 3 Nov | LinkedIn | Websites. Apps. AI tools. | Carousel (upload the PDF as a document) | [PDF](linkedin/li-05-websites-apps-ai-tools/li-05-websites-apps-ai-tools.pdf) + 6 PNGs |
 | Thu 5 Nov | LinkedIn | Built around the tools you already use. | Single image | [slide-01.png](linkedin/li-06-built-around-your-tools/slide-01.png) |
 | Fri 6 Nov | Instagram | Four words we work by. | Carousel, 6 slides | [slide-01.png](instagram/ig-06-what-we-stand-for/slide-01.png) |
 | Mon 9 Nov | Instagram | Admission season, sorted. | Carousel, 5 slides | [slide-01.png](instagram/ig-07-admission-season-sorted/slide-01.png) |
@@ -43,7 +43,7 @@ Instagram: [@orbelis.co](https://www.instagram.com/orbelis.co/). The website foo
 - **Username:** @orbelis.co
 - **Category:** Software company
 - **Link:** https://orbelis.co
-- **Contact buttons:** Email: orbelisstudio@gmail.com; Phone / WhatsApp: +91 75105 33289
+- **Contact buttons:** Email: hello@orbelis.co; Phone / WhatsApp: +91 75105 33289
 - **Highlight covers to create:** About, Services, Work, Contact
 
 Bio (113 of 150 characters):
@@ -74,7 +74,7 @@ Websites, apps and AI tools, for businesses in India and the UAE.
 
 First step? Tell us what you need. Link in bio.
 
-#orbelis #kerala #edappal #malappuram #keralabusiness #smallbusinessindia #uaebusiness #webdesign #appdevelopment #digitalmarketing
+#orbelis #kerala #edappal #malappuram #keralabusiness #smallbusinessindia #uaebusiness #webdevelopment #appdevelopment #aitools
 ```
 
 ### Tue 20 Oct · LinkedIn · Your ideas, built and launched.
@@ -121,42 +121,45 @@ Which one sounds most like your business right now?
 #SmallBusiness #BusinessGrowth #Entrepreneurship #Automation
 ```
 
-### Fri 23 Oct · Instagram · Build. Design. Grow. Keep.
+### Fri 23 Oct · Instagram · Websites. Apps. AI tools.
 
-- **Format:** Carousel, 6 slides
-- **Files:** [`instagram/ig-02-what-we-build/`](instagram/ig-02-what-we-build/) (6 slides, post them in order)
+- **Format:** Carousel, 5 slides
+- **Files:** [`instagram/ig-02-what-we-build/`](instagram/ig-02-what-we-build/) (5 slides, post them in order)
 
 ```text
-Your own tech team for the whole job 🛠️
+Three things we build 🛠️
 
-Build → apps, websites, AI assistants and automation
-Design → brand identity, UI/UX and creatives
-Grow → ads, SEO and social media
-Keep → a care plan, or a monthly tech team plan
+🌐 Websites: your front door
+📱 Apps: made for how you work
+🤖 AI tools: the busywork, handled
 
-No juggling five vendors, and no hiring. Save this for when you need it 📌
+One page or a full app, it gets the same care.
 
-#orbelis #webdevelopment #appdevelopment #branding #uiux #digitalmarketing #seo #keralabusiness #smallbusinessindia
+Save this for when you need it 📌 Or tell us what you need now. Link in bio.
+
+#orbelis #webdevelopment #appdevelopment #aitools #automation #keralabusiness #uaebusiness #smallbusinessindia
 ```
 
-### Mon 26 Oct · Instagram · More customers, less running around.
+### Mon 26 Oct · Instagram · Less running around. More time for customers.
 
 - **Format:** Carousel, 6 slides
 - **Files:** [`instagram/ig-03-for-shops-and-local-businesses/`](instagram/ig-03-for-shops-and-local-businesses/) (6 slides, post them in order)
 
 ```text
-Running a shop, restaurant, salon or showroom? 🏪
+Open the shop. Answer the phone. Reply on WhatsApp. Find that order from Tuesday. 🏪
 
-Here's what usually makes the biggest difference:
+Here's what could take some of that off your hands:
 
 1️⃣ A website or online store that works on a phone
-2️⃣ WhatsApp orders and enquiries that never slip through
-3️⃣ Showing up on Google Maps when people nearby search
-4️⃣ Social media and ads that bring customers back
+2️⃣ WhatsApp orders that don't get lost in the chat
+3️⃣ An AI assistant that answers after closing time
+4️⃣ A small app that shows the whole day on one screen
 
-Not sure where to start? Tell us what you need and we'll work it out with you. We learn how your shop runs first, then build what helps most. Link in bio.
+You don't need all four. Start with the one that hurts most.
 
-#orbelis #localbusiness #shoplocal #keralabusiness #edappal #malappuram #googlemaps #whatsappbusiness #smallbusinessindia
+Tell us what you need. Link in bio.
+
+#orbelis #localbusiness #keralabusiness #edappal #malappuram #whatsappbusiness #onlinestore #smallbusinessindia
 ```
 
 ### Tue 27 Oct · LinkedIn · Like your own tech team.
@@ -187,17 +190,22 @@ Tell us what you need: orbelis.co
 - **Files:** [`linkedin/li-04-where-is-your-business/`](linkedin/li-04-where-is-your-business/) (6 slides, post them in order)
 
 ```text
-"What do you actually need?" depends on where the business is.
+"We need a website."
 
-A founder with an idea and a shop that's been open for ten years need very different things, even if both say "we need a website".
+A founder with an idea says it. So does a shop that has been open for ten years. They need very different things.
 
-So we ask every new enquiry one question first: which stage are you at?
+So before we talk about what to build, we ask where the business is today:
 
-Swipe through the four stages and what we usually build first at each one.
+1. Just an idea: test it with one page
+2. Launching: a website that is clear and quick
+3. Running: AI tools that take the repeat work
+4. Growing: an app built around how you work
 
-Which stage are you at?
+Start with the smallest thing that helps. Build the next one when you need it.
 
-#Startups #SmallBusiness #BusinessGrowth #MVP
+Which stage are you at? Tell us what you need: orbelis.co
+
+#SmallBusiness #Startups #WebDevelopment #AppDevelopment #AI
 ```
 
 ### Fri 30 Oct · Instagram · You don’t need to know which service you need. That’s our job.
@@ -206,7 +214,7 @@ Which stage are you at?
 - **Files:** [`instagram/ig-04-you-dont-need-to-know/`](instagram/ig-04-you-dont-need-to-know/)
 
 ```text
-Website? App? Ads? Automation? 🤔
+Website? App? AI tool? 🤔
 
 You don't have to figure that out before talking to us.
 
@@ -234,33 +242,34 @@ What are your timings? What's the consultation fee? Is the doctor in today?
 We help clinics:
 🩺 Answer patients' questions at any hour
 📅 Take appointment requests without phone tag
-📍 Get found by patients nearby on Google
+📱 Put doctors, timings and directions on one clear website
 
 Swipe to see how, and tell us what you need via the link in bio.
 
-#orbelis #clinic #healthcare #dentalclinic #clinicmarketing #keralabusiness #uaebusiness #healthcaremarketing
+#orbelis #clinic #healthcare #dentalclinic #keralabusiness #uaebusiness #aitools
 ```
 
-### Tue 3 Nov · LinkedIn · Build. Design. Grow. Keep.
+### Tue 3 Nov · LinkedIn · Websites. Apps. AI tools.
 
 - **Format:** Carousel (upload the PDF as a document)
-- **Files:** [`linkedin/li-05-build-design-grow-keep/`](linkedin/li-05-build-design-grow-keep/) (6 slides, post them in order)
+- **Files:** [`linkedin/li-05-websites-apps-ai-tools/`](linkedin/li-05-websites-apps-ai-tools/) (6 slides, post them in order)
 
 ```text
-Most agencies do one thing well. Then the business owner becomes the project manager, passing files between a developer, a designer and an ads person who never speak to each other.
+We build three things.
 
-Orbelis works as your own tech team instead, so everything is done in-house:
+Websites: your front door. Clear, quick on a phone, easy to get in touch.
 
-Build: software, websites, AI assistants, automation and dashboards
-Design: brand identity, UI/UX and creative
-Grow: Meta and Google ads, SEO and social media
-Keep: a care plan after launch, or a monthly tech team plan to keep building
+Apps: your way of working, on a screen. Portals, internal tools and dashboards, built in stages.
 
-The campaign and the page it lands on are built together, by the same team that learned how your business runs.
+AI tools: the busywork, handled. Questions answered, follow-ups sent, reports written.
 
-Full list in the slides.
+Some businesses need one. Some end up with all three. You don't have to know which before you talk to us.
 
-#WebDevelopment #Branding #DigitalMarketing #AI #Orbelis
+Big project or small, it gets the same care.
+
+Tell us what you need: orbelis.co
+
+#WebDevelopment #AppDevelopment #AI #Automation #Orbelis
 ```
 
 ### Thu 5 Nov · LinkedIn · Built around the tools you already use.
@@ -303,16 +312,18 @@ Four words, and what each one means in practice when you work with us. Swipe thr
 - **Files:** [`instagram/ig-07-admission-season-sorted/`](instagram/ig-07-admission-season-sorted/) (5 slides, post them in order)
 
 ```text
-Admission season = hundreds of the same questions 🎓
+Admission season = the same questions, hundreds of times 🎓
 
 Eligibility? Fees? Last date? Hostel?
 
-We help schools, colleges and institutes:
-📚 Answer admission enquiries the moment they arrive
-🗂️ Keep every enquiry in one place for follow-up
-📣 Run admission campaigns that reach the right students
+We build AI tools and websites that help schools, colleges and institutes:
+📚 Answer enquiries the moment they arrive
+🗂️ Keep every enquiry in one list
+⏰ Send the reminder before the last date
 
-Get ready before the rush. Tell us what you need via the link in bio.
+Your office gets its day back. Students get a quick answer.
+
+Get ready before the rush. Tell us what you need. Link in bio.
 
 #orbelis #admissions #education #college #school #institute #keralaeducation #edtech
 ```
@@ -332,11 +343,13 @@ So we build every site to a speed target, not just a design:
 - Under 1 second to load on a mid-range phone over 4G
 - 90+ on Google's mobile speed score
 - Most websites live in two weeks once the scope is agreed
-- No hand-offs to outside vendors: design, build and marketing stay under one roof
+- No hand-offs to outside vendors, from the first sketch to launch
 
 Curious how your own site does? Run it through PageSpeed Insights (pagespeed.web.dev) and look at the mobile score.
 
-#WebDevelopment #WebPerformance #SEO #WebDesign
+If you don't like what you see, tell us what you need: orbelis.co
+
+#WebDevelopment #WebPerformance #SmallBusiness #Orbelis
 ```
 
 ### Fri 13 Nov · Instagram · Got an idea? Let’s build it.
@@ -345,17 +358,19 @@ Curious how your own site does? Run it through PageSpeed Insights (pagespeed.web
 - **Files:** [`instagram/ig-08-from-idea-to-launch/`](instagram/ig-08-from-idea-to-launch/) (5 slides, post them in order)
 
 ```text
-Every product starts as an idea someone couldn't stop thinking about 💡
+It's in your notes app. You've told two friends. You still think about it on the drive home 💡
 
-Here's how we take a founder's idea to launch:
+Here's how an idea gets out of your head:
 
-1. Test it with a landing page (live in about two weeks)
-2. Build a first version real users can try
-3. Launch it, market it and keep improving it, as your own tech team
+1. Test it with one page (a small site takes about two weeks)
+2. Build a first version people can use
+3. Launch it, learn from it, build the next piece
 
-Got an idea you keep coming back to? Tell us about it via the link in bio 🚀
+Small steps. A date for each one. A quote before any work starts.
 
-#orbelis #startup #founder #mvp #startupindia #appdevelopment #saas #entrepreneur
+Got an idea you keep coming back to? Tell us what you need. Link in bio 🚀
+
+#orbelis #startup #founder #mvp #startupindia #appdevelopment #webdevelopment #entrepreneur
 ```
 
 ## Stories

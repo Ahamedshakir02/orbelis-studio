@@ -110,48 +110,54 @@ Tell us what you need: ${SITE_HOST}`,
     format: 'Carousel (upload the PDF as a document)',
     slides: [
       { type: 'statement', kicker: 'Four stages', title: ['Where is your', 'business right now?'], muted: ['The right first step', 'depends on it.'] },
-      { type: 'point', n: '01', title: 'Just an idea', body: 'A landing page to test it with real people, then a first version of the product (MVP) built in stages.' },
-      { type: 'point', n: '02', title: 'Launching', body: 'A brand, a website and the first campaign, built together so they look and sound like one business.' },
-      { type: 'point', n: '03', title: 'Running', body: 'Automation, an AI assistant, dashboards and SEO, so the day-to-day takes less of your time.' },
-      { type: 'point', n: '04', title: 'Growing', body: 'Custom software, ads at scale and a care plan that keeps everything fast and current.' },
+      { type: 'point', n: '01', title: 'Just an idea', body: 'A one-page website to test it with real people. Then a first version of the app, built in stages.' },
+      { type: 'point', n: '02', title: 'Launching', body: 'A website that says what you do, loads fast on a phone and makes it easy to get in touch.' },
+      { type: 'point', n: '03', title: 'Running', body: 'AI tools that answer the usual questions, send the follow-ups and write the weekly report.' },
+      { type: 'point', n: '04', title: 'Growing', body: 'An app of your own: a customer portal, an internal tool or a dashboard with your own numbers.' },
       { type: 'cta' },
     ],
-    caption: `"What do you actually need?" depends on where the business is.
+    caption: `"We need a website."
 
-A founder with an idea and a shop that's been open for ten years need very different things, even if both say "we need a website".
+A founder with an idea says it. So does a shop that has been open for ten years. They need very different things.
 
-So we ask every new enquiry one question first: which stage are you at?
+So before we talk about what to build, we ask where the business is today:
 
-Swipe through the four stages and what we usually build first at each one.
+1. Just an idea: test it with one page
+2. Launching: a website that is clear and quick
+3. Running: AI tools that take the repeat work
+4. Growing: an app built around how you work
 
-Which stage are you at?`,
-    tags: ['#Startups', '#SmallBusiness', '#BusinessGrowth', '#MVP'],
+Start with the smallest thing that helps. Build the next one when you need it.
+
+Which stage are you at? Tell us what you need: ${SITE_HOST}`,
+    tags: ['#SmallBusiness', '#Startups', '#WebDevelopment', '#AppDevelopment', '#AI'],
   },
   {
-    id: 'li-05-build-design-grow-keep',
+    id: 'li-05-websites-apps-ai-tools',
     day: 'Tue 3 Nov',
     format: 'Carousel (upload the PDF as a document)',
     slides: [
-      { type: 'statement', kicker: 'What we do', title: ['Build. Design.'], muted: ['Grow. Keep.'], sub: 'One tech team, from the first sketch to the campaign that brings customers in.' },
-      { type: 'list', kicker: 'Build', title: 'What gets made', items: [['SaaS and web applications', 'Portals, internal tools and mobile apps'], ['Websites and landing pages', 'Designed for the brand, fast on a phone'], ['AI assistants', 'Answer customers from your own content'], ['Business automation', 'Follow-ups, invoices, approvals, reports'], ['Dashboards', 'The few numbers that run the business']] },
-      { type: 'list', kicker: 'Design', title: 'How it looks and feels', items: [['Brand identity', 'A logo and rules a team can follow'], ['UI/UX and product design', 'Screens people find their way around'], ['Creative design', 'Posters, ad creatives, reels and short videos']] },
-      { type: 'list', kicker: 'Grow', title: 'Bringing customers in', items: [['Meta and Google ads', 'Every enquiry traced to the ad it came from'], ['SEO', 'Found on Google and Google Maps'], ['Social media management', 'Instagram, Facebook and LinkedIn kept active']] },
-      { type: 'list', kicker: 'Keep', title: 'After launch', items: [['Care plan', 'Hosting, updates, content changes and a monthly report, so what we built stays fast and current'], ['Tech team plan', 'Building time every month and a monthly check-in on what to build next, with the care plan included']] },
+      { type: 'statement', kicker: 'What we build', title: ['Websites. Apps.'], muted: ['AI tools.'], sub: 'Three things, built around how your business works.' },
+      { type: 'list', kicker: 'Websites', title: 'Your front door', items: [['One page or many', 'As big as the business needs, and no bigger'], ['Enquiry and booking forms', 'Customers reach you in a few taps'], ['Easy to update', 'Change your own content without touching code']] },
+      { type: 'list', kicker: 'Apps', title: 'Your way of working', items: [['Customer portals', 'Orders, bookings and payments in one place'], ['Internal tools', 'Made for the job, not bent to fit it'], ['Dashboards', 'The few numbers that run the business']] },
+      { type: 'list', kicker: 'AI tools', title: 'Your busywork, handled', items: [['An assistant', 'Answers customers from your own information'], ['Follow-ups', 'Sent on time, without anyone remembering'], ['Weekly reports', 'Written for you from your own data']] },
+      { type: 'list', kicker: 'After launch', title: 'We stay', items: [['Care plan', 'Hosting, updates, content changes and a monthly report'], ['Monthly plan', 'Building time every month, and a check-in on what to build next']] },
       { type: 'cta' },
     ],
-    caption: `Most agencies do one thing well. Then the business owner becomes the project manager, passing files between a developer, a designer and an ads person who never speak to each other.
+    caption: `We build three things.
 
-Orbelis works as your own tech team instead, so everything is done in-house:
+Websites: your front door. Clear, quick on a phone, easy to get in touch.
 
-Build: software, websites, AI assistants, automation and dashboards
-Design: brand identity, UI/UX and creative
-Grow: Meta and Google ads, SEO and social media
-Keep: a care plan after launch, or a monthly tech team plan to keep building
+Apps: your way of working, on a screen. Portals, internal tools and dashboards, built in stages.
 
-The campaign and the page it lands on are built together, by the same team that learned how your business runs.
+AI tools: the busywork, handled. Questions answered, follow-ups sent, reports written.
 
-Full list in the slides.`,
-    tags: ['#WebDevelopment', '#Branding', '#DigitalMarketing', '#AI', '#Orbelis'],
+Some businesses need one. Some end up with all three. You don't have to know which before you talk to us.
+
+Big project or small, it gets the same care.
+
+Tell us what you need: ${SITE_HOST}`,
+    tags: ['#WebDevelopment', '#AppDevelopment', '#AI', '#Automation', '#Orbelis'],
   },
   {
     id: 'li-06-built-around-your-tools',
@@ -178,7 +184,7 @@ What's the one tool your business couldn't run without?`,
     day: 'Tue 10 Nov',
     format: 'Single image',
     slides: [
-      { type: 'stats', kicker: 'Our standards', title: 'What we hold every website to.', items: [['<1', 's', 'load time on a mid-range phone over 4G'], ['90', '+', 'Google mobile speed score'], ['2', ' wks', 'typical website delivery once scope is agreed'], ['0', '', 'hand-offs to outside vendors']] },
+      { type: 'stats', kicker: 'Our standards', title: 'What we hold every website to.', items: [['<1', 's', 'target load time on a mid-range phone over 4G'], ['90', '+', 'target Google speed score on mobile'], ['2', ' wks', 'typical website delivery once scope is agreed'], ['0', '', 'hand-offs to outside vendors']] },
     ],
     caption: `A website can look great and still lose customers.
 
@@ -189,10 +195,12 @@ So we build every site to a speed target, not just a design:
 - Under 1 second to load on a mid-range phone over 4G
 - 90+ on Google's mobile speed score
 - Most websites live in two weeks once the scope is agreed
-- No hand-offs to outside vendors: design, build and marketing stay under one roof
+- No hand-offs to outside vendors, from the first sketch to launch
 
-Curious how your own site does? Run it through PageSpeed Insights (pagespeed.web.dev) and look at the mobile score.`,
-    tags: ['#WebDevelopment', '#WebPerformance', '#SEO', '#WebDesign'],
+Curious how your own site does? Run it through PageSpeed Insights (pagespeed.web.dev) and look at the mobile score.
+
+If you don't like what you see, tell us what you need: ${SITE_HOST}`,
+    tags: ['#WebDevelopment', '#WebPerformance', '#SmallBusiness', '#Orbelis'],
   },
 ]
 
@@ -211,53 +219,55 @@ Your own tech team, without the hiring. We learn how your business runs, build w
 Websites, apps and AI tools, for businesses in India and the UAE.
 
 First step? Tell us what you need. Link in bio.`,
-    tags: ['#orbelis', '#kerala', '#edappal', '#malappuram', '#keralabusiness', '#smallbusinessindia', '#uaebusiness', '#webdesign', '#appdevelopment', '#digitalmarketing'],
+    tags: ['#orbelis', '#kerala', '#edappal', '#malappuram', '#keralabusiness', '#smallbusinessindia', '#uaebusiness', '#webdevelopment', '#appdevelopment', '#aitools'],
   },
   {
     id: 'ig-02-what-we-build',
     day: 'Fri 23 Oct',
-    format: 'Carousel, 6 slides',
+    format: 'Carousel, 5 slides',
     slides: [
-      { type: 'statement', kicker: 'What we do', title: ['Build. Design.'], muted: ['Grow. Keep.'], sub: 'One tech team for all of it. Swipe →' },
-      { type: 'list', kicker: 'Build', title: 'What gets made', items: [['Apps and software', 'Portals, tools and mobile apps'], ['Websites', 'Fast on a phone, built to bring enquiries'], ['AI assistants', 'Answer customers at any hour'], ['Automation', 'The busywork, done for you']] },
-      { type: 'list', kicker: 'Design', title: 'How it looks', items: [['Brand identity', 'Logo and visual identity'], ['UI/UX', 'Screens people enjoy using'], ['Creatives', 'Posters, ads, reels and short videos']] },
-      { type: 'list', kicker: 'Grow', title: 'Bringing customers in', items: [['Meta and Google ads', 'Every enquiry traced to its ad'], ['SEO', 'Found on Google and Google Maps'], ['Social media', 'Planned, posted and answered']] },
-      { type: 'list', kicker: 'Keep', title: 'After launch', items: [['Care plan', 'Hosting, updates and a monthly report, so it stays fast and current'], ['Tech team plan', 'Building time every month, so the next idea gets built too']] },
+      { type: 'statement', kicker: 'What we build', title: ['Websites. Apps.'], muted: ['AI tools.'], sub: 'Which one would help you most? Swipe →' },
+      { type: 'list', kicker: 'Websites', title: 'Your front door', items: [['One page or many', 'As big as you need it'], ['Fast on a phone', 'Where most people will see it'], ['Forms that reach you', 'Enquiries and bookings in a few taps']] },
+      { type: 'list', kicker: 'Apps', title: 'Made for how you work', items: [['Customer portals', 'Orders, bookings and payments'], ['Internal tools', 'One place instead of five sheets'], ['Dashboards', 'Your numbers at a glance']] },
+      { type: 'list', kicker: 'AI tools', title: 'Busywork, handled', items: [['An assistant', 'Answers customers at any hour'], ['Follow-ups', 'Sent on time, every time'], ['Weekly reports', 'Written for you']] },
       { type: 'cta' },
     ],
-    caption: `Your own tech team for the whole job 🛠️
+    caption: `Three things we build 🛠️
 
-Build → apps, websites, AI assistants and automation
-Design → brand identity, UI/UX and creatives
-Grow → ads, SEO and social media
-Keep → a care plan, or a monthly tech team plan
+🌐 Websites: your front door
+📱 Apps: made for how you work
+🤖 AI tools: the busywork, handled
 
-No juggling five vendors, and no hiring. Save this for when you need it 📌`,
-    tags: ['#orbelis', '#webdevelopment', '#appdevelopment', '#branding', '#uiux', '#digitalmarketing', '#seo', '#keralabusiness', '#smallbusinessindia'],
+One page or a full app, it gets the same care.
+
+Save this for when you need it 📌 Or tell us what you need now. Link in bio.`,
+    tags: ['#orbelis', '#webdevelopment', '#appdevelopment', '#aitools', '#automation', '#keralabusiness', '#uaebusiness', '#smallbusinessindia'],
   },
   {
     id: 'ig-03-for-shops-and-local-businesses',
     day: 'Mon 26 Oct',
     format: 'Carousel, 6 slides',
     slides: [
-      { type: 'statement', kicker: 'For shops and local businesses', title: ['More customers,'], muted: ['less running around.'], sub: 'Retail, restaurants, salons, showrooms and services.' },
+      { type: 'statement', kicker: 'For shops and local businesses', title: ['Less running around.'], muted: ['More time for', 'customers.'], sub: 'Retail, restaurants, salons, showrooms and services.' },
       { type: 'point', n: '01', title: 'A website or online store', body: 'Your products, prices and timings online, fast on a phone, with one tap to call or message.' },
       { type: 'point', n: '02', title: 'Orders on WhatsApp, handled', body: 'Orders and enquiries that come in on WhatsApp, answered and kept track of, not lost in the chat.' },
-      { type: 'point', n: '03', title: 'Found on Google Maps', body: 'A Google Business Profile that shows up when people nearby search for what you sell.' },
-      { type: 'point', n: '04', title: 'Customers who come back', body: 'Social media and ads that keep your shop in front of the people who already know it.' },
+      { type: 'point', n: '03', title: 'Answers after closing time', body: 'An AI assistant that knows your timings, prices and stock rules, and replies while the shutters are down.' },
+      { type: 'point', n: '04', title: 'One screen for the day', body: 'A small app that shows today’s orders, bookings and what still needs doing.' },
       { type: 'cta' },
     ],
-    caption: `Running a shop, restaurant, salon or showroom? 🏪
+    caption: `Open the shop. Answer the phone. Reply on WhatsApp. Find that order from Tuesday. 🏪
 
-Here's what usually makes the biggest difference:
+Here's what could take some of that off your hands:
 
 1️⃣ A website or online store that works on a phone
-2️⃣ WhatsApp orders and enquiries that never slip through
-3️⃣ Showing up on Google Maps when people nearby search
-4️⃣ Social media and ads that bring customers back
+2️⃣ WhatsApp orders that don't get lost in the chat
+3️⃣ An AI assistant that answers after closing time
+4️⃣ A small app that shows the whole day on one screen
 
-Not sure where to start? Tell us what you need and we'll work it out with you. We learn how your shop runs first, then build what helps most. Link in bio.`,
-    tags: ['#orbelis', '#localbusiness', '#shoplocal', '#keralabusiness', '#edappal', '#malappuram', '#googlemaps', '#whatsappbusiness', '#smallbusinessindia'],
+You don't need all four. Start with the one that hurts most.
+
+Tell us what you need. Link in bio.`,
+    tags: ['#orbelis', '#localbusiness', '#keralabusiness', '#edappal', '#malappuram', '#whatsappbusiness', '#onlinestore', '#smallbusinessindia'],
   },
   {
     id: 'ig-04-you-dont-need-to-know',
@@ -266,7 +276,7 @@ Not sure where to start? Tell us what you need and we'll work it out with you. W
     slides: [
       { type: 'statement', kicker: 'Not sure where to start?', title: ['You don’t need to know', 'which service you need.'], muted: ['That’s our job.'], sub: 'Tell us the problem. We’ll tell you what would fix it.' },
     ],
-    caption: `Website? App? Ads? Automation? 🤔
+    caption: `Website? App? AI tool? 🤔
 
 You don't have to figure that out before talking to us.
 
@@ -287,7 +297,7 @@ Link in bio, or WhatsApp us on +91 75105 33289.`,
       { type: 'statement', kicker: 'For clinics and healthcare', title: ['Fewer missed calls.'], muted: ['More booked', 'appointments.'] },
       { type: 'point', n: '01', title: 'Questions answered at any hour', body: 'Timings, fees, doctors and directions, answered from your own information, even after the front desk closes.' },
       { type: 'point', n: '02', title: 'Appointments without phone tag', body: 'Patients request a slot in a few taps. Your team confirms it instead of calling back three times.' },
-      { type: 'point', n: '03', title: 'Found by patients nearby', body: 'A website and Google Maps listing that show up when someone nearby searches for care.' },
+      { type: 'point', n: '03', title: 'A website patients can use', body: 'Doctors, timings and directions, easy to read on a phone, with one tap to call or book.' },
       { type: 'cta' },
     ],
     caption: `For clinics, the phone never stops ringing, and the same questions come in all day 📞
@@ -297,10 +307,10 @@ What are your timings? What's the consultation fee? Is the doctor in today?
 We help clinics:
 🩺 Answer patients' questions at any hour
 📅 Take appointment requests without phone tag
-📍 Get found by patients nearby on Google
+📱 Put doctors, timings and directions on one clear website
 
 Swipe to see how, and tell us what you need via the link in bio.`,
-    tags: ['#orbelis', '#clinic', '#healthcare', '#dentalclinic', '#clinicmarketing', '#keralabusiness', '#uaebusiness', '#healthcaremarketing'],
+    tags: ['#orbelis', '#clinic', '#healthcare', '#dentalclinic', '#keralabusiness', '#uaebusiness', '#aitools'],
   },
   {
     id: 'ig-06-what-we-stand-for',
@@ -327,19 +337,21 @@ Four words, and what each one means in practice when you work with us. Swipe thr
       { type: 'statement', kicker: 'For schools, colleges and institutes', title: ['Admission season,'], muted: ['sorted.'] },
       { type: 'point', n: '01', title: 'Every enquiry answered', body: 'Eligibility, fees, courses and deadlines answered straight away, from your own prospectus.' },
       { type: 'point', n: '02', title: 'Logged in one place', body: 'Every enquiry kept in one list, so no student who asked is forgotten when follow-up time comes.' },
-      { type: 'point', n: '03', title: 'Campaigns that fill seats', body: 'Admission ads and social media aimed at the students and parents you want to reach.' },
+      { type: 'point', n: '03', title: 'Follow-ups that go out', body: 'A reminder before the last date, and a message when a form is half done. Sent without anyone chasing.' },
       { type: 'cta' },
     ],
-    caption: `Admission season = hundreds of the same questions 🎓
+    caption: `Admission season = the same questions, hundreds of times 🎓
 
 Eligibility? Fees? Last date? Hostel?
 
-We help schools, colleges and institutes:
-📚 Answer admission enquiries the moment they arrive
-🗂️ Keep every enquiry in one place for follow-up
-📣 Run admission campaigns that reach the right students
+We build AI tools and websites that help schools, colleges and institutes:
+📚 Answer enquiries the moment they arrive
+🗂️ Keep every enquiry in one list
+⏰ Send the reminder before the last date
 
-Get ready before the rush. Tell us what you need via the link in bio.`,
+Your office gets its day back. Students get a quick answer.
+
+Get ready before the rush. Tell us what you need. Link in bio.`,
     tags: ['#orbelis', '#admissions', '#education', '#college', '#school', '#institute', '#keralaeducation', '#edtech'],
   },
   {
@@ -348,21 +360,23 @@ Get ready before the rush. Tell us what you need via the link in bio.`,
     format: 'Carousel, 5 slides',
     slides: [
       { type: 'statement', kicker: 'For founders and startups', title: ['Got an idea?'], muted: ['Let’s build it.'] },
-      { type: 'point', n: '01', title: 'Test it first', body: 'A landing page that explains the idea and builds trust fast. Most go live in two weeks.' },
-      { type: 'point', n: '02', title: 'Build a first version', body: 'An MVP real users can try, built in stages with a date for each one.' },
-      { type: 'point', n: '03', title: 'Launch and grow', body: 'Brand, launch campaign and a care plan, so the product keeps getting better after day one.' },
+      { type: 'point', n: '01', title: 'Test it with one page', body: 'A website that explains the idea and lets people say "I want this". Most small sites go live in two weeks.' },
+      { type: 'point', n: '02', title: 'Build a first version', body: 'An app real people can use, built in stages with a date for each one.' },
+      { type: 'point', n: '03', title: 'Launch, then keep going', body: 'See what people use, fix what they don’t, and build the next piece. We stay on after launch.' },
       { type: 'cta' },
     ],
-    caption: `Every product starts as an idea someone couldn't stop thinking about 💡
+    caption: `It's in your notes app. You've told two friends. You still think about it on the drive home 💡
 
-Here's how we take a founder's idea to launch:
+Here's how an idea gets out of your head:
 
-1. Test it with a landing page (live in about two weeks)
-2. Build a first version real users can try
-3. Launch it, market it and keep improving it, as your own tech team
+1. Test it with one page (a small site takes about two weeks)
+2. Build a first version people can use
+3. Launch it, learn from it, build the next piece
 
-Got an idea you keep coming back to? Tell us about it via the link in bio 🚀`,
-    tags: ['#orbelis', '#startup', '#founder', '#mvp', '#startupindia', '#appdevelopment', '#saas', '#entrepreneur'],
+Small steps. A date for each one. A quote before any work starts.
+
+Got an idea you keep coming back to? Tell us what you need. Link in bio 🚀`,
+    tags: ['#orbelis', '#startup', '#founder', '#mvp', '#startupindia', '#appdevelopment', '#webdevelopment', '#entrepreneur'],
   },
 ]
 
@@ -400,6 +414,6 @@ export const instagramProfile = {
     'Big project or small, it gets the same care.',
   ],
   link: SITE_URL,
-  contact: ['Email: orbelisstudio@gmail.com', 'Phone / WhatsApp: +91 75105 33289'],
+  contact: ['Email: hello@orbelis.co', 'Phone / WhatsApp: +91 75105 33289'],
   highlights: ['About', 'Services', 'Work', 'Contact'],
 }
