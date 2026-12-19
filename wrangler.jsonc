@@ -4,6 +4,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "orbelis-studio",
   "compatibility_date": "2026-12-01",
+  // Lets non-production branches deploy a preview (`npx wrangler preview`).
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // /privacy serves privacy.html, and /privacy.html redirects to /privacy.
