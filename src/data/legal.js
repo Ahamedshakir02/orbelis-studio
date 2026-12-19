@@ -13,7 +13,7 @@
  */
 import { brand } from './site.js'
 
-export const lastUpdated = '16 October 2026'
+export const lastUpdated = '19 December 2026'
 
 export const privacy = {
   slug: 'privacy',
@@ -32,8 +32,9 @@ export const privacy = {
       h: 'Cookies and analytics',
       p: [
         'This site sets no advertising cookies and runs no cross-site tracking.',
-        'If privacy-preserving, cookieless analytics is enabled, it records aggregate page views and referrers with no cookie and no identifier that can single you out. If a cookie-setting analytics provider is ever enabled, it is loaded only after you accept it in the banner, and declining leaves it unloaded rather than merely hidden.',
-        'Your choice is stored in your browser\'s local storage so you are not asked again. Clearing site data resets it.',
+        'We use Cloudflare Web Analytics to count visits. It sets no cookies and gives you no identifier. We see only totals: which pages are viewed, which sites visitors come from, general details such as country, browser and device type, and how fast pages load.',
+        'If a cookie-setting analytics provider is ever added, it will load only after you accept it in a banner, and your answer will be kept in your browser so you are not asked again. None is in use today, so no banner appears.',
+        'If you switch between the light and dark theme, that choice is kept in your browser\'s local storage. It is not sent to us, and clearing site data resets it.',
       ],
     },
     {
@@ -46,7 +47,7 @@ export const privacy = {
       h: 'Who else sees it',
       p: [
         'The site is served by a static hosting provider, which necessarily processes the network request that delivers the page. Enquiries arrive by email, so the email provider handles them in transit and at rest. Where a form-handling service or an answering endpoint is configured, that provider processes the submission in order to deliver it.',
-        'The page also loads its fonts from Google Fonts and Fontshare, which receive your IP address when the page loads. Beyond those processors, nobody. There is no data broker, no advertising network and no subcontractor in the chain.',
+        'The page also loads one font from Fontshare, which receives your IP address when the page loads. Beyond those processors, nobody. There is no data broker, no advertising network and no subcontractor in the chain.',
       ],
     },
     {
@@ -92,7 +93,7 @@ export const terms = {
       h: 'Quotes',
       p: [
         'This site does not publish prices. Each project is quoted to its requirements, and what a specific project costs depends on its scope. The number that binds is the one in a written proposal you have accepted.',
-        'Quotes are in Indian Rupees and exclude any taxes that apply.',
+        'Quotes are in Indian Rupees or UAE Dirhams, as stated in the proposal, and exclude any taxes that apply.',
       ],
     },
     {
