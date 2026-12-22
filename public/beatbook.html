@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeatBook: billing app for distributors who deliver to shops | Orbelis</title>
+<meta name="description" content="BeatBook lets delivery staff make the bill at the shop, even with no signal. The owner sees what sold, in which shops, and who still owes money. Made by Orbelis.">
+<link rel="canonical" href="https://orbelis.co/beatbook">
+<meta property="og:title" content="BeatBook: bills at the shop, dues you can see">
+<meta property="og:description" content="Billing app for bakery, snacks, water can, egg and milk distributors. Works offline, in English and Malayalam.">
+<meta property="og:url" content="https://orbelis.co/beatbook">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://orbelis.co/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BeatBook","applicationCategory":"BusinessApplication","operatingSystem":"Android, web","description":"Billing app for distributors who deliver goods to shops every day. Works offline; English and Malayalam.","publisher":{"@type":"Organization","name":"Orbelis","url":"https://orbelis.co"}}
+</script>
+<style>
+  :root{--ink:#131316;--sub:#3b3a42;--mute:#55545e;--line:#eeeef1;--soft:#f6f5f7;--ok:#0f7b4f;--okbg:#e6f6ee;--bad:#a31f3c;--badbg:#fdecef;--grad:linear-gradient(120deg,#ffb98a,#f7a6d6 45%,#c1b0ff);--r:22px}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;color:var(--ink);background:#fff}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none}
+  .mark{width:30px;height:30px;border-radius:10px;background:var(--grad)}
+  .by{font-size:14px;color:var(--mute);text-decoration:none}
+  .hero{position:relative;padding:56px 0 40px;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-30% -20% auto auto;width:620px;height:620px;border-radius:50%;background:var(--grad);filter:blur(90px);opacity:.45;z-index:-1}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+  h1{font-size:clamp(38px,6.4vw,68px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 18px;max-width:13ch}
+  .lead{font-size:clamp(18px,2.2vw,21px);color:var(--sub);max-width:36em;margin:0 0 28px}
+  .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:15px 22px;border-radius:99px;font-weight:650;text-decoration:none;font-size:16px}
+  .btn.main{background:var(--ink);color:#fff}
+  .btn.main:hover{background:#2a2a31}
+  .btn.ghost{border:1px solid #d9d8de;background:#fff}
+  .small{font-size:14px;color:var(--mute)}
+  .grid{display:grid;gap:18px}
+  @media(min-width:860px){.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}}
+  /* phone mock built from markup, so it stays sharp and needs no image */
+  .phone{margin:36px auto 0;width:300px;border-radius:38px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(40,20,60,.35);padding:14px}
+  .screen{border-radius:28px;background:var(--soft);padding:16px}
+  .s-head{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:10px}
+  .card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+  .shop{font-weight:700}
+  .row{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+  .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+  .pill{display:inline-block;font-size:12px;font-weight:650;border-radius:99px;padding:3px 9px}
+  .pill.ok{background:var(--okbg);color:var(--ok)}
+  .pill.bad{background:var(--badbg);color:var(--bad)}
+  .offline{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#f5a524}
+  section{padding:56px 0}
+  h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;line-height:1.08;margin:0 0 14px;max-width:20ch}
+  .intro{color:var(--sub);max-width:38em;margin:0 0 30px}
+  .pain{background:var(--soft);border-radius:var(--r);padding:34px 26px}
+  @media(min-width:760px){.cols3{grid-template-columns:repeat(3,1fr)}.cols2{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .tile h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+  .tile p{margin:0;color:var(--sub);font-size:16px}
+  .num{display:inline-flex;width:34px;height:34px;border-radius:12px;background:var(--grad);align-items:center;justify-content:center;font-weight:750;margin-bottom:12px}
+  .who{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .who span{border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:#fff;font-weight:600;font-size:15px}
+  details{border-top:1px solid var(--line);padding:16px 0}
+  details:last-child{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;font-weight:650;font-size:18px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";float:right;color:var(--mute)}
+  details[open] summary:after{content:"–"}
+  details p{color:var(--sub);margin:10px 0 0}
+  .final{position:relative;overflow:hidden;border-radius:30px;background:var(--ink);color:#fff;padding:48px 28px;text-align:left}
+  .final:before{content:"";position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:var(--grad);filter:blur(70px);opacity:.55}
+  .final *{position:relative}
+  .final .btn.main{background:#fff;color:var(--ink)}
+  .final p{color:#d8d6de;max-width:34em}
+  footer{padding:36px 0 60px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+  :focus-visible{outline:3px solid #8a6cff;outline-offset:3px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/beatbook"><span class="mark" aria-hidden="true"></span>BeatBook</a>
+    <a class="by" href="/">by Orbelis</a>
+  </header>
+
+  <div class="hero hero-grid">
+    <div>
+      <span class="eyebrow">For distributors who deliver to shops</span>
+      <h1>The bill is made at the shop. The dues are never lost.</h1>
+      <p class="lead">BeatBook is a billing app for your delivery staff. They tap the items, take cash, UPI or pay later, and send the bill on WhatsApp, even where there is no signal. You see what sold today, in which shops, and who still owes you.</p>
+      <div class="ctas">
+        <a class="btn main" id="wa" href="https://wa.me/917510533289?text=Hi%20Orbelis%2C%20I%27d%20like%20to%20try%20BeatBook%20on%20one%20of%20my%20delivery%20routes.">Try it on one route</a>
+        <a class="btn ghost" href="mailto:hello@orbelis.co?subject=BeatBook">Email us</a>
+      </div>
+      <p class="small" style="margin-top:14px">We set it up with your shops, items and prices. Your staff only learn to tap.</p>
+    </div>
+    <div aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="s-head"><span>Route: Market road</span><span class="offline"><span class="dot"></span>No signal, saved</span></div>
+        <div class="card">
+          <div class="shop">Sree Bakery &amp; Stores</div>
+          <div class="row"><span>Milk bread × 12</span><span>₹420</span></div>
+          <div class="row"><span>Rusk 200g × 6</span><span>₹270</span></div>
+          <div class="row"><span>Returned: bun × 2</span><span>–₹30</span></div>
+          <div class="row tot"><span>This bill</span><span>₹660</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><span>Paid by UPI</span><span class="pill ok">₹660</span></div>
+          <div class="row"><span>Old dues</span><span class="pill bad">₹1,240 · 34 days</span></div>
+        </div>
+        <div class="card" style="text-align:center;font-weight:650">Send bill on WhatsApp</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="pain">
+    <h2>Paper bills cost you money every week.</h2>
+    <p class="intro" style="margin-bottom:22px">If your staff write bills by hand, you already know these:</p>
+    <div class="grid cols3">
+      <div class="tile"><h3>"How much does this shop owe?"</h3><p>Nobody knows for sure until someone sits with the books. Old dues quietly stop being collected.</p></div>
+      <div class="tile"><h3>Evening counting takes an hour</h3><p>Cash, UPI and credit get added up by hand, and the totals rarely match the first time.</p></div>
+      <div class="tile"><h3>You can't see the road</h3><p>Which shops were skipped, which items came back, what sold today: you find out late, if at all.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What BeatBook does</h2>
+    <p class="intro">Everything here works today. We built it with distributors in mind, not big brands with sales teams.</p>
+    <div class="grid cols3">
+      <div class="tile"><h3>Bills with no signal</h3><p>Everything is saved on the phone and sent up when signal comes back. A bill is never doubled.</p></div>
+      <div class="tile"><h3>Returns and empties</h3><p>Take back stale goods with a reason, and keep count of empty cans and crates.</p></div>
+      <div class="tile"><h3>Cash, UPI or pay later</h3><p>Each shop gets a credit limit. Staff are warned before they cross it.</p></div>
+      <div class="tile"><h3>WhatsApp bills and reminders</h3><p>The shop gets its bill on WhatsApp, with a UPI pay link and QR for anything it still owes.</p></div>
+      <div class="tile"><h3>Who owes, and for how long</h3><p>Dues sorted by age, so the 30-day-old ones get chased first.</p></div>
+      <div class="tile"><h3>Close the day in a minute</h3><p>Each staff member sees cash to hand over, UPI, credit given and dues collected.</p></div>
+      <div class="tile"><h3>Your owner board</h3><p>Any day or date range: by staff, by shop, by item, and the shops nobody billed.</p></div>
+      <div class="tile"><h3>English and Malayalam</h3><p>Every screen in both, so each staff member uses the one they read best.</p></div>
+      <div class="tile"><h3>Excel and Tally</h3><p>Download bills and items for your accountant whenever you need them.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Made for daily delivery</h2>
+    <p class="intro">If your vans or bikes go to the same shops every day or every week, BeatBook fits.</p>
+    <div class="who"><span>Bakery</span><span>Snacks and namkeen</span><span>Water cans</span><span>Eggs</span><span>Milk and curd</span><span>Ice cream</span><span>Soft drinks</span><span>FMCG stockists</span></div>
+  </section>
+
+  <section>
+    <h2>How we start</h2>
+    <div class="grid cols3">
+      <div class="tile"><span class="num">1</span><h3>Send us your list</h3><p>Shops, items and prices, in any form: a photo of your book, an Excel sheet, a WhatsApp message.</p></div>
+      <div class="tile"><span class="num">2</span><h3>We set it up</h3><p>We enter everything, add your staff with their own PIN, and print a QR sticker for each shop if you want one.</p></div>
+      <div class="tile"><span class="num">3</span><h3>Run one route</h3><p>Try it on a single route first. Keep it only if the evening counting and the dues get easier.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Do my staff need a new phone?</summary><p>No. BeatBook runs on the Android phones they already use, in the browser or installed like an app.</p></details>
+    <details><summary>What happens when there is no network?</summary><p>Billing works fully offline. Bills are kept on the phone and sync on their own when the phone gets signal.</p></details>
+    <details><summary>Can staff change or delete a bill?</summary><p>No. A wrong bill is cancelled with a reason, and you see every cancellation. Nothing disappears quietly.</p></details>
+    <details><summary>Can I print bills?</summary><p>Bills are sized for 58 mm receipt printers. Tell us your printer model and we will check it with you during setup.</p></details>
+    <details><summary>Who owns the data?</summary><p>You do. Your shops, bills and dues are yours, and you can download them at any time.</p></details>
+    <details><summary>What does it cost?</summary><p>A simple monthly plan, priced by how many staff phones you run. Message us with your number of routes and we will tell you the exact amount.</p></details>
+  </section>
+
+  <section>
+    <div class="final">
+      <h2 style="color:#fff">Try BeatBook on one route.</h2>
+      <p>Tell us what you deliver and how many shops you visit. We will set it up and show your staff how it works.</p>
+      <div class="ctas" style="margin-top:22px">
+        <a class="btn main" href="https://wa.me/917510533289?text=Hi%20Orbelis%2C%20I%27d%20like%20to%20try%20BeatBook%20on%20one%20of%20my%20delivery%20routes.">Message us on WhatsApp</a>
+        <a class="btn ghost" style="background:transparent;color:#fff;border-color:#55545e" href="mailto:hello@orbelis.co?subject=BeatBook">hello@orbelis.co</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>BeatBook is made by <a href="/">Orbelis</a>. Your own tech team, without the hiring.</span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · +91 75105 33289</span>
+  </footer>
+</div>
+</body>
+</html>
