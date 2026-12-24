@@ -1,23 +1,13 @@
-// Token Board offline copy. The app is one page, so keeping that page (and the
-// icon) lets a clinic open it even when the internet is down at opening time.
-// Network first: a new version is picked up whenever the clinic is online.
-const CACHE = 'tokenboard-v1';
-const FILES = ['/token-board/app', '/favicon.svg', '/token-board/manifest.webmanifest', '/icon-192.png'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
+// Token Board has been taken off the site. Browsers that installed the old
+// offline copy fetch this file on their next visit: it deletes that copy and
+// removes itself, so nothing of the old app keeps opening.
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  const key = url.pathname.replace(/\.html$/, '');
-  e.respondWith(
-    fetch(e.request).then(res => {
-      if (res.ok && FILES.includes(key)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
-      return res;
-    }).catch(() => caches.match(key).then(hit => hit || caches.match('/token-board/app')))
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('tokenboard')).map(k => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach(c => c.navigate('/'));
+  })());
 });
