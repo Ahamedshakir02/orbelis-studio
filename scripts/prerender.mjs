@@ -70,7 +70,6 @@ const urls = [
   { loc: '/', paths: homePaths, freq: 'monthly', priority: '1.0' },
   { loc: '/privacy', paths: ['privacy.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
   { loc: '/beatbook', paths: ['public/beatbook.html'], freq: 'monthly', priority: '0.6' },
-  { loc: '/token-board/', paths: ['public/token-board/index.html'], freq: 'monthly', priority: '0.6' },
   { loc: '/terms', paths: ['terms.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
 ]
 
