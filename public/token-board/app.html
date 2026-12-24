@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Token Board</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/token-board/manifest.webmanifest">
+<meta name="theme-color" content="#0e7c66">
 <style>
   :root{--ink:#10201c;--sub:#46574f;--line:#dfe6e2;--soft:#f3f6f4;--brand:#0e7c66;--brand2:#0a5d4d;--warn:#b45309;--tv:#06231d;--tvink:#eafff8;--accent:#5eead4}
   *{box-sizing:border-box}
@@ -59,7 +61,7 @@
   .tile .dn{font-size:3.6vh;font-weight:700}
   .tile .rm{font-size:2.6vh;opacity:.75}
   .tile .lbl{font-size:2.4vh;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-  .tile .num{font-size:min(22vh,16vw);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .tile .num{white-space:nowrap;font-size:var(--num,22vh);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   .tile .wait{font-size:2.4vh;opacity:.75}
   .tvfoot{margin-top:2vh;font-size:2.2vh;opacity:.6;display:flex;justify-content:space-between}
   .tvstart{position:fixed;inset:0;background:var(--tv);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
@@ -90,7 +92,7 @@
     </div>
   </header>
   <main id="docs"></main>
-  <p class="hint">Keys: <kbd>1</kbd>–<kbd>4</kbd> call next for that doctor, <kbd>R</kbd> calls the last one again, <kbd>T</kbd> gives a token to doctor 1. Open the TV screen, drag that window to the TV, and press F11. Everything stays on this computer. Once open, it keeps working if the internet drops.</p>
+  <p class="hint">Keys: <kbd>1</kbd>–<kbd>4</kbd> call next for that doctor, <kbd>R</kbd> calls the last one again, <kbd>T</kbd> gives a token to doctor 1. Open the TV screen, drag that window to the TV, and press F11. Everything stays on this computer. After the first visit it opens and works without internet. <a href="/token-board/setup">Setup guide</a></p>
 </div>
 
 <!-- TV screen -->
@@ -136,9 +138,11 @@
 
 <script>
 (() => {
-  const KEY = 'tokenboard.v1';
-  const chan = 'BroadcastChannel' in window ? new BroadcastChannel('tokenboard') : null;
-  const isTv = location.hash === '#tv';
+  const isDemo = location.hash === '#demo';
+  const isTv = location.hash === '#tv' || isDemo;
+  // The demo keeps its own sample data, so showing it never touches a clinic's real numbers.
+  const KEY = isDemo ? 'tokenboard.demo' : 'tokenboard.v1';
+  const chan = !isDemo && 'BroadcastChannel' in window ? new BroadcastChannel('tokenboard') : null;
   const today = () => new Date().toLocaleDateString('en-CA');
   const ML = { now: 'ഇപ്പോൾ', token: 'ടോക്കൺ', waiting: 'കാത്തിരിക്കുന്നവർ' };
 
@@ -150,11 +154,23 @@
   });
 
   let S = load();
+  if (isDemo) {
+    S = Object.assign(defaults(), {
+      clinic: 'Sample Family Clinic', lang: 'both',
+      doctors: [
+        { id: 'd1', name: 'Dr. Anu', room: 'Room 1', prefix: '' },
+        { id: 'd2', name: 'Dr. Ravi', room: 'Room 2', prefix: 'B' },
+        { id: 'd3', name: 'Dr. Meera', room: 'Dental', prefix: 'D' }
+      ],
+      q: { d1: { issued: 16, called: 11 }, d2: { issued: 9, called: 6 }, d3: { issued: 5, called: 3 } }
+    });
+  }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.doctors) return s; } catch (e) {}
     return defaults();
   }
   function save(evt) {
+    if (isDemo) return;
     localStorage.setItem(KEY, JSON.stringify(S));
     if (chan) chan.postMessage(evt || { type: 'sync' });
   }
@@ -291,7 +307,10 @@
     const both = S.lang === 'both';
     $('tvClinic').textContent = S.clinic;
     const n = S.doctors.length;
-    $('tvGrid').style.gridTemplateColumns = n === 1 ? '1fr' : n === 2 ? '1fr 1fr' : '1fr 1fr';
+    const cols = n === 4 ? 2 : n;
+    $('tvGrid').style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    // One row of tiles gets the biggest numbers; two rows (four doctors) get smaller ones.
+    $('tvGrid').style.setProperty('--num', n === 4 ? 'min(15vh, 12vw)' : `min(24vh, ${Math.round(26 / cols * 10) / 10}vw)`);
     $('tvGrid').innerHTML = '';
     S.doctors.forEach(d => {
       const t = q(d.id), waiting = Math.max(0, t.issued - t.called);
@@ -306,6 +325,19 @@
   }
   function tick() { $('tvClock').textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
 
+  // Keep the TV from going to sleep while the screen is showing.
+  let lock = null;
+  async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (isTv && document.visibilityState === 'visible' && lock !== null) keepAwake(); });
+
+  // Demo: a patient arrives now and then, and a doctor calls the next one.
+  function demoStep() {
+    const d = S.doctors[Math.floor(Math.random() * S.doctors.length)], t = q(d.id);
+    t.issued += Math.random() < 0.7 ? 1 : 0;
+    if (t.called < t.issued) t.called += 1; else t.issued += 1;
+    renderTv(); announce(d.id, t.called);
+  }
+
   /* ---------- wiring ---------- */
   function onRemote(msg) {
     S = load(); render();
@@ -316,7 +348,13 @@
 
   if (isTv) {
     document.body.classList.add('tv'); $('reception').classList.add('hide'); $('tv').classList.remove('hide');
-    $('tvGo').onclick = () => { bell(); $('tvStart').classList.add('hide'); document.documentElement.requestFullscreen?.().catch(() => {}); };
+    $('tvGo').onclick = () => {
+      bell(); $('tvStart').classList.add('hide');
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      keepAwake();
+      if (isDemo) setInterval(demoStep, 6000);
+    };
+    if (isDemo) $('tvGo').textContent = 'Start the demo';
     tick(); setInterval(tick, 10000);
   } else {
     $('openTv').onclick = () => window.open(location.pathname + '#tv', 'tokenboard-tv', 'width=1280,height=720');
@@ -336,7 +374,9 @@
     });
     if (!localStorage.getItem(KEY)) { save(); openSetup(); }
   }
-  rollDay(); render();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/token-board/sw.js', { scope: '/token-board/' }).catch(() => {});
+  if (!isDemo) rollDay();
+  render();
   setInterval(() => { if (S.day !== today()) { rollDay(); render(); } }, 60000);
 })();
 </script>
