@@ -809,3 +809,12 @@ html.menu-open { overflow: hidden; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .cy img:first-child { opacity: 1; }
 }
+
+/* Second case study: Safari Typing, light card so the two cases don't read as one block */
+.case + .case { margin-top: 1.5rem; }
+.case-flip { background: var(--cobalt); }
+.case-flip .case-p { color: #dfe4ff; }
+.case-url { color: #fff; text-decoration: underline; text-underline-offset: 0.25rem; font-weight: 600; margin-top: 0.5rem; align-self: flex-start; }
+@media (max-width: 600px) { .case + .case { margin-top: 1.25rem; } }
+.case-ht { background: #1c2a24; }
+.case-ht .case-p { color: #d9e2dc; }

@@ -36,6 +36,58 @@ export default function Work() {
             </div>
           </div>
         </article>
+
+        <article className="case case-flip">
+          <div className="case-txt">
+            <span className="status status-live">Live</span>
+            <h2 className="case-h">Safari Typing Services</h2>
+            <p className="case-p">
+              A website for a typing and document services centre in Ajman: visas, Emirates ID, attestation and business
+              set-up.
+            </p>
+            <TickList
+              tone="navy"
+              className="case-pts"
+              items={[
+                'Every service laid out in plain words',
+                'Call and WhatsApp one tap away',
+                'Fast and clear on any phone',
+              ]}
+            />
+            <a className="client-url case-url" href="https://safaritypingservices.com/" rel="noopener" target="_blank">safaritypingservices.com</a>
+          </div>
+          <div className="case-art case-art-st">
+            <img className="case-desk" src="/img/st-desk.webp" alt="Safari Typing Services home page on a computer" width="1440" height="1000" loading="lazy" />
+            <div className="case-phone">
+              <img src="/img/st-phone.webp" alt="Safari Typing Services home page on a phone" width="390" height="664" loading="lazy" />
+            </div>
+          </div>
+        </article>
+
+        <article className="case case-ht">
+          <div className="case-txt">
+            <span className="status status-wip">In progress</span>
+            <h2 className="case-h">Holytouch</h2>
+            <p className="case-p">
+              A website for a construction and design company in Kerala: homes taken from first plan to handover.
+            </p>
+            <TickList
+              tone="navy"
+              className="case-pts"
+              items={[
+                'Design, planning and building, each explained',
+                'Projects shown with large photos',
+                'A call or a message one tap away',
+              ]}
+            />
+          </div>
+          <div className="case-art">
+            <img className="case-desk" src="/img/ht-desk.webp" alt="Holytouch home page on a computer" width="1440" height="1000" loading="lazy" />
+            <div className="case-phone">
+              <img src="/img/ht-phone.webp" alt="Holytouch home page on a phone" width="390" height="664" loading="lazy" />
+            </div>
+          </div>
+        </article>
       </section>
 
       <section className="bbwork">

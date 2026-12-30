@@ -80,8 +80,8 @@ export const FAQS = [
 /* ---------- Clients and BeatBook ---------- */
 
 export const CLIENTS = [
-  { n: 'Holytouch', d: 'Construction and design company', w: 'Kerala, India · Website', st: null, art: { bg: '#2E2A26', fg: '#E8DFD2', acc: '#C9A66B' } },
-  { n: 'Safari Typing Services', d: 'Typing and document services centre', w: 'Ajman, UAE · Website', st: 'Live', url: 'https://safaritypingservices.com/', host: 'safaritypingservices.com', art: { bg: '#F1E6D6', fg: '#3A2E22', acc: '#25D366' } },
+  { n: 'Holytouch', d: 'Construction and design company', w: 'Kerala, India · Website', st: 'In progress', img: '/img/ht-desk.webp', imgAlt: 'Holytouch construction website home page' },
+  { n: 'Safari Typing Services', d: 'Typing and document services centre', w: 'Ajman, UAE · Website', st: 'Live', url: 'https://safaritypingservices.com/', host: 'safaritypingservices.com', img: '/img/st-desk.webp', imgAlt: 'Safari Typing Services home page' },
   { n: 'Sea Shark Shipping', d: 'Ship agency and water barge', w: 'Khorfakkan and Fujairah, UAE · Website', st: 'In progress', img: '/img/ss-agency.webp', imgAlt: 'Sea Shark Shipping ship agency page' },
 ]
 

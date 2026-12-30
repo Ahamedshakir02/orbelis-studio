@@ -6,7 +6,7 @@ import { NAV, WA, WA_HELLO, EMAIL, PHONE, SOCIAL, FILM } from './content.js'
 export function Wordmark({ className = '' }) {
   return (
     <span className={`wm ${className}`}>
-      Orbelis<span className="wm-dot">.</span>
+      orbelis<span className="wm-dot">.</span>
     </span>
   )
 }
