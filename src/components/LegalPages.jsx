@@ -15,21 +15,13 @@ export function legalView(page) {
 
 function Legal({ doc }) {
   return (
-    <PageShell
-      title={doc.title}
-      intro={doc.intro}
-      footNote={`Last updated ${lastUpdated}`}
-    >
+    <PageShell title={doc.title} intro={doc.intro} footNote={`Last updated ${lastUpdated}`}>
       {doc.sections.map((s) => (
         <section key={s.h}>
-          <h2 className="font-semibold text-2xl tracking-tight md:text-3xl">{s.h}</h2>
-          <div className="mt-4 space-y-4">
-            {s.p.map((para, i) => (
-              <p key={i} className="text-sm leading-relaxed text-muted md:text-base">
-                {para}
-              </p>
-            ))}
-          </div>
+          <h2>{s.h}</h2>
+          {s.p.map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
         </section>
       ))}
     </PageShell>
@@ -38,43 +30,29 @@ function Legal({ doc }) {
 
 function NotFound() {
   const links = [
-    { href: '/#process', label: 'How we work' },
-    { href: '/#services', label: 'Services' },
-    { href: '/#faq', label: 'Questions, answered' },
-    { href: '/#contact', label: 'Get in touch' },
+    { href: '/work', label: 'What we’ve built' },
+    { href: '/services', label: 'What we build' },
+    { href: '/beatbook', label: 'BeatBook' },
+    { href: '/contact', label: 'Tell us what you need' },
   ]
 
   return (
     <PageShell title={notFound.title} intro={notFound.intro}>
       <section>
-        <h2 className="font-semibold text-2xl tracking-tight md:text-3xl">
-          Where you were probably going
-        </h2>
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <h2>Where you were probably going</h2>
+        <ul className="rows" style={{ marginTop: '1.5rem' }}>
           {links.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                className="flex items-center justify-between py-5 font-semibold text-xl tracking-tight transition-colors hover:text-link md:text-2xl"
-              >
+            <li key={l.href} className="row">
+              <a href={l.href} className="row-t" style={{ flex: 1, display: 'flex', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit' }}>
                 {l.label}
-                <span aria-hidden className="font-mono text-link">
-                  →
-                </span>
+                <span aria-hidden="true">→</span>
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-sm text-muted">
-          If a link brought you here, telling us where it was is genuinely
-          useful —{' '}
-          <a
-            href={'mailto:' + brand.email}
-            className="text-link underline underline-offset-4"
-          >
-            {brand.email}
-          </a>
-          .
+        <p>
+          If a link brought you here, telling us where it was is genuinely useful:{' '}
+          <a href={'mailto:' + brand.email}>{brand.email}</a>.
         </p>
       </section>
     </PageShell>

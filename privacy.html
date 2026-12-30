@@ -8,23 +8,7 @@
       name="description"
       content="What Orbelis collects through this site — enquiry details and nothing else — who processes it, how long it is kept, and how to have it deleted."
     />
-    <meta name="theme-color" content="#08090c" />
-    <!--
-      Set the theme before anything paints: a stored choice if there is one,
-      otherwise the system setting. Inline on purpose — waiting for the bundle
-      would flash the dark page at visitors who chose light.
-    -->
-    <script>
-      ;(function () {
-        var t = 'dark'
-        try {
-          var s = localStorage.getItem('theme')
-          t = s === 'light' || s === 'dark' ? s : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-        } catch (e) {}
-        document.documentElement.dataset.theme = t
-        if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#ffffff'
-      })()
-    </script>
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href="%SITE_URL%/privacy" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -41,18 +25,9 @@
     />
     <meta property="og:image" content="%SITE_URL%/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <!--
-      Inter and JetBrains Mono are served from this site (src/fonts.css), so the
-      page no longer waits on a second font host before it can paint. Clash
-      Display is only on Fontshare; its files come from cdn.fontshare.com.
-    -->
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
   </head>
   <body data-page="privacy">
     <div id="root"></div>
-    <script type="module" src="/src/legal.jsx"></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

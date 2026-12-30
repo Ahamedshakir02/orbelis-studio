@@ -32,41 +32,15 @@ export default function ConsentBanner() {
   }
 
   return (
-    <div
-      role="dialog"
-      aria-label="Cookie choices"
-      className="fixed inset-x-3 bottom-3 z-[97] rounded-2xl border border-line bg-surface/95 p-5 backdrop-blur-xl md:inset-x-auto md:left-6 md:bottom-6 md:max-w-md"
-    >
-      <p className="text-xs text-muted">
-        Cookies
+    <div role="dialog" aria-label="Cookie choices" className="consent">
+      <p className="consent-p">
+        This site would like to use analytics cookies to understand which pages are read. Nothing is shared with
+        advertisers, and declining costs you nothing on this site.
       </p>
-      <p className="mt-3 text-sm leading-relaxed text-mist">
-        This site would like to use analytics cookies to understand which pages
-        are read. Nothing is shared with advertisers, and declining costs you
-        nothing on this site.
-      </p>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => decide('granted')}
-          className="rounded-full bg-action px-4 py-2 text-sm font-medium text-onaction transition hover:bg-actionhover active:scale-[0.95]"
-        >
-          Accept
-        </button>
-        <button
-          type="button"
-          onClick={() => decide('denied')}
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-mist transition hover:bg-raised active:scale-[0.95]"
-        >
-          Decline
-        </button>
-        <a
-          href="/privacy"
-          className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-mist"
-        >
-          Privacy policy
-        </a>
+      <div className="consent-btns">
+        <button type="button" onClick={() => decide('granted')} className="btn btn-ink">Accept</button>
+        <button type="button" onClick={() => decide('denied')} className="btn btn-line">Decline</button>
+        <a href="/privacy" className="note" style={{ margin: 0, textDecoration: 'underline' }}>Privacy policy</a>
       </div>
     </div>
   )
