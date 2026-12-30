@@ -23,6 +23,11 @@ export default defineConfig({
        */
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        work: resolve(import.meta.dirname, 'work.html'),
+        beatbook: resolve(import.meta.dirname, 'beatbook.html'),
+        services: resolve(import.meta.dirname, 'services.html'),
+        about: resolve(import.meta.dirname, 'about.html'),
+        contact: resolve(import.meta.dirname, 'contact.html'),
         privacy: resolve(import.meta.dirname, 'privacy.html'),
         terms: resolve(import.meta.dirname, 'terms.html'),
         404: resolve(import.meta.dirname, '404.html'),

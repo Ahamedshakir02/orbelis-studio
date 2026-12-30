@@ -33,7 +33,12 @@ await build({
 const { render, structuredDataTag, llmsTxt } = await import(pathToFileURL(resolve(tmp, 'entry-server.js')).href)
 
 const pages = [
-  { file: 'index.html', page: 'main' },
+  { file: 'index.html', page: 'home' },
+  { file: 'work.html', page: 'work' },
+  { file: 'beatbook.html', page: 'beatbook' },
+  { file: 'services.html', page: 'services' },
+  { file: 'about.html', page: 'about' },
+  { file: 'contact.html', page: 'contact' },
   { file: 'privacy.html', page: 'privacy' },
   { file: 'terms.html', page: 'terms' },
   { file: '404.html', page: 'notfound' },
@@ -48,7 +53,7 @@ function lastmod(paths) {
   return new Date().toISOString().slice(0, 10)
 }
 
-const homePaths = ['index.html', 'src/data/site.js', 'src/sections', 'src/components']
+const homePaths = ['index.html', 'src/data/site.js', 'src/site']
 
 for (const { file, page } of pages) {
   const path = resolve(dist, file)
@@ -56,7 +61,7 @@ for (const { file, page } of pages) {
   const empty = '<div id="root"></div>'
   if (!html.includes(empty)) throw new Error(`${file}: no empty #root to render into`)
   html = html.replace(empty, `<div id="root">${render(page)}</div>`)
-  if (page === 'main') html = html.replace('</head>', `  ${structuredDataTag({ dateModified: lastmod(homePaths) })}\n  </head>`)
+  if (page === 'home') html = html.replace('</head>', `  ${structuredDataTag({ dateModified: lastmod(homePaths) })}\n  </head>`)
   writeFileSync(path, html)
 }
 
@@ -69,7 +74,11 @@ writeFileSync(robots, readFileSync(robots, 'utf8').replaceAll('%SITE_URL%', site
 const urls = [
   { loc: '/', paths: homePaths, freq: 'monthly', priority: '1.0' },
   { loc: '/privacy', paths: ['privacy.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
-  { loc: '/beatbook', paths: ['public/beatbook.html'], freq: 'monthly', priority: '0.6' },
+  { loc: '/work', paths: ['work.html', 'src/site'], freq: 'monthly', priority: '0.8' },
+  { loc: '/beatbook', paths: ['beatbook.html', 'src/site'], freq: 'monthly', priority: '0.8' },
+  { loc: '/services', paths: ['services.html', 'src/site'], freq: 'monthly', priority: '0.8' },
+  { loc: '/about', paths: ['about.html', 'src/site'], freq: 'monthly', priority: '0.6' },
+  { loc: '/contact', paths: ['contact.html', 'src/site'], freq: 'monthly', priority: '0.7' },
   { loc: '/terms', paths: ['terms.html', 'src/data/legal.js'], freq: 'yearly', priority: '0.3' },
 ]
 

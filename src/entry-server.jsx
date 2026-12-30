@@ -7,13 +7,12 @@
  * that markup instead of drawing over an empty root.
  */
 import { renderToString } from 'react-dom/server'
-import App from './App.jsx'
-import { legalView } from './components/LegalPages.jsx'
+import { view } from './site/views.jsx'
 import { structuredDataTag } from './lib/seo.js'
 import { llmsTxt } from './lib/llms.js'
 
 export function render(page) {
-  return renderToString(page === 'main' ? <App /> : legalView(page))
+  return renderToString(view(page))
 }
 
 export { structuredDataTag, llmsTxt }

@@ -1,28 +1,24 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
+import { view } from './site/views.jsx'
 import { injectStructuredData } from './lib/seo.js'
-import { liftLoader } from './lib/loader.js'
-import './fonts.css'
-import './index.css'
+import './site/fonts.css'
+import './site/site.css'
 
-// The build already writes the structured data into the served HTML
-// (scripts/prerender.mjs); this only adds it in dev, where there is no build.
-injectStructuredData()
+/**
+ * One entry for every page. Which page to draw comes from `data-page` on the
+ * body of the HTML file that loaded this script, so each page stays a real,
+ * separately crawlable document with its own title and description.
+ *
+ * The build prerenders each page into #root (scripts/prerender.mjs), so in
+ * production React hydrates the markup that is already there; in dev the root
+ * is empty and it renders from scratch.
+ */
+const page = document.body.dataset.page || 'home'
+if (page === 'home') injectStructuredData()
 
-// In production the page arrives prerendered, so every word is readable by
-// crawlers that never run JavaScript, and React takes over the markup that is
-// already there. In dev the root is empty and it renders from scratch.
 const root = document.getElementById('root')
-const app = (
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-)
+const app = <React.StrictMode>{view(page)}</React.StrictMode>
 
 if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, app)
 else ReactDOM.createRoot(root).render(app)
-
-// The page is in the tree; the loader can go once the fonts and its own
-// animation allow.
-liftLoader()
