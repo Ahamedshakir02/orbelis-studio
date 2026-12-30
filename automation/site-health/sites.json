@@ -4,7 +4,7 @@
     {
       "id": "holytouch",
       "name": "Holytouch",
-      "url": "https://www.holytouch.in/",
+      "url": "https://holytouch-website.vercel.app/",
       "active": true,
       "timezone": "Asia/Kolkata"
     },
