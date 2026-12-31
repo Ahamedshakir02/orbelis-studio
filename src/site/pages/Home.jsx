@@ -9,8 +9,7 @@ function Hero() {
         <h1 className="hero-h">Your own tech team, without the hiring.</h1>
         <div className="hero-row">
           <p className="hero-lead">
-            We plan, build and run the software a business runs on. Websites, apps and AI tools, for anyone, big or
-            small, with the same care from the first idea to long after launch.
+            We plan, build and run the software a business runs on. Websites, apps and AI tools, made for small and growing businesses, and open to anyone.
           </p>
           <div className="hero-btns">
             <a href="/contact" className="btn btn-cobalt btn-lg">Tell us what you need</a>

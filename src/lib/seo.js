@@ -34,7 +34,7 @@ export function graph({ dateModified } = {}) {
         '@type': 'ProfessionalService',
         '@id': `${brand.url}/#studio`,
         name: brand.full,
-        description: `${brand.tagline} We build websites, apps and AI tools: we learn how a business runs, build what it needs and stay on after launch. Big project or small, it gets the same care.`,
+        description: `${brand.tagline} We build websites, apps and AI tools: we learn how a business runs, build what it needs and stay on after launch. A full tech team's work, at a small business budget.`,
         url: brand.url,
         logo: `${brand.url}/icon-512.png`,
         image: `${brand.url}/og.png`,

@@ -161,7 +161,7 @@ const pages = [
      <p class="eyebrow">Start a project</p>
      <h2 class="xl">Tell us what you need.</h2>
      <dl class="contact">${contactLines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-     <p class="note">A few lines are enough. We reply with what we would build, what it would cost and how long it takes. Big project or small, it gets the same care.</p>`,
+     <p class="note">A few lines are enough. We reply with what we would build, what it would cost and how long it takes. A full tech team's work, at a small business budget.</p>`,
   ),
 ]
 

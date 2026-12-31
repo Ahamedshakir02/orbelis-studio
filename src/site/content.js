@@ -2,7 +2,8 @@
  * Every word on the new Daylight site, in one place.
  *
  * Copy rules (Shakir, Dec 2026): "Your own tech team, without the hiring" stays
- * as the line; websites, apps and AI tools, for anyone, big or small; never
+ * as the line; websites, apps and AI tools; small businesses first, medium second, open
+ * to anyone (Shakir, 31 Dec), value for money, never "cheap"; never
  * write SEO or GEO; the free consultation is not highlighted; the location
  * only appears in the footer, the About page and Contact; client names
  * Holytouch, Safari Typing and Sea Shark may be shown, VFC and FIRAI may not.
@@ -72,7 +73,7 @@ export const STEPS = [
 
 export const FAQS = [
   { q: 'Do you only make websites?', a: 'No. Websites are one part. We also build apps, like BeatBook, and AI tools that take repeat work off your hands. We start from the problem, then pick what fixes it.' },
-  { q: 'We’re a small business. Is this for us?', a: 'Yes. A one-page site for a shop and a full app for a growing company get the same care. Big jobs are built in stages.' },
+  { q: 'We’re a small business. Is this for us?', a: 'Yes, small businesses are who we build for most. We start with what pays back first, so a small budget goes a long way.' },
   { q: 'How much does it cost?', a: 'Every project is scoped and quoted before we start, so you know the price and the date up front.' },
   { q: 'What happens after launch?', a: 'We stay. A care plan keeps it running, or the monthly tech team plan keeps building what comes next.' },
 ]
@@ -130,7 +131,7 @@ export const PROMISES = ['A clear quote and a date before work starts', 'Your re
 
 export const BELIEFS = [
   { t: 'The problem first, not the package', d: 'Sometimes the answer is an app, sometimes one page. Sometimes nothing needs building, and we’ll say so.', tone: 'cobalt' },
-  { t: 'Big or small, the same care', d: 'A shop’s one-page site and a growing company’s app are built the same way, in steps you can see.', tone: 'sun' },
+  { t: 'Made for small budgets', d: 'The part that pays back first comes first. Bigger plans come in stages, each with its own price.', tone: 'sun' },
   { t: 'We own the result', d: 'Done when your business is using it, not when it’s handed over.', tone: 'ink' },
 ]
 
