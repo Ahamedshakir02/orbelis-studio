@@ -1,0 +1,214 @@
+// The web side: Meta's webhook, the login, the inbox and its API, and (locally
+// only) the WhatsApp simulator. A fetch handler, so Cloudflare Workers and the
+// local Node server (local.js) both run exactly this.
+import { readWebhook, verifySignature, sign } from './whatsapp.js'
+import { OwnerError } from './agent.js'
+import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, samePhone, randomCode, randomId, hashCode, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN } from './auth.js'
+import { STAGES } from './brain.js'
+import { loginPage, inboxPage, INBOX_CSS, INBOX_JS, simulatorPage, SIMULATOR_JS } from './pages.js'
+
+const LOGIN_LIMIT = 10          // wrong codes from one address in 15 minutes
+const LOGIN_WINDOW_MS = 15 * 60_000
+const SENT = 'If that number is set up, a code is on its way. It comes on WhatsApp, or by email if WhatsApp is not available.'
+
+const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY, ...headers } })
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...SECURITY } })
+const asset = (body, type) => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'no-cache', ...SECURITY } })
+const redirect = (to, headers = {}) => new Response(null, { status: 303, headers: { Location: to, ...headers } })
+
+const SECURITY = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+}
+
+export function createApp({ config, store, agent, simulator = null, codeSenders = {}, log = console }) {
+  const secure = config.secureCookies !== false
+
+  async function signedIn(req) {
+    return validSession(config.sessionSecret, req.headers.get('Cookie'))
+  }
+
+  async function webhook(req, ctx) {
+    const url = new URL(req.url)
+    if (req.method === 'GET') {
+      // Meta checks the address once when it is added in the app settings.
+      if (url.searchParams.get('hub.mode') === 'subscribe' && config.verifyToken && url.searchParams.get('hub.verify_token') === config.verifyToken) {
+        return new Response(url.searchParams.get('hub.challenge') ?? '', { status: 200 })
+      }
+      return new Response('Forbidden', { status: 403 })
+    }
+    const raw = await req.text()
+    if (!(await verifySignature(config.appSecret, raw, req.headers.get('X-Hub-Signature-256')))) {
+      return new Response('Bad signature', { status: 401 })
+    }
+    let body
+    try { body = JSON.parse(raw) } catch { return new Response('Bad JSON', { status: 400 }) }
+    const events = readWebhook(body, { phoneNumberId: config.phoneNumberId })
+    // Answer Meta at once (it retries slow webhooks); do the work in the background.
+    const work = agent.handleEvents(events).catch((e) => log.error?.(`[webhook] ${e.stack || e.message}`))
+    if (ctx?.waitUntil) ctx.waitUntil(work)
+    else if (ctx?.inline) await work
+    return new Response('OK', { status: 200 })
+  }
+
+  const ipOf = (req) => req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local'
+
+  /** Sends a code for a real sign-in. WhatsApp first; email if WhatsApp is missing, fails, or email is asked for. */
+  async function deliver(id, code, preferEmail) {
+    const order = preferEmail ? ['email'] : ['whatsapp', 'email']
+    for (const channel of order) {
+      const send = codeSenders[channel]
+      const to = channel === 'whatsapp' ? config.ownerPhone : config.ownerEmail
+      if (!send || !to) continue
+      try { await send(to, code, id); return channel } catch (e) { log.error?.(`[login] ${channel} code failed: ${e.message}`) }
+    }
+    if (codeSenders.local) { codeSenders.local(code); return 'local' }
+    log.error?.('[login] no way to send a sign-in code is set up')
+    return ''
+  }
+
+  async function login(req, path) {
+    const ip = ipOf(req)
+    const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString()
+    const step = new URL(req.url).searchParams.get('step')
+    if (req.method === 'GET') return html(loginPage(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? SENT : ''))
+    if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(loginPage('phone', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
+    const form = await req.formData()
+
+    if (path === '/login' || path === '/login/start') {
+      const counts = await store.codeRequests(since, ip)
+      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(loginPage('phone', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
+      const real = samePhone(config.ownerPhone, form.get('phone')) && counts.real < MAX_CODES_PER_15_MIN
+      const id = randomId()
+      const code = randomCode()
+      // Unknown numbers get the same page and a code that can never work, so the page never says whose number is set up.
+      const channel = real ? await deliver(id, code, false) : ''
+      await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, real ? code : randomCode() + randomId()), real: real && channel, channel, ip, expiresAt: new Date(Date.now() + CODE_MS).toISOString() })
+      return redirect('/login?step=code', { 'Set-Cookie': challengeCookie(id, { secure }) })
+    }
+
+    const id = challengeId(req.headers.get('Cookie'))
+    const c = id ? await store.loginCode(id) : null
+    if (path === '/login/email') {
+      const counts = await store.codeRequests(since, ip)
+      if (c && c.real && !c.used && counts.real < MAX_CODES_PER_15_MIN + 2) {
+        const code = randomCode()
+        const channel = await deliver(id, code, true)
+        if (channel) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), channel, expires_at: new Date(Date.now() + CODE_MS).toISOString() })
+      }
+      return html(loginPage('code', 'If that number is set up, a new code is on its way by email.'))
+    }
+
+    if (path === '/login/verify') {
+      const typed = String(form.get('code') ?? '').replace(/\D/g, '')
+      if (!c || c.used || c.expires_at < new Date().toISOString() || c.tries >= MAX_TRIES) {
+        return html(loginPage('phone', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
+      }
+      const ok = c.real && typed.length === 6 && (await hashCode(config.sessionSecret, id, typed)) === c.code_hash
+      if (!ok) {
+        await store.updateLoginCode(id, { tries: c.tries + 1 })
+        await store.recordFailedLogin(ip)
+        const left = MAX_TRIES - c.tries - 1
+        return html(loginPage(left > 0 ? 'code' : 'phone', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
+      }
+      await store.updateLoginCode(id, { used: 1 })
+      const headers = new Headers({ Location: '/inbox' })
+      headers.append('Set-Cookie', sessionCookie(await makeSession(config.sessionSecret), { secure }))
+      headers.append('Set-Cookie', clearChallenge({ secure }))
+      return new Response(null, { status: 303, headers })
+    }
+    return json({ error: 'Not found.' }, 404)
+  }
+
+  async function api(req, path) {
+    if (req.method !== 'GET' && req.headers.get('X-Orbelis') !== '1') return json({ error: 'Missing request header.' }, 403)
+    const body = req.method === 'GET' ? {} : await req.json().catch(() => ({}))
+    let m
+    if (path === '/api/leads' && req.method === 'GET') {
+      const url = new URL(req.url)
+      return json({ leads: await store.leads({ stage: url.searchParams.get('stage') || '', q: url.searchParams.get('q')?.slice(0, 80) || '' }), counts: await store.counts(), mode: config.mode, transport: config.transportName })
+    }
+    if ((m = path.match(/^\/api\/leads\/(\d{6,20})$/))) {
+      const lead = await store.lead(m[1])
+      if (!lead) return json({ error: 'No such lead.' }, 404)
+      if (req.method === 'GET') {
+        const draft = await store.pendingDraft(lead.id)
+        return json({ lead, messages: await store.messages(lead.id), draft: draft ? { ...draft, reasons: JSON.parse(draft.reasons) } : null })
+      }
+      if (req.method === 'PATCH') {
+        const patch = {}
+        for (const k of ['name', 'business', 'business_type', 'size', 'need', 'problem', 'timeline', 'budget', 'location', 'notes', 'summary']) {
+          if (typeof body[k] === 'string') patch[k] = body[k].slice(0, k === 'notes' ? 4000 : 500)
+        }
+        if (typeof body.stage === 'string') {
+          if (!STAGES.includes(body.stage)) return json({ error: 'Unknown stage.' }, 400)
+          patch.stage = body.stage
+        }
+        if (typeof body.ai_off === 'boolean') patch.ai_off = body.ai_off
+        if (body.resume_ai === true) { patch.ai_paused_until = null; patch.ai_off = false }
+        if (body.done === true) { patch.needs_owner = false; patch.owner_reason = '' }
+        return json({ lead: await store.update(lead.id, patch) })
+      }
+    }
+    if ((m = path.match(/^\/api\/leads\/(\d{6,20})\/reply$/)) && req.method === 'POST') {
+      return json({ message: await agent.ownerReply(m[1], body.text) })
+    }
+    if ((m = path.match(/^\/api\/drafts\/(\d+)$/)) && req.method === 'POST') {
+      return json({ result: await agent.draftAction(Number(m[1]), body.action, body.text) })
+    }
+    return json({ error: 'Not found.' }, 404)
+  }
+
+  async function sim(req, path, ctx) {
+    if (path === '/simulator') return html(simulatorPage())
+    if (path === '/simulator.js') return asset(SIMULATOR_JS, 'text/javascript')
+    if (path === '/simulator/outbox') {
+      const to = new URL(req.url).searchParams.get('to')
+      return json({ sent: simulator.sent.filter((s) => !to || s.to === to) })
+    }
+    if (path === '/simulator/send' && req.method === 'POST') {
+      // Builds the same webhook Meta would send, signs it, and feeds it in.
+      const { from, name, text, kind = 'text' } = await req.json()
+      if (!/^\d{8,15}$/.test(String(from))) return json({ error: 'Use digits with the country code, like 919800000001.' }, 400)
+      const id = `wamid.IN${Date.now()}${Math.floor(Math.random() * 1000)}`
+      const message = kind === 'text' ? { from, id, timestamp: String(Math.floor(Date.now() / 1000)), type: 'text', text: { body: String(text).slice(0, 2000) } }
+        : { from, id, timestamp: String(Math.floor(Date.now() / 1000)), type: 'audio', audio: { id: 'sim-audio', mime_type: 'audio/ogg' } }
+      const payload = JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: 'SIM', changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', metadata: { phone_number_id: config.phoneNumberId }, contacts: [{ wa_id: from, profile: { name: name || '' } }], messages: [message] } }] }] })
+      const signed = new Request(new URL('/webhook', req.url), { method: 'POST', body: payload, headers: { 'X-Hub-Signature-256': await sign(config.appSecret, payload) } })
+      const res = await webhook(signed, ctx)
+      return json({ ok: res.status === 200 })
+    }
+    return null
+  }
+
+  return async function fetch(req, ctx) {
+    const url = new URL(req.url)
+    const path = url.pathname.replace(/\/+$/, '') || '/'
+    try {
+      if (path === '/webhook') return await webhook(req, ctx)
+      if (path === '/health') return json({ ok: true })
+      if (simulator && path.startsWith('/simulator')) {
+        const r = await sim(req, path, ctx)
+        if (r) return r
+      }
+      if (path === '/login' || path.startsWith('/login/')) return await login(req, path)
+      if (path === '/logout' && req.method === 'POST') return redirect('/login', { 'Set-Cookie': clearSession({ secure }) })
+      if (path === '/inbox.css') return asset(INBOX_CSS, 'text/css')
+
+      if (!(await signedIn(req))) {
+        if (path.startsWith('/api/')) return json({ error: 'Please sign in again.' }, 401)
+        return redirect('/login')
+      }
+      if (path === '/' || path === '/inbox') return html(inboxPage())
+      if (path === '/inbox.js') return asset(INBOX_JS, 'text/javascript')
+      if (path.startsWith('/api/')) return await api(req, path)
+      return json({ error: 'Not found.' }, 404)
+    } catch (e) {
+      if (e instanceof OwnerError) return json({ error: e.message }, e.status)
+      log.error?.(`[app] ${req.method} ${path}: ${e.stack || e.message}`)
+      return json({ error: 'Something went wrong. Try again.' }, 500)
+    }
+  }
+}
