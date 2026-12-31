@@ -1,0 +1,17 @@
+// Cloudflare Worker for the Orbelis sales agent and inbox. NOT deployed yet:
+// deploying, the D1 database and the admin.orbelis.co route all wait for Shakir's yes.
+{
+  "name": "orbelis-sales-agent",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "REPLACE_AFTER_wrangler_d1_create" }
+  ],
+  "vars": {
+    "AGENT_MODE": "auto",
+    "INBOX_URL": "https://admin.orbelis.co/inbox"
+  }
+  // Secrets (wrangler secret put NAME): WA_TOKEN, WA_PHONE_NUMBER_ID, WA_APP_SECRET, WA_VERIFY_TOKEN,
+  // WA_LOGIN_TEMPLATE, ANTHROPIC_API_KEY, SESSION_SECRET, OWNER_PHONE, OWNER_EMAIL, RESEND_API_KEY
+}
