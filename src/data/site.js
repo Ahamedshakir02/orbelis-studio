@@ -129,7 +129,7 @@ export const work = [
   {
     id: 'holytouch',
     title: 'Holytouch',
-    status: 'Live',
+    status: 'In progress',
     year: '2026',
     role: 'Website',
     // Used in the FAQ, structured data and llms.txt: who the client is, in a phrase.
