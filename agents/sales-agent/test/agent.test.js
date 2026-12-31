@@ -16,7 +16,7 @@ import biz from '../config/orbelis.json' with { type: 'json' }
 const SECRET = 'test-app-secret'
 const OWNER = '919811111111'
 
-function setup({ brain = sampleBrain(), mode = 'auto', replyDelayMs = 0, now, senders } = {}) {
+function setup({ brain = sampleBrain(), mode = 'auto', replyDelayMs = 0, now, senders, extra = {} } = {}) {
   const db = d1()
   const clock = { t: now ?? Date.now() }
   const store = createStore(db, { now: () => new Date(clock.t) })
@@ -25,7 +25,7 @@ function setup({ brain = sampleBrain(), mode = 'auto', replyDelayMs = 0, now, se
   const codes = []
   const agent = createAgent({ biz, store, wa, brain, mode, replyDelayMs, notify: async (l, r) => notes.push(r), log: { error() {} } })
   const codeSenders = senders ?? { whatsapp: async (to, code) => codes.push({ via: 'whatsapp', to, code }), email: async (to, code) => codes.push({ via: 'email', to, code }) }
-  const config = { mode, transportName: 'test', appSecret: SECRET, verifyToken: 'verify-me', phoneNumberId: 'PN1', sessionSecret: 's'.repeat(40), ownerPhone: OWNER, ownerEmail: 'owner@example.com', secureCookies: false }
+  const config = { mode, transportName: 'test', appSecret: SECRET, verifyToken: 'verify-me', phoneNumberId: 'PN1', sessionSecret: 's'.repeat(40), ownerPhone: OWNER, ownerEmail: 'owner@example.com', codeWhatsapp: OWNER, secureCookies: false, ...extra }
   const app = createApp({ config, store, agent, codeSenders, log: { error() {} } })
   return { db, store, wa, agent, app, notes, codes, clock }
 }
@@ -293,6 +293,15 @@ test('sign-in: an unknown number sees the same page, gets nothing, and no code w
   assert.equal(r.headers.get('location'), '/login?step=code')
   assert.equal(ctx.codes.length, 0)
   const challenge = r.headers.get('set-cookie').split(';')[0]
+  // Asking for the code by email instead sends nothing either, and the page reads the same as for the owner.
+  const strangerEmail = await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))).text()
+  assert.equal(ctx.codes.length, 0)
+  const strangerPage = await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: challenge } }))).text()
+  const owner = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: OWNER }) }))
+  const ownerCookie = owner.headers.get('set-cookie').split(';')[0]
+  assert.equal(strangerPage, await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: ownerCookie } }))).text())
+  assert.equal(strangerEmail, await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: ownerCookie }, body: new URLSearchParams() }))).text())
+  assert.ok(ctx.codes.every((c) => c.to === OWNER || c.to === 'owner@example.com'))
   const v = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: '123456' }) }))
   assert.equal(v.status, 401)
 })
@@ -347,8 +356,24 @@ test('sign-in: asking for codes again and again is limited', async () => {
   assert.equal(ctx.codes.length, 4)
 })
 
-test('settings: the Orbelis number can never be the sign-in number, and real mode needs every secret', () => {
-  assert.throws(() => build({ SIMULATOR: '1', SESSION_SECRET: 'x'.repeat(40), OWNER_PHONE: '+91 75105 33289' }, { db: d1(), simulatorAllowed: true }), /not the Orbelis number/)
+test('sign-in with the Orbelis number itself: the code goes straight to email, never WhatsApp', async () => {
+  const ctx = setup({ extra: { ownerPhone: '919822222222', codeWhatsapp: '' } })
+  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '98222 22222' }) }))
+  assert.equal(start.status, 303)
+  assert.deepEqual(ctx.codes.map((c) => [c.via, c.to]), [['email', 'owner@example.com']])
+  const challenge = start.headers.get('Set-Cookie').split(';')[0]
+  const page = await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: challenge } }))).text()
+  assert.match(page, /on its way to your email/)
+  assert.doesNotMatch(page, /on WhatsApp/)
+  const ok = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: ctx.codes[0].code }) }))
+  assert.equal(ok.status, 303)
+})
+
+test('settings: WhatsApp codes need a second phone, never the Orbelis number; real mode needs every secret and a way to send codes', () => {
+  const realEnv = { WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', WA_APP_SECRET: 'a', WA_VERIFY_TOKEN: 'v', SESSION_SECRET: 'x'.repeat(40), OWNER_PHONE: '+91 98222 22222', WA_BUSINESS_PHONE: '+91 98222 22222' }
+  assert.throws(() => build({ ...realEnv, OWNER_WHATSAPP: '9822222222'.padStart(12, '91') }, { db: d1() }), /different phone/)
+  assert.throws(() => build(realEnv, { db: d1() }), /way to get sign-in codes/)
+  assert.doesNotThrow(() => build({ ...realEnv, RESEND_API_KEY: 'r', OWNER_EMAIL: 'me@example.com', ANTHROPIC_API_KEY: 'k' }, { db: d1() }))
   assert.throws(() => build({ WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', SESSION_SECRET: 'x'.repeat(40) }, { db: d1() }), /Missing setting WA_APP_SECRET/)
   assert.throws(() => build({ SIMULATOR: '1', SESSION_SECRET: 'x'.repeat(40) }, { db: d1(), simulatorAllowed: false }), /Set WA_TOKEN/)
 })

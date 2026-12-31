@@ -8,7 +8,7 @@ const MARK = '<span class="mark">orbelis<span class="dot">.</span></span>'
 
 const clean = (t) => String(t ?? '').replace(/[<>&"]/g, '')
 
-export function loginPage(step = 'phone', info = '', error = '') {
+export function loginPage(step = 'phone', info = '', error = '', { whatsapp = true } = {}) {
   const notice = `${info ? `<p class="muted">${clean(info)}</p>` : ''}${error ? `<p class="error" role="alert">${clean(error)}</p>` : ''}`
   const body = step === 'code'
     ? `<h1>Enter your code</h1>${notice}
@@ -17,7 +17,7 @@ export function loginPage(step = 'phone', info = '', error = '') {
     <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
     <button type="submit" class="btn primary">Sign in</button>
   </form>
-  <form method="post" action="/login/email" class="alt"><button type="submit" class="link">Didn't get it on WhatsApp? Send it by email</button></form>
+  <form method="post" action="/login/email" class="alt"><button type="submit" class="link">${whatsapp ? "Didn't get it on WhatsApp? Send it by email" : "Didn't get it? Send a new code by email"}</button></form>
   <p class="small"><a href="/login">Use a different number</a></p>`
     : `<h1>Sign in</h1><p class="muted">Leads and chats from the Orbelis WhatsApp number. We'll send a one-time code.</p>${notice}
   <form method="post" action="/login/start">

@@ -10,8 +10,6 @@ import { cloudApi, fakeWhatsApp, GRAPH_VERSION } from './whatsapp.js'
 import { whatsappCodeSender, emailCodeSender, digits } from './auth.js'
 import biz from '../config/orbelis.json' with { type: 'json' }
 
-// The Orbelis number itself can never be where sign-in codes go: it cannot message itself.
-const ORBELIS_NUMBER = '917510533289'
 
 export function build(env, { db, simulatorAllowed = false, log = console, localCodeLog } = {}) {
   const real = Boolean(env.WA_TOKEN && env.WA_PHONE_NUMBER_ID)
@@ -21,7 +19,14 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
     if (!env[k]) throw new Error(`Missing setting ${k}. See the README.`)
   }
   if (env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET must be at least 32 random characters.')
-  if (digits(env.OWNER_PHONE) === ORBELIS_NUMBER) throw new Error('OWNER_PHONE must be your own number, not the Orbelis number.')
+  // OWNER_PHONE is the number typed on the sign-in page. It may be the Orbelis number itself, because a number
+  // can't send WhatsApp to itself: codes then go by email, or to OWNER_WHATSAPP, a second phone, if one is set.
+  const businessPhone = digits(env.WA_BUSINESS_PHONE || '')
+  const codeWhatsapp = digits(env.OWNER_WHATSAPP || '')
+  if (codeWhatsapp && businessPhone && codeWhatsapp === businessPhone) throw new Error('OWNER_WHATSAPP must be a different phone from the Orbelis WhatsApp number.')
+  if (real && !(env.RESEND_API_KEY && env.OWNER_EMAIL) && !(env.WA_LOGIN_TEMPLATE && codeWhatsapp)) {
+    throw new Error('Set a way to get sign-in codes: RESEND_API_KEY and OWNER_EMAIL, or WA_LOGIN_TEMPLATE and OWNER_WHATSAPP.')
+  }
 
   const version = env.WA_GRAPH_VERSION || GRAPH_VERSION
   const wa = real ? cloudApi({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, version }) : simulator
@@ -39,12 +44,13 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
     sessionSecret: env.SESSION_SECRET,
     ownerPhone: digits(env.OWNER_PHONE || (simulator ? '919800000000' : '')),
     ownerEmail: env.OWNER_EMAIL || '',
+    codeWhatsapp,
     secureCookies: !simulator,
   }
 
   const mailFrom = env.MAIL_FROM || 'Orbelis inbox <inbox@mail.orbelis.co>'
   const codeSenders = {}
-  if (real && env.WA_LOGIN_TEMPLATE) {
+  if (real && env.WA_LOGIN_TEMPLATE && codeWhatsapp) {
     codeSenders.whatsapp = whatsappCodeSender({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, template: env.WA_LOGIN_TEMPLATE, language: env.WA_LOGIN_TEMPLATE_LANG || 'en', version })
   }
   if (env.RESEND_API_KEY && config.ownerEmail) codeSenders.email = emailCodeSender({ apiKey: env.RESEND_API_KEY, from: mailFrom })

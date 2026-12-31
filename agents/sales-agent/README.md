@@ -33,7 +33,7 @@ The demo uses built-in sample answers. To use the real model, add `ANTHROPIC_API
 
 ## Sign-in (no passwords)
 
-Phone number, then a 6-digit one-time code. Only the one owner number (`OWNER_PHONE`) can get a code. The code goes to Shakir's WhatsApp from the Orbelis number (an approved authentication template), or by email through Resend if WhatsApp is not set up, fails, or he asks for email. Codes work once, end after 5 minutes, are stored hashed, and allow 5 wrong tries; code requests and wrong tries are limited. An unknown number sees exactly the same page and nothing is sent. Sessions last 12 hours in an HttpOnly, SameSite=Strict cookie.
+Phone number, then a 6-digit one-time code. Only the one admin number (`OWNER_PHONE`) can get a code, and codes go only to the admin's own email (`OWNER_EMAIL`) or second phone (`OWNER_WHATSAPP`); any other number gets nothing. `OWNER_PHONE` may be the Orbelis number itself: a number can't send WhatsApp to itself, so codes then go straight to email. To get codes on WhatsApp too, set `OWNER_WHATSAPP` to a different phone (sent from the Orbelis number with an approved authentication template). Codes work once, end after 5 minutes, are stored hashed, and allow 5 wrong tries; code requests and wrong tries are limited. An unknown number sees exactly the same page and nothing is sent. Sessions last 12 hours in an HttpOnly, SameSite=Strict cookie.
 
 ## Where it runs
 
@@ -52,8 +52,10 @@ Set as Cloudflare secrets (`wrangler secret put NAME`), never in a file in the r
 | `WA_LOGIN_TEMPLATE` | Name of the approved authentication template, e.g. `orbelis_login_code` |
 | `ANTHROPIC_API_KEY` | For the assistant's replies (`claude-opus-5-6` by default, `AGENT_MODEL` to change) |
 | `SESSION_SECRET` | 32+ random characters |
-| `OWNER_PHONE` | Shakir's own number for sign-in codes (not the Orbelis number; the code refuses that) |
-| `OWNER_EMAIL` | Where email codes and "needs you" emails go |
+| `OWNER_PHONE` | The number typed on the sign-in page (may be the Orbelis number) |
+| `OWNER_EMAIL` | Where sign-in codes and "needs you" emails go |
+| `OWNER_WHATSAPP` | Optional second phone for WhatsApp codes; must not be the Orbelis number |
+| `WA_BUSINESS_PHONE` | The Orbelis WhatsApp number, so `OWNER_WHATSAPP` can be checked against it |
 | `RESEND_API_KEY`, `MAIL_FROM` | Email through Resend from `mail.orbelis.co` (already verified for BeatBook) |
 
 ## Going live, in order (each step waits for Shakir's yes)

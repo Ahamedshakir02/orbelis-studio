@@ -9,7 +9,8 @@ import { loginPage, inboxPage, INBOX_CSS, INBOX_JS, simulatorPage, SIMULATOR_JS 
 
 const LOGIN_LIMIT = 10          // wrong codes from one address in 15 minutes
 const LOGIN_WINDOW_MS = 15 * 60_000
-const SENT = 'If that number is set up, a code is on its way. It comes on WhatsApp, or by email if WhatsApp is not available.'
+const SENT_WA = 'If that number is set up, a code is on its way. It comes on WhatsApp, or by email if WhatsApp is not available.'
+const SENT_EMAIL = 'If that number is set up, a code is on its way to your email.'
 
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY, ...headers } })
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...SECURITY } })
@@ -55,12 +56,16 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
 
   const ipOf = (req) => req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local'
 
-  /** Sends a code for a real sign-in. WhatsApp first; email if WhatsApp is missing, fails, or email is asked for. */
+  const waCodes = Boolean(codeSenders.whatsapp && config.codeWhatsapp)
+  const SENT = waCodes ? SENT_WA : SENT_EMAIL
+  const page = (step, info = '', error = '') => loginPage(step, info, error, { whatsapp: waCodes })
+
+  /** Sends a code for a real sign-in. WhatsApp (to the second phone) first if set; email if that is missing, fails, or email is asked for. */
   async function deliver(id, code, preferEmail) {
     const order = preferEmail ? ['email'] : ['whatsapp', 'email']
     for (const channel of order) {
       const send = codeSenders[channel]
-      const to = channel === 'whatsapp' ? config.ownerPhone : config.ownerEmail
+      const to = channel === 'whatsapp' ? config.codeWhatsapp : config.ownerEmail
       if (!send || !to) continue
       try { await send(to, code, id); return channel } catch (e) { log.error?.(`[login] ${channel} code failed: ${e.message}`) }
     }
@@ -73,13 +78,13 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const ip = ipOf(req)
     const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString()
     const step = new URL(req.url).searchParams.get('step')
-    if (req.method === 'GET') return html(loginPage(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? SENT : ''))
-    if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(loginPage('phone', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
+    if (req.method === 'GET') return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? SENT : ''))
+    if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(page('phone', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
     const form = await req.formData()
 
     if (path === '/login' || path === '/login/start') {
       const counts = await store.codeRequests(since, ip)
-      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(loginPage('phone', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
+      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('phone', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const real = samePhone(config.ownerPhone, form.get('phone')) && counts.real < MAX_CODES_PER_15_MIN
       const id = randomId()
       const code = randomCode()
@@ -98,20 +103,20 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
         const channel = await deliver(id, code, true)
         if (channel) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), channel, expires_at: new Date(Date.now() + CODE_MS).toISOString() })
       }
-      return html(loginPage('code', 'If that number is set up, a new code is on its way by email.'))
+      return html(page('code', 'If that number is set up, a new code is on its way by email.'))
     }
 
     if (path === '/login/verify') {
       const typed = String(form.get('code') ?? '').replace(/\D/g, '')
       if (!c || c.used || c.expires_at < new Date().toISOString() || c.tries >= MAX_TRIES) {
-        return html(loginPage('phone', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
+        return html(page('phone', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
       }
       const ok = c.real && typed.length === 6 && (await hashCode(config.sessionSecret, id, typed)) === c.code_hash
       if (!ok) {
         await store.updateLoginCode(id, { tries: c.tries + 1 })
         await store.recordFailedLogin(ip)
         const left = MAX_TRIES - c.tries - 1
-        return html(loginPage(left > 0 ? 'code' : 'phone', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
+        return html(page(left > 0 ? 'code' : 'phone', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
       }
       await store.updateLoginCode(id, { used: 1 })
       const headers = new Headers({ Location: '/inbox' })
