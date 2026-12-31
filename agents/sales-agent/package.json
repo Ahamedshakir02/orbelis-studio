@@ -7,7 +7,8 @@
   "scripts": {
     "demo": "SIMULATOR=1 node --no-warnings src/local.js",
     "start": "node --no-warnings src/local.js",
-    "test": "node --no-warnings --test test/*.test.js"
+    "test": "node --no-warnings --test test/*.test.js",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"

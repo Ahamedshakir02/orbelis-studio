@@ -60,10 +60,12 @@ Set as Cloudflare secrets (`wrangler secret put NAME`), never in a file in the r
 
 ## Going live, in order (each step waits for Shakir's yes)
 
-1. Meta developer app under Orbelis's own Meta Business portfolio, with WhatsApp added. Meta gives a free test number: point the webhook at a preview deploy and test with up to 5 of your own numbers.
-2. Create the authentication template in WhatsApp Manager and wait for approval.
-3. Create the D1 database, run `src/schema.sql` on it, add the secrets, deploy, add the `admin.orbelis.co` route.
-4. Only after the test number works: move +91 75105 33289 (see the plan doc for what is lost and how).
+1. **Put it online (free workers.dev address, no DNS change).** `OWNER_PHONE=... OWNER_EMAIL=... npm run deploy` where wrangler is signed in to the Orbelis Cloudflare account. It creates the D1 database and tables, uploads the Worker and makes `SESSION_SECRET`. Until Meta is connected it runs in waiting mode: sign-in and the inbox work, nothing can be sent, and `/health` lists what is still to set.
+2. **Sign-in email.** In Resend make a send-only key and paste it as the secret `RESEND_API_KEY` (Cloudflare > Workers > orbelis-sales-agent > Settings > Variables and Secrets).
+3. **Meta test number.** Orbelis's own Meta Business portfolio, then a Business-type developer app with WhatsApp added. From WhatsApp > API Setup copy the temporary access token (`WA_TOKEN`) and the test number's Phone number ID (`WA_PHONE_NUMBER_ID`); from App settings > Basic copy the App secret (`WA_APP_SECRET`). Make up a long random `WA_VERIFY_TOKEN`. Paste all four as secrets. Then in WhatsApp > Configuration set the callback URL to `<address>/webhook` with the same verify token, and subscribe to the `messages` field. Add up to 5 of your own numbers as test recipients and message the test number.
+4. **Claude key.** `ANTHROPIC_API_KEY` with a monthly spending limit. Without it every message gets the holding reply and is flagged for Shakir.
+5. Later: a permanent system-user token instead of the temporary one, the authentication template if a second phone should get WhatsApp codes, and the `admin.orbelis.co` route.
+6. Only after the test number works and Shakir says yes: move +91 75105 33289 (see the plan doc for what is lost and how).
 
 ## Files
 
@@ -79,4 +81,5 @@ Set as Cloudflare secrets (`wrangler secret put NAME`), never in a file in the r
     src/pages.js          the inbox, sign-in and simulator pages
     src/worker.js         Cloudflare entry;  src/local.js  local server
     src/schema.sql        the database
-    test/agent.test.js    35 tests
+    test/agent.test.js    36 tests
+    scripts/deploy.mjs    one-command deploy to Cloudflare
