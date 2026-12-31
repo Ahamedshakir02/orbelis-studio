@@ -1,5 +1,5 @@
-// Cloudflare Worker for the Orbelis sales agent and inbox. NOT deployed yet:
-// deploying, the D1 database and the admin.orbelis.co route all wait for Shakir's yes.
+// Cloudflare Worker for the Orbelis sales agent and inbox. It can run online before Meta is
+// connected (it then only shows the inbox and answers Meta's webhook check). admin.orbelis.co waits for Shakir.
 {
   "name": "orbelis-sales-agent",
   "main": "src/worker.js",

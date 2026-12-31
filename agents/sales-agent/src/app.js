@@ -193,7 +193,7 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const path = url.pathname.replace(/\/+$/, '') || '/'
     try {
       if (path === '/webhook') return await webhook(req, ctx)
-      if (path === '/health') return json({ ok: true })
+      if (path === '/health') return json({ ok: true, whatsapp: config.waiting ? 'not connected yet' : config.transportName, still_to_set: config.missing ?? [] })
       if (simulator && path.startsWith('/simulator')) {
         const r = await sim(req, path, ctx)
         if (r) return r

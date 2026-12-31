@@ -184,6 +184,7 @@ async function loadLeads() {
     const data = await api('/api/leads?stage=' + encodeURIComponent(state.stage) + '&q=' + encodeURIComponent(state.q))
     state.leads = data.leads; renderChips(data.counts); renderLeads()
     if (data.transport === 'simulator') { $('status').textContent = 'Test mode: nothing is sent on real WhatsApp.'; $('status').classList.add('warn') }
+    else if (data.transport === 'not_connected') { $('status').textContent = 'WhatsApp is not connected yet. Nothing can come in or go out.'; $('status').classList.add('warn') }
   } catch (e) { status(e.message) }
 }
 

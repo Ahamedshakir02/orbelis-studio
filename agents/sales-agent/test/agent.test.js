@@ -375,5 +375,9 @@ test('settings: WhatsApp codes need a second phone, never the Orbelis number; re
   assert.throws(() => build(realEnv, { db: d1() }), /way to get sign-in codes/)
   assert.doesNotThrow(() => build({ ...realEnv, RESEND_API_KEY: 'r', OWNER_EMAIL: 'me@example.com', ANTHROPIC_API_KEY: 'k' }, { db: d1() }))
   assert.throws(() => build({ WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', SESSION_SECRET: 'x'.repeat(40) }, { db: d1() }), /Missing setting WA_APP_SECRET/)
-  assert.throws(() => build({ SIMULATOR: '1', SESSION_SECRET: 'x'.repeat(40) }, { db: d1(), simulatorAllowed: false }), /Set WA_TOKEN/)
+  // Online before Meta is connected: it starts, says what is still to set (names only), and the webhook refuses posts.
+  const waiting = build({ SESSION_SECRET: 'x'.repeat(40), OWNER_PHONE: '919822222222' }, { db: d1(), simulatorAllowed: false })
+  assert.equal(waiting.config.transportName, 'not_connected')
+  assert.ok(waiting.config.missing.includes('WA_TOKEN') && waiting.config.missing.includes('RESEND_API_KEY'))
+  assert.equal(waiting.simulator, null)
 })

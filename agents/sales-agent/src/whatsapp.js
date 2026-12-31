@@ -101,6 +101,15 @@ export function cloudApi({ token, phoneNumberId, version = GRAPH_VERSION, fetchI
 }
 
 /** For the demo and tests: "sends" by keeping the message, so nothing leaves this computer. */
+/** Used online before Meta is connected: nothing can be sent, and the inbox says so. */
+export function notConnected() {
+  return {
+    name: 'not_connected',
+    async sendText() { throw new Error('WhatsApp is not connected yet (WA_TOKEN and WA_PHONE_NUMBER_ID are not set).') },
+    async markRead() {},
+  }
+}
+
 export function fakeWhatsApp() {
   const sent = []
   let n = 0

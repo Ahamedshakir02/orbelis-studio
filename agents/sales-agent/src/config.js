@@ -6,7 +6,7 @@ import { createAgent } from './agent.js'
 import { createApp } from './app.js'
 import { claudeBrain } from './brain.js'
 import { sampleBrain } from './sample-brain.js'
-import { cloudApi, fakeWhatsApp, GRAPH_VERSION } from './whatsapp.js'
+import { cloudApi, fakeWhatsApp, notConnected, GRAPH_VERSION } from './whatsapp.js'
 import { whatsappCodeSender, emailCodeSender, digits } from './auth.js'
 import biz from '../config/orbelis.json' with { type: 'json' }
 
@@ -14,7 +14,8 @@ import biz from '../config/orbelis.json' with { type: 'json' }
 export function build(env, { db, simulatorAllowed = false, log = console, localCodeLog } = {}) {
   const real = Boolean(env.WA_TOKEN && env.WA_PHONE_NUMBER_ID)
   const simulator = !real && simulatorAllowed && env.SIMULATOR === '1' ? fakeWhatsApp() : null
-  if (!real && !simulator) throw new Error('Set WA_TOKEN and WA_PHONE_NUMBER_ID, or run the local demo (npm run demo).')
+  // Online before Meta is connected: the inbox and sign-in work, the webhook only answers Meta's check, nothing is sent.
+  const waiting = !real && !simulator
   for (const k of ['SESSION_SECRET', ...(real ? ['WA_APP_SECRET', 'WA_VERIFY_TOKEN', 'OWNER_PHONE'] : [])]) {
     if (!env[k]) throw new Error(`Missing setting ${k}. See the README.`)
   }
@@ -29,11 +30,13 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
   }
 
   const version = env.WA_GRAPH_VERSION || GRAPH_VERSION
-  const wa = real ? cloudApi({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, version }) : simulator
+  const wa = real ? cloudApi({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, version }) : simulator || notConnected()
   const keyed = Boolean(env.ANTHROPIC_API_KEY)
   const brain = env.AGENT_BRAIN === 'sample' || (!keyed && simulator)
     ? sampleBrain()
-    : claudeBrain({ client: new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), model: env.AGENT_MODEL || undefined })
+    : !keyed
+      ? async () => { throw new Error('ANTHROPIC_API_KEY is not set') }
+      : claudeBrain({ client: new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), model: env.AGENT_MODEL || undefined })
 
   const config = {
     mode: env.AGENT_MODE || 'auto',
@@ -46,6 +49,14 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
     ownerEmail: env.OWNER_EMAIL || '',
     codeWhatsapp,
     secureCookies: !simulator,
+    waiting,
+    // What /health reports as still to set, by name only (never values).
+    missing: [
+      ...(real ? [] : ['WA_TOKEN', 'WA_PHONE_NUMBER_ID', 'WA_APP_SECRET', 'WA_VERIFY_TOKEN'].filter((k) => !env[k] && !simulator)),
+      ...(keyed || simulator ? [] : ['ANTHROPIC_API_KEY']),
+      ...(simulator || (env.RESEND_API_KEY && env.OWNER_EMAIL) ? [] : ['RESEND_API_KEY', 'OWNER_EMAIL'].filter((k) => !env[k])),
+      ...(simulator || env.OWNER_PHONE ? [] : ['OWNER_PHONE']),
+    ],
   }
 
   const mailFrom = env.MAIL_FROM || 'Orbelis inbox <inbox@mail.orbelis.co>'
