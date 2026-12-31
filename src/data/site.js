@@ -219,12 +219,13 @@ export const flow = [
 ]
 
 /**
- * Who it is for: anyone. Said once, in one natural block, not as a list of
+ * Who it is for: small businesses first, medium-sized second, open to anyone
+ * (Shakir, 31 Dec 2026). Value for money, never "cheap". Said once, in one natural block, not as a list of
  * industries. The same line is used on LinkedIn, Instagram and in emails.
  */
 export const audience = {
-  title: 'Big project or small, it gets the same care.',
-  body: 'A single page for a local shop or a full app for a growing company: we build both the same way. We learn how you work, build what fits and stay after launch. No job is too small to do properly, and none too big to take on in stages.',
+  title: "A full tech team's work, at a small business budget.",
+  body: 'Most of what we build is for small and growing businesses: a shop’s first website, an app for a family business, a tool that saves the owner an hour a day. We start with the part that pays back first, so a small budget goes a long way. Bigger plans are welcome too, built in stages.',
 }
 
 export const process = [
@@ -364,7 +365,7 @@ function listOf(items) {
 export const faq = [
   {
     q: 'What is Orbelis?',
-    a: 'Orbelis is your own tech team, without the hiring. We build websites, apps and AI tools. We learn how your business runs, build what it needs and stay on after launch. Big project or small, it gets the same care. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. Every project is scoped and quoted before work begins.',
+    a: 'Orbelis is your own tech team, without the hiring. We build websites, apps and AI tools. We learn how your business runs, build what it needs and stay on after launch, made for small and growing businesses. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. Every project is scoped and quoted before work begins.',
   },
   {
     q: 'What do you build?',
@@ -376,7 +377,7 @@ export const faq = [
   },
   {
     q: 'Do you take small jobs?',
-    a: 'Yes. Big project or small, it gets the same care. A single landing page and a full app are both quoted to what they need, and both get the same attention from start to launch.',
+    a: 'Yes. Small businesses are who we build for most. We start with the part that pays back first, so a small budget goes a long way, and every job is quoted to what it needs before work starts.',
   },
   {
     q: 'Do you build apps?',
@@ -391,7 +392,7 @@ export const faq = [
           ? `${w.title} is ${w.who}; we built their ${w.role.toLowerCase()}, and it is live.`
           : `${w.title} is ${w.who}; we are building their ${w.role.toLowerCase()} now.`,
       )
-      .join(' ')} Big project or small, every client gets the same care.`,
+      .join(' ')}`,
   },
   {
     q: 'How is a project priced?',

@@ -15,7 +15,7 @@ Every piece of copy on the Orbelis website, in page order, generated from the si
 
 ### Your own tech team, without the hiring.
 
-We build websites, apps and AI tools. Big project or small, it gets the same care, from the first idea to launch and after.
+Websites, apps and AI tools, made for small and growing businesses, and open to anyone.
 
 *Buttons:* Tell us what you need · See our work
 
@@ -146,9 +146,9 @@ What one of these solutions looks like once it is running: an assistant answers,
 
 ## 7. Who it is for
 
-### Big project or small, it gets the same care.
+### A full tech team's work, at a small business budget.
 
-A single page for a local shop or a full app for a growing company: we build both the same way. We learn how you work, build what fits and stay after launch. No job is too small to do properly, and none too big to take on in stages.
+Most of what we build is for small and growing businesses: a shop’s first website, an app for a family business, a tool that saves the owner an hour a day. We start with the part that pays back first, so a small budget goes a long way. Bigger plans are welcome too, built in stages.
 
 ---
 
@@ -191,7 +191,7 @@ Orbelis was established in 2026 to close a clear gap: growing businesses knew wh
 ### Straight answers.
 
 **What is Orbelis?**  
-Orbelis is your own tech team, without the hiring. We build websites, apps and AI tools. We learn how your business runs, build what it needs and stay on after launch. Big project or small, it gets the same care. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. Every project is scoped and quoted before work begins.
+Orbelis is your own tech team, without the hiring. We build websites, apps and AI tools. We learn how your business runs, build what it needs and stay on after launch, made for small and growing businesses. We are based in Edappal, Kerala, India, and work with clients in India and the UAE. Every project is scoped and quoted before work begins.
 
 **What do you build?**  
 Websites, apps and AI tools. A website can be one page or a full site that takes bookings. An app can be a customer portal, an internal tool, a dashboard or a new product. An AI tool can be an assistant that answers customers from your own information, or an automation that takes repeat work off your hands. You describe what you need, and we suggest the smallest thing that solves it.
@@ -200,13 +200,13 @@ Websites, apps and AI tools. A website can be one page or a full site that takes
 It means we work the way an in-house team would. We learn how your business runs before suggesting anything, build in small steps you can see, and stay after launch to keep it working and build what comes next. You get the attention of an in-house team without having to hire one.
 
 **Do you take small jobs?**  
-Yes. Big project or small, it gets the same care. A single landing page and a full app are both quoted to what they need, and both get the same attention from start to launch.
+Yes. Small businesses are who we build for most. We start with the part that pays back first, so a small budget goes a long way, and every job is quoted to what it needs before work starts.
 
 **Do you build apps?**  
 Yes. Web and mobile apps, customer portals, internal tools and dashboards. A build starts with a first version real people can use, and grows in agreed stages from there.
 
 **Which businesses has Orbelis worked with?**  
-Orbelis has worked with Holytouch, Safari Typing Services and Sea Shark Shipping. Holytouch is a construction and design company in Kerala, India; we built their website, and it is live. Safari Typing Services is a typing and document services centre in Ajman, UAE; we built their website, and it is live. Sea Shark Shipping is a ship agency in Khorfakkan and Fujairah, UAE; we are building their website now. Big project or small, every client gets the same care.
+Orbelis has worked with Holytouch, Safari Typing Services and Sea Shark Shipping. Holytouch is a construction and design company in Kerala, India; we built their website, and it is live. Safari Typing Services is a typing and document services centre in Ajman, UAE; we built their website, and it is live. Sea Shark Shipping is a ship agency in Khorfakkan and Fujairah, UAE; we are building their website now.
 
 **How is a project priced?**  
 To your requirements. There is no fixed price list, because a five-page site and a booking system with an assistant are not the same job. Send a short brief and you get a quote before any work starts, based on the number of pages, whether the site takes bookings, and whether it needs an assistant or automation. Apps are quoted stage by stage.
