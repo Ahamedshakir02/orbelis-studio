@@ -25,7 +25,7 @@ const SECTIONS = [
   ['Business', [['money', 'Money'], ['quote', 'Quote maker'], ['clients', 'Clients']]],
   ['Numbers', [['web', 'Website numbers'], ['beat', 'BeatBook']]],
 ]
-const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks', 'money', 'quote'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
+const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks', 'money', 'quote', 'clients'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
 
 export function inboxPage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2a45ff"><title>Orbelis inbox</title>${FONT}<link rel="stylesheet" href="/inbox.css"></head>
@@ -141,7 +141,7 @@ export function inboxPage() {
     <form class="card padded task-add" id="taskForm">
       <input id="taskText" maxlength="500" placeholder="What needs doing?" aria-label="New task" required>
       <input id="taskDue" type="date" aria-label="Due date">
-      <select id="taskFor" aria-label="For"><option value="">Not for a lead</option></select>
+      <select id="taskFor" aria-label="For"><option value="">Not for a lead or client</option></select>
       <button class="btn primary" type="submit">+ Add</button>
     </form>
     <nav class="chips" id="taskChips" aria-label="Show"></nav>
@@ -208,6 +208,13 @@ export function inboxPage() {
         </div>
       </aside>
     </div>
+  </section>
+
+  <section class="view" id="v-clients" hidden>
+    <div class="head"><h1 class="d h1">Clients</h1><button type="button" class="btn primary" id="addClientBtn">+ Add a client</button></div>
+    <form class="card padded task-add" id="addClient" hidden><input id="newClient" maxlength="120" placeholder="Client or business name" aria-label="Client name" required><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="addClientCancel">Cancel</button></form>
+    <p class="small muted">Anything in [brackets] is not on record yet. Click it to fill it in.</p>
+    <div class="client-grid" id="clientGrid"></div>
   </section>
 
   <section class="view" id="v-soon" hidden>
@@ -310,6 +317,12 @@ html:has(body.app){background:var(--soft)}body.app{display:flex;height:auto;min-
 .item-row.extra{grid-template-columns:90px 1fr 110px 110px auto}.item-row.extra textarea{grid-column:1/5}
 .total-card p:last-child{margin:0;opacity:.9}.sticky{position:sticky;top:20px}a.btn{text-decoration:none;text-align:center;display:inline-block}.link.danger{color:var(--red);align-self:flex-start}
 @media (max-width:760px){.sticky{position:static}.item-row{grid-template-columns:1fr 96px 32px}.item-row textarea,.item-row.extra textarea,.item-row.extra input[data-k=title]{grid-column:1/-1}.item-row.extra{grid-template-columns:1fr 1fr}.item-row .x{justify-self:end}}
+
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+.client-card{overflow:hidden}.client-head{background:var(--cobalt);color:#fff;padding:18px 20px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.client-head .d{font-size:26px;margin:0;line-height:1.1}.client-head a{color:#fff;opacity:.85;font-size:14px;word-break:break-all}.client-head select{width:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;margin:0;font-size:13px}.client-head option{color:var(--ink)}
+.client-body{padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px}.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px solid #eef0f4;padding-bottom:8px}.kv b{font-weight:600}.kv .ph{color:#8a8e9c}
+.client-body label{margin:0}
 @media (max-width:760px){
   .rail{display:none}.main{padding:14px 14px 96px}.phone-brand,.phone-only{display:block}.topbar .status{flex:1}
   .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding:0 6px env(safe-area-inset-bottom)}
@@ -331,7 +344,6 @@ var NEED = { website: 'Website', app: 'App', ai_tool: 'AI tool', not_sure: 'Not 
 var SOURCE = { whatsapp: 'WhatsApp', manual: 'Added by you', website: 'orbelis.co' }
 var FIELDS = [['name','Name'],['business','Business'],['business_type','Type of business'],['size','Size'],['need','Wants'],['problem','The problem'],['timeline','When'],['budget','Budget they mentioned'],['location','Where']]
 var SOON = {
-  clients: ['Clients', 'Safari Typing, Sea Shark and Holytouch, with what each owes, their open tasks and the next step.'],
   web: ['Website numbers', 'Visits and enquiries from orbelis.co. This needs your OK to switch on free analytics for the site.'],
   beat: ['BeatBook', 'Businesses, plans, shops and bills, read only. This needs a read-only link to BeatBook, which you approve first.'],
 }
@@ -377,7 +389,7 @@ function go(view, opts) {
   state.view = view
   $('sheet').hidden = true
   var soon = !!SOON[view]
-  ;['home', 'leads', 'tasks', 'money', 'quote', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
+  ;['home', 'leads', 'tasks', 'money', 'quote', 'clients', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
   document.querySelectorAll('[data-go]').forEach(function (b) { if (b.classList.contains('nav') || b.classList.contains('bnav')) b.classList.toggle('on', b.dataset.go === view) })
   $('moreBtn').classList.toggle('on', ['quote', 'clients', 'web', 'beat'].indexOf(view) >= 0)
   if (soon) { $('soonTitle').textContent = SOON[view][0]; $('soonText').textContent = SOON[view][1] }
@@ -385,6 +397,7 @@ function go(view, opts) {
   if (view === 'leads') { if (!opts.lead) { state.current = null; $('split').classList.remove('open'); $('v-leads').classList.remove('reading'); $('placeholder').hidden = false; $('thread').hidden = true } if (opts.stage != null) state.stage = opts.stage; if (opts.add) $('addLead').hidden = false; loadLeads(); if (opts.lead) openLead(opts.lead) }
   if (view === 'tasks') loadTasks()
   if (view === 'money') loadMoney()
+  if (view === 'clients') loadClients()
   if (view === 'quote') openQuote(opts.quote || null)
   var hash = '#' + view + (view === 'leads' && state.current ? '/' + state.current : '') + (view === 'quote' && opts.quote ? '/' + opts.quote : '')
   if (location.hash !== hash) history.replaceState(null, '', hash)
@@ -582,9 +595,13 @@ function refreshTasks() { if (state.view === 'tasks') loadTasks(); if (state.cur
 function loadTasks() {
   var chips = $('taskChips'); chips.replaceChildren()
   ;[['open', 'To do'], ['done', 'Done'], ['all', 'All']].forEach(function (c) { var b = el('button', 'chip', c[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.taskView === c[0])); b.onclick = function () { state.taskView = c[0]; loadTasks() }; chips.append(b) })
-  api('/api/leads?stage=').then(function (d) {
-    var sel = $('taskFor'), keep = sel.value; sel.replaceChildren(new Option('Not for a lead', ''))
-    d.leads.forEach(function (l) { sel.append(new Option(title(l), l.id)) }); sel.value = keep
+  Promise.all([api('/api/leads?stage='), api('/api/clients')]).then(function (r) {
+    var sel = $('taskFor'), keep = sel.value; sel.replaceChildren(new Option('Not for a lead or client', ''))
+    var cg = document.createElement('optgroup'); cg.label = 'Clients'
+    r[1].clients.forEach(function (c) { cg.append(new Option(c.name, 'c:' + c.name)) }); if (cg.children.length) sel.append(cg)
+    var lg = document.createElement('optgroup'); lg.label = 'Leads'
+    r[0].leads.forEach(function (l) { lg.append(new Option(title(l), l.id)) }); if (lg.children.length) sel.append(lg)
+    sel.value = keep
   }).catch(function () {})
   api('/api/tasks?view=' + state.taskView).then(function (d) {
     state.today = d.today
@@ -601,7 +618,8 @@ function loadTasks() {
 }
 $('taskForm').onsubmit = function (e) {
   e.preventDefault()
-  var body = { text: $('taskText').value, due_date: $('taskDue').value, lead_id: $('taskFor').value }
+  var f = $('taskFor').value, isClient = f.indexOf('c:') === 0
+  var body = { text: $('taskText').value, due_date: $('taskDue').value, lead_id: isClient ? '' : f, client: isClient ? f.slice(2) : '' }
   api('/api/tasks', { method: 'POST', body: JSON.stringify(body) }).then(function () { $('taskText').value = ''; $('taskDue').value = ''; loadTasks(); status('Task added') }).catch(function (err) { status(err.message) })
 }
 function loadLeadTasks() {
@@ -774,6 +792,48 @@ $('qDelete').onclick = function () {
   if (!qs.id || $('qDelete').dataset.sure !== '1') { $('qDelete').dataset.sure = '1'; $('qDelete').textContent = 'Press again to delete it'; return }
   api('/api/quotes/' + qs.id, { method: 'DELETE' }).then(function () { $('qDelete').dataset.sure = ''; $('qDelete').textContent = 'Delete this quote'; status('Quote deleted'); go('money') }).catch(function (e) { status(e.message) })
 }
+
+// ---- clients
+var C_STATUS = [['', '[Status]'], ['in_progress', 'In progress'], ['live', 'Live'], ['paused', 'Paused'], ['done', 'Finished']]
+function saveClient(id, patch) { return api('/api/clients/' + id, { method: 'PATCH', body: JSON.stringify(patch) }).then(function () { status('Saved') }).catch(function (e) { status(e.message) }) }
+function loadClients() {
+  api('/api/clients').then(function (d) {
+    var grid = $('clientGrid'); grid.replaceChildren()
+    d.clients.forEach(function (c) {
+      var card = el('div', 'card client-card'), head = el('div', 'client-head'), who = el('div')
+      who.append(el('p', 'd', c.name))
+      if (c.website) { var a = el('a', '', c.website); a.href = 'https://' + c.website.replace(/^https?:[/][/]/, ''); a.target = '_blank'; a.rel = 'noopener'; who.append(a) } else who.append(el('p', 'small', '[Website]'))
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Status')
+      C_STATUS.forEach(function (x) { sel.append(new Option(x[1], x[0])) }); sel.value = c.status
+      sel.onchange = function () { saveClient(c.id, { status: sel.value }) }
+      head.append(who, sel)
+      var body = el('div', 'client-body')
+      function kv(k, v, placeholder) { var r = el('div', 'kv'); r.append(el('span', 'muted', k), el('b', placeholder ? 'ph' : '', v)); return r }
+      var owedKeys = Object.keys(c.owed)
+      body.append(kv('Owes you', owedKeys.length ? owedKeys.map(function (k) { return fmt(c.owed[k], k) }).join(' + ') : c.invoices ? 'Nothing' : '[No invoices on record]', !owedKeys.length && !c.invoices))
+      var tk = kv('Open tasks', String(c.open_tasks), false)
+      body.append(tk)
+      function field(label, key, type, ph) {
+        var lab = el('label', '', label), inp = document.createElement(type === 'area' ? 'textarea' : 'input')
+        if (type === 'date') inp.type = 'date'; if (type === 'area') inp.rows = 2
+        inp.placeholder = ph || ''; inp.value = c[key] || ''
+        inp.onchange = function () { var p = {}; p[key] = inp.value; saveClient(c.id, p) }
+        lab.append(inp); return lab
+      }
+      body.append(field('Next step', 'next_step', 'text', '[Next step]'), field('By', 'next_due', 'date'), field('Contact', 'contact', 'text', '[Who to talk to, phone or email]'), field('Notes', 'notes', 'area', 'Only you see these.'))
+      var tf = el('form', 'inline-add'), ti = el('input'); ti.placeholder = 'Add a task for ' + c.name; ti.maxLength = 500; ti.setAttribute('aria-label', 'New task')
+      var td = el('input'); td.type = 'date'; td.setAttribute('aria-label', 'Due date')
+      var tb = el('button', 'btn', 'Add'); tb.type = 'submit'
+      tf.append(ti, td, tb)
+      tf.onsubmit = function (e) { e.preventDefault(); if (!ti.value.trim()) return; api('/api/tasks', { method: 'POST', body: JSON.stringify({ text: ti.value, due_date: td.value, client: c.name }) }).then(function () { status('Task added'); loadClients() }).catch(function (err) { status(err.message) }) }
+      body.append(tf)
+      card.append(head, body); grid.append(card)
+    })
+  }).catch(function (e) { status(e.message) })
+}
+$('addClientBtn').onclick = function () { $('addClient').hidden = !$('addClient').hidden; if (!$('addClient').hidden) $('newClient').focus() }
+$('addClientCancel').onclick = function () { $('addClient').hidden = true }
+$('addClient').onsubmit = function (e) { e.preventDefault(); api('/api/clients', { method: 'POST', body: JSON.stringify({ name: $('newClient').value }) }).then(function () { $('newClient').value = ''; $('addClient').hidden = true; loadClients() }).catch(function (err) { status(err.message) }) }
 
 // ---- start
 ;(function () {

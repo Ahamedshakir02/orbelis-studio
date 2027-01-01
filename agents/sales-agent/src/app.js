@@ -10,6 +10,7 @@ import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
 import { inboxPage, APP_CSS, APP_JS } from './inbox-ui.js'
 import { cleanQuote, PACKAGES, BASE_TERMS, QUOTE_STATUSES } from './money.js'
 import { printPage, PRINT_CSS, PRINT_JS } from './print.js'
+import { cleanClient } from './clients.js'
 
 // The login styles stay in pages.js; everything after its /* app */ mark is replaced by the new inbox.
 const CSS = INBOX_CSS.split('/* app */')[0] + APP_CSS
@@ -215,9 +216,23 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       if (!(await store.invoice(Number(m[1])))) return json({ error: 'No such invoice.' }, 404)
       return json({ invoice: await store.deletePayment(Number(m[1]), Number(m[2])) })
     }
+    if (path === '/api/clients' && req.method === 'GET') return json({ clients: await store.clients() })
+    if (path === '/api/clients' && req.method === 'POST') {
+      const { patch, error } = cleanClient(body)
+      if (error) return json({ error }, 400)
+      if (!patch.name) return json({ error: 'Add a name.' }, 400)
+      try { return json({ client: await store.addClient(patch) }, 201) } catch { return json({ error: 'There is already a client with that name.' }, 409) }
+    }
+    if ((m = path.match(/^\/api\/clients\/(\d+)$/)) && req.method === 'PATCH') {
+      const c = await store.client(Number(m[1]))
+      if (!c) return json({ error: 'No such client.' }, 404)
+      const { patch, error } = cleanClient(body)
+      if (error) return json({ error }, 400)
+      try { return json({ client: await store.updateClient(c.id, patch) }) } catch { return json({ error: 'There is already a client with that name.' }, 409) }
+    }
     if (path === '/api/tasks' && req.method === 'GET') {
       const url = new URL(req.url)
-      return json({ tasks: await store.tasks({ view: url.searchParams.get('view') || 'open', leadId: url.searchParams.get('lead') || '' }), today: todayIn(new Date()) })
+      return json({ tasks: await store.tasks({ view: url.searchParams.get('view') || 'open', leadId: url.searchParams.get('lead') || '', client: url.searchParams.get('client')?.slice(0, 200) || '' }), today: todayIn(new Date()) })
     }
     if (path === '/api/tasks' && req.method === 'POST') {
       const text = String(body.text ?? '').trim()

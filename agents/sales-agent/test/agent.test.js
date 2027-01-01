@@ -523,3 +523,29 @@ test('the quote and invoice print pages need sign-in and show the quote', async 
   assert.doesNotMatch(page, / style=|<script>/)
   assert.doesNotMatch(page, /SEO|GEO|free consultation/i)
 })
+
+test('clients start with the three named clients, with unknowns left empty, and show what they owe', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx)
+  let { clients } = await (await apiCall(ctx, cookie, '/api/clients')).json()
+  assert.deepEqual(clients.map(c => c.name), ['Holytouch', 'Safari Typing', 'Sea Shark'])
+  const sea = clients.find(c => c.name === 'Sea Shark')
+  assert.equal(sea.status, '')
+  assert.equal(sea.next_step, '')
+  assert.deepEqual(sea.owed, {})
+  assert.equal((await apiCall(ctx, cookie, `/api/clients/${sea.id}`, 'PATCH', { status: 'famous' })).status, 400)
+  await apiCall(ctx, cookie, `/api/clients/${sea.id}`, 'PATCH', { status: 'in_progress', next_step: 'Send the design' })
+  await apiCall(ctx, cookie, '/api/tasks', 'POST', { text: 'Ask for photos', client: 'Sea Shark' })
+  const q = (await (await apiCall(ctx, cookie, '/api/quotes', 'POST', { client_name: 'Sea Shark', items: [{ title: 'Site', amount: 800 }], currency: 'AED' })).json()).quote
+  await apiCall(ctx, cookie, `/api/quotes/${q.id}/status`, 'POST', { status: 'accepted' })
+  clients = (await (await apiCall(ctx, cookie, '/api/clients')).json()).clients
+  const after = clients.find(c => c.name === 'Sea Shark')
+  assert.equal(after.status, 'in_progress')
+  assert.deepEqual(after.owed, { AED: 800 })
+  assert.equal(after.open_tasks, 1)
+  assert.equal((await (await apiCall(ctx, cookie, '/api/tasks?view=open&client=Sea%20Shark')).json()).tasks.length, 1)
+  // a deleted-and-renamed list is not refilled: the three are added only once
+  await apiCall(ctx, cookie, `/api/clients/${sea.id}`, 'PATCH', { name: 'Sea Shark Shipping' })
+  assert.equal((await (await apiCall(ctx, cookie, '/api/clients')).json()).clients.length, 3)
+  assert.equal((await apiCall(ctx, cookie, '/api/clients', 'POST', { name: 'Holytouch' })).status, 409)
+})
