@@ -27,8 +27,16 @@ async function setup(env) {
 
 export default {
   async fetch(request, env, ctx) {
-    ready ??= setup(env).catch((e) => { ready = null; throw e })
-    built ??= await ready
-    return built.app(request, ctx)
+    try {
+      ready ??= setup(env).catch((e) => { ready = null; throw e })
+      built ??= await ready
+      return await built.app(request, ctx)
+    } catch (e) {
+      // The reason is shown on /health only. It names a setting or a step, never a secret value.
+      console.error('orbelis-sales-agent failed:', (e && e.stack) || e)
+      const health = new URL(request.url).pathname === '/health'
+      const body = { ok: false, ...(health ? { error: String((e && e.message) || e).slice(0, 300) } : {}) }
+      return new Response(JSON.stringify(body), { status: 500, headers: { 'content-type': 'application/json' } })
+    }
   },
 }
