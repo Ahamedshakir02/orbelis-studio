@@ -32,7 +32,7 @@ export default function Work() {
           <div className="case-art">
             <img className="case-desk" src="/img/ss-desk.webp" alt="Sea Shark Shipping home page on a computer" width="1440" height="1000" loading="lazy" />
             <div className="case-phone">
-              <img src="/img/ss-phone.webp" alt="Sea Shark Shipping home page on a phone" width="390" height="844" loading="lazy" />
+              <img src="/img/ss-phone-crop.webp" alt="Sea Shark Shipping home page on a phone" width="390" height="608" loading="lazy" />
             </div>
           </div>
         </article>
@@ -59,7 +59,7 @@ export default function Work() {
           <div className="case-art case-art-st">
             <img className="case-desk" src="/img/st-desk.webp" alt="Safari Typing Services home page on a computer" width="1440" height="1000" loading="lazy" />
             <div className="case-phone">
-              <img src="/img/st-phone.webp" alt="Safari Typing Services home page on a phone" width="390" height="664" loading="lazy" />
+              <img src="/img/st-phone-crop.webp" alt="Safari Typing Services home page on a phone" width="390" height="608" loading="lazy" />
             </div>
           </div>
         </article>
@@ -84,7 +84,7 @@ export default function Work() {
           <div className="case-art">
             <img className="case-desk" src="/img/ht-desk.webp" alt="Holytouch home page on a computer" width="1440" height="1000" loading="lazy" />
             <div className="case-phone">
-              <img src="/img/ht-phone.webp" alt="Holytouch home page on a phone" width="390" height="664" loading="lazy" />
+              <img src="/img/ht-phone-crop.webp" alt="Holytouch home page on a phone" width="390" height="608" loading="lazy" />
             </div>
           </div>
         </article>
@@ -106,7 +106,7 @@ export default function Work() {
           <div className="bbwork-shots swipe">
             {FILM.slice(0, 4).map((x) => (
               <div key={x.f} className="shot">
-                <img src={`/img/${x.f}.webp`} alt={`BeatBook: ${x.s}`} width="390" height="844" loading="lazy" />
+                <img src={`/img/${x.f}.webp`} alt={`BeatBook: ${x.s}`} width="390" height="608" loading="lazy" />
               </div>
             ))}
           </div>
