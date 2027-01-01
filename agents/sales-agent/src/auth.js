@@ -1,3 +1,4 @@
+import { codeEmail } from './email.js'
 // Sign-in for the inbox: phone number, then a one-time code. No passwords.
 //
 // The code goes to Shakir's WhatsApp (an approved authentication template from
@@ -115,8 +116,7 @@ export function emailCodeSender({ apiKey, from, fetchImpl = fetch }) {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `signin-${id}` },
       body: JSON.stringify({
         from, to: [to],
-        subject: `${code} is your Orbelis inbox code`,
-        text: `Your code to sign in to the Orbelis inbox is ${code}.\n\nIt works once and ends in 5 minutes. If you did not ask for it, someone typed your number on the sign-in page; you can ignore this email, they cannot get in without the code.`,
+        ...codeEmail(code, { minutes: CODE_MS / 60_000 }),
       }),
     })
     if (!res.ok) throw new Error(`Email failed (${res.status})`)

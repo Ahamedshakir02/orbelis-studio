@@ -403,3 +403,15 @@ test('the Worker uses the same database schema as schema.sql', async () => {
   const { default: js } = await import('../src/schema.js')
   assert.equal(js, readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8'))
 })
+
+test('the sign-in email shows the code big, says when it ends, and links only to orbelis.co', async () => {
+  const { codeEmail } = await import('../src/email.js')
+  const m = codeEmail('482913')
+  assert.equal(m.subject, '482 913 is your Orbelis inbox code')
+  assert.match(m.html, /482 913/)
+  assert.match(m.text, /482 913/)
+  assert.match(m.text, /ends in 5 minutes/)
+  const links = [...m.html.matchAll(/href="([^"]+)"/g)].map((x) => x[1])
+  assert.deepEqual(links, ['https://orbelis.co'])
+  assert.doesNotMatch(m.html, /<img/)
+})
