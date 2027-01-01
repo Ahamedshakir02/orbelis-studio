@@ -19,12 +19,16 @@ export function loginPage(step = 'phone', info = '', error = '', { whatsapp = tr
   </form>
   <form method="post" action="/login/email" class="alt"><button type="submit" class="link">${whatsapp ? "Didn't get it on WhatsApp? Send it by email" : "Didn't get it? Send a new code by email"}</button></form>
   <p class="small"><a href="/login">Use a different number</a></p>`
-    : `<h1>Sign in</h1><p class="muted">Leads and chats from the Orbelis WhatsApp number. We'll send a one-time code.</p>${notice}
+    : `<h1>Sign in</h1><p class="muted">Leads and chats from the Orbelis WhatsApp number. Type your number and we'll send you a one-time code.</p>${notice}
   <form method="post" action="/login/start">
     <label for="phone">Your phone number</label>
     <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required autofocus>
-    <button type="submit" class="btn primary">Send me a code</button>
-  </form>`
+    <button type="submit" name="via" value="email" class="btn primary">Email me the code</button>
+    ${whatsapp
+      ? '<button type="submit" name="via" value="whatsapp" class="btn">Send it on WhatsApp</button>'
+      : '<button type="button" class="btn" disabled aria-describedby="wa-off">Send it on WhatsApp</button><p class="small muted" id="wa-off">WhatsApp codes are not connected yet.</p>'}
+  </form>
+  <p class="small muted">The code goes to the email address set up for this inbox.</p>`
   return `${HEAD('Sign in · Orbelis inbox')}<body class="login">
 <main class="login-card">
   <p class="brand">${MARK} <span class="sub">inbox</span></p>

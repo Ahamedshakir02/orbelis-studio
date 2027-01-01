@@ -57,7 +57,6 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
   const ipOf = (req) => req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local'
 
   const waCodes = Boolean(codeSenders.whatsapp && config.codeWhatsapp)
-  const SENT = waCodes ? SENT_WA : SENT_EMAIL
   const page = (step, info = '', error = '') => loginPage(step, info, error, { whatsapp: waCodes })
 
   /** Sends a code for a real sign-in. WhatsApp (to the second phone) first if set; email if that is missing, fails, or email is asked for. */
@@ -78,7 +77,10 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const ip = ipOf(req)
     const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString()
     const step = new URL(req.url).searchParams.get('step')
-    if (req.method === 'GET') return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? SENT : ''))
+    if (req.method === 'GET') {
+      const sent = waCodes && new URL(req.url).searchParams.get('via') === 'whatsapp' ? SENT_WA : SENT_EMAIL
+      return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? sent : ''))
+    }
     if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(page('phone', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
     const form = await req.formData()
 
@@ -89,9 +91,9 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const id = randomId()
       const code = randomCode()
       // Unknown numbers get the same page and a code that can never work, so the page never says whose number is set up.
-      const channel = real ? await deliver(id, code, false) : ''
+      const channel = real ? await deliver(id, code, form.get('via') !== 'whatsapp' || !waCodes) : ''
       await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, real ? code : randomCode() + randomId()), real: real && channel, channel, ip, expiresAt: new Date(Date.now() + CODE_MS).toISOString() })
-      return redirect('/login?step=code', { 'Set-Cookie': challengeCookie(id, { secure }) })
+      return redirect(`/login?step=code&via=${form.get('via') === 'whatsapp' && waCodes ? 'whatsapp' : 'email'}`, { 'Set-Cookie': challengeCookie(id, { secure }) })
     }
 
     const id = challengeId(req.headers.get('Cookie'))

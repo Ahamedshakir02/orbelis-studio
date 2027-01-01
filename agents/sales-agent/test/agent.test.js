@@ -42,8 +42,8 @@ async function post(app, body, { inline = true } = {}) {
 }
 const say = (ctx, from, body) => post(ctx.app, payload(from, text(from, body)))
 
-async function signIn(ctx) {
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '+91 98111 11111' }) }))
+async function signIn(ctx, via = 'whatsapp') {
+  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '+91 98111 11111', via }) }))
   const challenge = start.headers.get('set-cookie').split(';')[0]
   const code = ctx.codes.at(-1).code
   const done = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
@@ -286,11 +286,21 @@ test('sign-in: the owner number gets a WhatsApp code that works once', async () 
   assert.equal(ctx.codes[0].to, OWNER)
 })
 
+test('sign-in: "Email me the code" sends the code by email, and the page never shows the address', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx, 'email')
+  assert.match(cookie, /^orbelis_inbox=/)
+  assert.equal(ctx.codes[0].via, 'email')
+  const page = await (await ctx.app(new Request('http://x/login'))).text()
+  assert.match(page, /Email me the code/)
+  assert.doesNotMatch(page, /owner@example\.com/)
+})
+
 test('sign-in: an unknown number sees the same page, gets nothing, and no code works', async () => {
   const ctx = setup()
   const r = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '+91 90000 00000' }) }))
   assert.equal(r.status, 303)
-  assert.equal(r.headers.get('location'), '/login?step=code')
+  assert.equal(r.headers.get('location'), '/login?step=code&via=email')
   assert.equal(ctx.codes.length, 0)
   const challenge = r.headers.get('set-cookie').split(';')[0]
   // Asking for the code by email instead sends nothing either, and the page reads the same as for the owner.
@@ -367,6 +377,12 @@ test('sign-in with the Orbelis number itself: the code goes straight to email, n
   assert.doesNotMatch(page, /on WhatsApp/)
   const ok = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: ctx.codes[0].code }) }))
   assert.equal(ok.status, 303)
+  // Even asking for WhatsApp sends email, and the first page shows WhatsApp as not connected.
+  await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '98222 22222', via: 'whatsapp' }) }))
+  assert.equal(ctx.codes.at(-1).via, 'email')
+  const first = await (await ctx.app(new Request('http://x/login'))).text()
+  assert.match(first, /disabled[^>]*>Send it on WhatsApp/)
+  assert.match(first, /not connected yet/)
 })
 
 test('settings: WhatsApp codes need a second phone, never the Orbelis number; real mode needs every secret and a way to send codes', () => {
