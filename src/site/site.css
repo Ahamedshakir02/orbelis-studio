@@ -388,6 +388,21 @@ html.menu-open { overflow: hidden; }
 .fsteps li:nth-child(5) i { animation-delay: 14s; }
 @keyframes bar { 0% { width: 0; } 20% { width: 100%; } 20.01%, 100% { width: 0; } }
 
+.bbfilm-sec { padding-top: 6.875rem; }
+.bbfilm { border-radius: 2.25rem; background: var(--mist); padding: 3.5rem; display: grid; grid-template-columns: 1fr 21rem; gap: 4rem; align-items: center; }
+.bbfilm-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.bbfilm-h { font-size: 3.5rem; }
+.bbfilm-vid { width: 100%; aspect-ratio: 9 / 16; height: auto; border-radius: 1.75rem; background: #2b3ae0; box-shadow: 0 40px 80px rgba(20, 26, 90, 0.25); }
+@media (max-width: 860px) {
+  .bbfilm { grid-template-columns: 1fr; padding: 2rem 1.5rem; gap: 2rem; }
+  .bbfilm-vid { max-width: 20rem; margin: 0 auto; }
+  .bbfilm-h { font-size: 2.5rem; }
+}
+@media (max-width: 480px) {
+  .bbfilm-sec { padding-top: 3.5rem; }
+  .bbfilm-txt .btn { align-self: stretch; }
+}
+
 .day { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.125rem; margin-top: 2.5rem; }
 .day-card { border-radius: 1.75rem; background: var(--mist); padding: 0.75rem 0.75rem 1.375rem; }
 .day-card .shot { border-radius: 1.5rem; padding: 0.3125rem; }
