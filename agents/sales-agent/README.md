@@ -80,6 +80,6 @@ Set as Cloudflare secrets (`wrangler secret put NAME`), never in a file in the r
     src/app.js            web routes: webhook, sign-in, inbox API, simulator
     src/pages.js          the inbox, sign-in and simulator pages
     src/worker.js         Cloudflare entry;  src/local.js  local server
-    src/schema.sql        the database
-    test/agent.test.js    36 tests
+    src/schema.sql        the database (src/schema.js is the same SQL for the Worker)
+    test/agent.test.js    37 tests
     scripts/deploy.mjs    one-command deploy to Cloudflare

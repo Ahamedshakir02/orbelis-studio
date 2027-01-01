@@ -1,0 +1,81 @@
+// Same SQL as schema.sql, as a JS string: a dashboard settings change re-uploads the Worker and can break a .sql text module.
+// A test checks that the two stay the same.
+export default `-- Orbelis sales agent: leads, their chats, and replies waiting for Shakir.
+-- The same file sets up Cloudflare D1 (wrangler d1 execute) and the local SQLite file.
+
+CREATE TABLE IF NOT EXISTS leads (
+  id TEXT PRIMARY KEY,              -- the WhatsApp ID (phone digits with country code)
+  phone TEXT NOT NULL,
+  profile_name TEXT NOT NULL DEFAULT '',  -- the name on their WhatsApp profile
+  name TEXT NOT NULL DEFAULT '',
+  business TEXT NOT NULL DEFAULT '',
+  business_type TEXT NOT NULL DEFAULT '',
+  size TEXT NOT NULL DEFAULT '',
+  need TEXT NOT NULL DEFAULT '',
+  problem TEXT NOT NULL DEFAULT '',
+  timeline TEXT NOT NULL DEFAULT '',
+  budget TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '',
+  stage TEXT NOT NULL DEFAULT 'new',
+  notes TEXT NOT NULL DEFAULT '',
+  needs_owner INTEGER NOT NULL DEFAULT 0,
+  owner_reason TEXT NOT NULL DEFAULT '',
+  ai_off INTEGER NOT NULL DEFAULT 0,       -- Shakir switched the assistant off for this chat
+  ai_paused_until TEXT,                    -- set when Shakir replies in the chat
+  last_in_at TEXT,                         -- last customer message (for the 24-hour rule)
+  last_message_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id TEXT NOT NULL REFERENCES leads(id),
+  wa_message_id TEXT UNIQUE,
+  direction TEXT NOT NULL,          -- in | out
+  sender TEXT NOT NULL,             -- customer | assistant | owner
+  kind TEXT NOT NULL DEFAULT 'text',
+  text TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '',  -- received | sending | sent | delivered | read | failed
+  error TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_by_lead ON messages(lead_id, id);
+
+CREATE TABLE IF NOT EXISTS drafts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id TEXT NOT NULL REFERENCES leads(id),
+  reply TEXT NOT NULL DEFAULT '',
+  reasons TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'pending',  -- pending | sent | skipped | replaced
+  created_at TEXT NOT NULL,
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS drafts_by_lead ON drafts(lead_id, status);
+
+-- Sign-in is by one-time code only (no passwords). Codes are stored hashed.
+CREATE TABLE IF NOT EXISTS login_codes (
+  id TEXT PRIMARY KEY,               -- random; kept in a short-lived cookie between the two steps
+  code_hash TEXT NOT NULL,
+  real INTEGER NOT NULL DEFAULT 0,   -- 0 when the number was not the owner's: nothing was sent and it can never succeed
+  channel TEXT NOT NULL DEFAULT '',  -- whatsapp | email
+  tries INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0,
+  ip TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  ip TEXT NOT NULL,
+  at TEXT NOT NULL
+);
+
+-- Settings the Worker makes for itself, such as the random key that signs sign-in sessions
+-- when SESSION_SECRET is not set as a secret. Never shown anywhere.
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`

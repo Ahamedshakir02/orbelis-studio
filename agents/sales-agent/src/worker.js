@@ -1,6 +1,6 @@
 // Cloudflare Worker entry. D1 is bound as DB; secrets are set in the Worker's settings.
 import { build } from './config.js'
-import schema from './schema.sql'
+import schema from './schema.js'
 
 let built
 let ready

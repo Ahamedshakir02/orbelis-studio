@@ -381,3 +381,9 @@ test('settings: WhatsApp codes need a second phone, never the Orbelis number; re
   assert.ok(waiting.config.missing.includes('WA_TOKEN') && waiting.config.missing.includes('RESEND_API_KEY'))
   assert.equal(waiting.simulator, null)
 })
+
+test('the Worker uses the same database schema as schema.sql', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { default: js } = await import('../src/schema.js')
+  assert.equal(js, readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8'))
+})
