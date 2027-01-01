@@ -8,6 +8,8 @@ import { STAGES } from './brain.js'
 import { todayIn } from './store.js'
 import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
 import { inboxPage, APP_CSS, APP_JS } from './inbox-ui.js'
+import { cleanQuote, PACKAGES, BASE_TERMS, QUOTE_STATUSES } from './money.js'
+import { printPage, PRINT_CSS, PRINT_JS } from './print.js'
 
 // The login styles stay in pages.js; everything after its /* app */ mark is replaced by the new inbox.
 const CSS = INBOX_CSS.split('/* app */')[0] + APP_CSS
@@ -155,6 +157,64 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const lead = await store.createLead({ name, phone: String(body.contact ?? '').trim(), need: NEEDS.includes(body.need) ? body.need : '', notes: String(body.notes ?? ''), business: String(body.business ?? ''), source })
       return json({ lead }, 201)
     }
+    if (path === '/api/money' && req.method === 'GET') {
+      const today = todayIn(new Date())
+      return json({ today, summary: await store.moneySummary(today), invoices: await store.invoices(), quotes: await store.quotes() })
+    }
+    if (path === '/api/quote-packages' && req.method === 'GET') return json({ packages: PACKAGES, terms: BASE_TERMS })
+    if (path === '/api/quotes' && req.method === 'POST') {
+      const { quote, error } = cleanQuote(body)
+      if (error) return json({ error }, 400)
+      if (quote.lead_id && !(await store.lead(quote.lead_id))) return json({ error: 'No such lead.' }, 404)
+      return json({ quote: await store.addQuote(quote) }, 201)
+    }
+    if ((m = path.match(/^\/api\/quotes\/(\d+)$/))) {
+      const q = await store.quote(Number(m[1]))
+      if (!q) return json({ error: 'No such quote.' }, 404)
+      if (req.method === 'GET') return json({ quote: q })
+      if (req.method === 'PUT') {
+        if (q.status === 'accepted') return json({ error: 'This quote is accepted and has an invoice, so it can no longer be changed. Make a new quote instead.' }, 409)
+        const { quote, error } = cleanQuote(body)
+        if (error) return json({ error }, 400)
+        if (quote.lead_id && !(await store.lead(quote.lead_id))) return json({ error: 'No such lead.' }, 404)
+        return json({ quote: await store.updateQuote(q.id, quote) })
+      }
+      if (req.method === 'DELETE') {
+        if (q.status === 'accepted') return json({ error: 'This quote has an invoice, so it stays.' }, 409)
+        await store.deleteQuote(q.id); return json({ ok: true })
+      }
+    }
+    if ((m = path.match(/^\/api\/quotes\/(\d+)\/status$/)) && req.method === 'POST') {
+      const q = await store.quote(Number(m[1]))
+      if (!q) return json({ error: 'No such quote.' }, 404)
+      if (!QUOTE_STATUSES.includes(body.status)) return json({ error: 'Unknown status.' }, 400)
+      if (q.status === 'accepted' && body.status !== 'accepted') return json({ error: 'This quote already has an invoice.' }, 409)
+      if (body.status === 'accepted' && q.total <= 0) return json({ error: 'Add a price before marking it accepted.' }, 400)
+      return json(await store.setQuoteStatus(q.id, body.status))
+    }
+    if ((m = path.match(/^\/api\/invoices\/(\d+)$/))) {
+      const inv = await store.invoice(Number(m[1]))
+      if (!inv) return json({ error: 'No such invoice.' }, 404)
+      if (req.method === 'GET') return json({ invoice: inv })
+      if (req.method === 'PATCH') {
+        if (body.due_date && !DATE.test(body.due_date)) return json({ error: 'That date does not look right.' }, 400)
+        return json({ invoice: await store.updateInvoice(inv.id, body) })
+      }
+    }
+    if ((m = path.match(/^\/api\/invoices\/(\d+)\/payments$/)) && req.method === 'POST') {
+      const inv = await store.invoice(Number(m[1]))
+      if (!inv) return json({ error: 'No such invoice.' }, 404)
+      const amount = Math.round(Number(body.amount))
+      if (!(amount > 0)) return json({ error: 'Type the amount received.' }, 400)
+      if (amount > inv.total - inv.paid) return json({ error: 'That is more than is still owed on this invoice.' }, 400)
+      const paidOn = body.paid_on || todayIn(new Date())
+      if (!DATE.test(paidOn)) return json({ error: 'That date does not look right.' }, 400)
+      return json({ invoice: await store.addPayment(inv.id, { amount, paid_on: paidOn, note: body.note }) }, 201)
+    }
+    if ((m = path.match(/^\/api\/invoices\/(\d+)\/payments\/(\d+)$/)) && req.method === 'DELETE') {
+      if (!(await store.invoice(Number(m[1])))) return json({ error: 'No such invoice.' }, 404)
+      return json({ invoice: await store.deletePayment(Number(m[1]), Number(m[2])) })
+    }
     if (path === '/api/tasks' && req.method === 'GET') {
       const url = new URL(req.url)
       return json({ tasks: await store.tasks({ view: url.searchParams.get('view') || 'open', leadId: url.searchParams.get('lead') || '' }), today: todayIn(new Date()) })
@@ -255,6 +315,14 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       }
       if (path === '/' || path === '/inbox') return html(inboxPage())
       if (path === '/inbox.js') return asset(APP_JS, 'text/javascript')
+      if (path === '/print.css') return asset(PRINT_CSS, 'text/css')
+      if (path === '/print.js') return asset(PRINT_JS, 'text/javascript')
+      const pm = path.match(/^\/(quotes|invoices)\/(\d+)\/print$/)
+      if (pm) {
+        const doc = pm[1] === 'quotes' ? await store.quote(Number(pm[2])) : await store.invoice(Number(pm[2]))
+        if (!doc) return html('<!DOCTYPE html><p>Not found.</p>', 404)
+        return html(printPage(pm[1] === 'quotes' ? 'quote' : 'invoice', doc))
+      }
       if (path.startsWith('/api/')) return await api(req, path)
       return json({ error: 'Not found.' }, 404)
     } catch (e) {

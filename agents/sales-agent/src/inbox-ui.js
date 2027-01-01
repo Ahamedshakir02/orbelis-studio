@@ -25,7 +25,7 @@ const SECTIONS = [
   ['Business', [['money', 'Money'], ['quote', 'Quote maker'], ['clients', 'Clients']]],
   ['Numbers', [['web', 'Website numbers'], ['beat', 'BeatBook']]],
 ]
-const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
+const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks', 'money', 'quote'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
 
 export function inboxPage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2a45ff"><title>Orbelis inbox</title>${FONT}<link rel="stylesheet" href="/inbox.css"></head>
@@ -149,6 +149,67 @@ export function inboxPage() {
     <div class="card empty-state" id="tasksEmpty" hidden><p class="d">Nothing here.</p><p class="muted" id="tasksEmptyText">Add a task above. Give it a date and it shows on Home when it's due.</p></div>
   </section>
 
+  <section class="view" id="v-money" hidden>
+    <div class="head"><h1 class="d h1">Money</h1><button type="button" class="btn primary" data-go="quote">+ New quote</button></div>
+    <div class="hero">
+      <p class="hero-date" id="mMonth"></p>
+      <p class="d hero-title money-big" id="mReceived">₹0</p>
+      <div class="stats">
+        <div class="stat white"><span>Owed to you</span><b class="d" id="mOwed">₹0</b><span class="small-line" id="mLate"></span></div>
+        <div class="stat"><span>Quotes waiting for a yes</span><b class="d" id="mOut">0</b><span class="small-line" id="mOutValue"></span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card grow3"><p class="lbl pad">Invoices</p><ul class="rows" id="invoices"></ul>
+        <div class="empty-state small-empty" id="invEmpty" hidden><p class="strong">No invoices yet.</p><p class="muted">When a client says yes, open the quote and mark it accepted. Its invoice appears here.</p></div></div>
+      <div class="card grow2"><p class="lbl pad">Quotes</p><ul class="rows" id="quotes"></ul>
+        <div class="empty-state small-empty" id="qEmpty" hidden><p class="strong">No quotes yet.</p><p class="muted">Make one in the quote maker. It shows here and, once accepted, becomes an invoice.</p><button type="button" class="btn primary" data-go="quote">+ New quote</button></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-quote" hidden>
+    <div class="head"><h1 class="d h1" id="qHeading">New quote</h1><span class="pill" id="qStatus" hidden></span></div>
+    <nav class="chips" id="qPackages" aria-label="Start from"></nav>
+    <div class="cols">
+      <form class="grow3 stack" id="qForm" novalidate>
+        <div class="card padded grid-form">
+          <label class="wide">For a lead<select id="qLead"><option value="">Not linked to a lead</option></select></label>
+          <label>Client name<input id="qName" maxlength="200" placeholder="Who is it for?"></label>
+          <label>Business<input id="qBiz" maxlength="200"></label>
+          <label>Phone<input id="qPhone" maxlength="120" placeholder="+91"></label>
+          <label>Date<input id="qDate" type="date"></label>
+        </div>
+        <div class="card padded">
+          <label>Title<input id="qTitle" maxlength="200" placeholder="For example, 5-page business website"></label>
+          <label>Opening line<textarea id="qIntro" rows="2" maxlength="1500"></textarea></label>
+        </div>
+        <div class="card padded"><p class="lbl">What we will do</p><div id="qItems" class="stack"></div><button type="button" class="btn" id="qAddItem">+ Add an item</button></div>
+        <div class="card padded"><p class="lbl">Not included in the total</p><p class="small muted">Costs the client pays separately or monthly, such as the domain or a care plan.</p><div id="qExtras" class="stack"></div><button type="button" class="btn" id="qAddExtra">+ Add one</button></div>
+        <div class="card padded grid-form">
+          <label>Currency<select id="qCur"><option value="INR">Indian rupees (₹)</option><option value="AED">UAE dirhams (AED)</option></select></label>
+          <label>Valid for (days)<input id="qValid" type="number" min="1" max="365"></label>
+          <label>Advance (%)<input id="qAdv" type="number" min="0" max="100"></label>
+          <label class="wide">Terms, one per line<textarea id="qTerms" rows="4" maxlength="3000"></textarea></label>
+          <p class="small muted wide">The payment split, how long the quote is valid and the currency are added for you.</p>
+        </div>
+      </form>
+      <aside class="grow2 stack sticky">
+        <div class="hero total-card"><p class="hero-date">Total</p><p class="d hero-title money-big" id="qTotal">₹0</p><p id="qSplit"></p></div>
+        <div class="card padded stack">
+          <button type="button" class="btn primary" id="qSave">Save quote</button>
+          <a class="btn" id="qPdf" target="_blank" rel="noopener" hidden>Download PDF</a>
+          <div class="row" id="qMoves" hidden>
+            <button type="button" class="btn" data-status="sent">Mark as sent</button>
+            <button type="button" class="btn" data-status="accepted">They said yes</button>
+            <button type="button" class="btn" data-status="declined">They said no</button>
+          </div>
+          <button type="button" class="link danger" id="qDelete" hidden>Delete this quote</button>
+          <p class="small muted" id="qNote">Save it, then download the PDF and send it yourself on WhatsApp or email. Nothing is sent from here.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <section class="view" id="v-soon" hidden>
     <div class="head"><h1 class="d h1" id="soonTitle"></h1></div>
     <div class="hero"><p class="d hero-title small-title">Coming next</p><p id="soonText"></p></div>
@@ -238,6 +299,17 @@ html:has(body.app){background:var(--soft)}body.app{display:flex;height:auto;min-
 .bottom{display:none}.sheet{position:fixed;inset:0;background:rgba(20,22,31,.45);z-index:30;display:flex;align-items:flex-end}
 .sheet-card{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:18px 16px 28px}.sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sheet-item{font:inherit;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;color:var(--ink);font-weight:600}.sheet-item svg{color:var(--cobalt)}
+
+.money-big{margin:4px 0 20px}.small-line{font-size:13px;opacity:.85}.stat.white .small-line{color:var(--red);opacity:1}
+.rows{list-style:none;margin:0;padding:0}.rows > li{padding:14px 18px;border-top:1px solid #eef0f4;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rows .grow{flex:1 1 180px;min-width:0}.rows .t{display:block;font-weight:600}.rows .w{display:block;color:var(--muted);font-size:14px}.rows .amt{font-family:'Space Grotesk',sans-serif;font-size:18px;white-space:nowrap}
+.rows .acts{display:flex;gap:8px;flex-wrap:wrap;width:100%;justify-content:flex-end}.rows .acts .btn{padding:6px 14px;font-size:14px}
+.pill{font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--soft);color:var(--muted)}.pill.sent{background:var(--cobalt-soft);color:var(--cobalt)}.pill.accepted,.pill.paid{background:#e8f6ee;color:#1d6b3a}.pill.declined{background:#f0f1f6;color:#8a8e9c}.pill.late{background:#ffe9e7;color:var(--red)}.pill.part{background:var(--sun-soft);color:#5a4500}
+.pay-form{display:flex;gap:8px;width:100%;flex-wrap:wrap}.pay-form input{flex:1 1 120px}
+.item-row{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:1fr 140px auto;gap:8px;align-items:start}.item-row textarea{grid-column:1/3}.item-row .x{align-self:center}
+.item-row.extra{grid-template-columns:90px 1fr 110px 110px auto}.item-row.extra textarea{grid-column:1/5}
+.total-card p:last-child{margin:0;opacity:.9}.sticky{position:sticky;top:20px}a.btn{text-decoration:none;text-align:center;display:inline-block}.link.danger{color:var(--red);align-self:flex-start}
+@media (max-width:760px){.sticky{position:static}.item-row{grid-template-columns:1fr 96px 32px}.item-row textarea,.item-row.extra textarea,.item-row.extra input[data-k=title]{grid-column:1/-1}.item-row.extra{grid-template-columns:1fr 1fr}.item-row .x{justify-self:end}}
 @media (max-width:760px){
   .rail{display:none}.main{padding:14px 14px 96px}.phone-brand,.phone-only{display:block}.topbar .status{flex:1}
   .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding:0 6px env(safe-area-inset-bottom)}
@@ -259,8 +331,6 @@ var NEED = { website: 'Website', app: 'App', ai_tool: 'AI tool', not_sure: 'Not 
 var SOURCE = { whatsapp: 'WhatsApp', manual: 'Added by you', website: 'orbelis.co' }
 var FIELDS = [['name','Name'],['business','Business'],['business_type','Type of business'],['size','Size'],['need','Wants'],['problem','The problem'],['timeline','When'],['budget','Budget they mentioned'],['location','Where']]
 var SOON = {
-  money: ['Money', 'Quotes, invoices, who owes you and what came in this month. It shares its quotes with the quote maker.'],
-  quote: ['Quote maker', 'Make a quote from your price list and download it as a PDF. It lands in Money, and becomes an invoice once it is accepted.'],
   clients: ['Clients', 'Safari Typing, Sea Shark and Holytouch, with what each owes, their open tasks and the next step.'],
   web: ['Website numbers', 'Visits and enquiries from orbelis.co. This needs your OK to switch on free analytics for the site.'],
   beat: ['BeatBook', 'Businesses, plans, shops and bills, read only. This needs a read-only link to BeatBook, which you approve first.'],
@@ -307,14 +377,16 @@ function go(view, opts) {
   state.view = view
   $('sheet').hidden = true
   var soon = !!SOON[view]
-  ;['home', 'leads', 'tasks', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
+  ;['home', 'leads', 'tasks', 'money', 'quote', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
   document.querySelectorAll('[data-go]').forEach(function (b) { if (b.classList.contains('nav') || b.classList.contains('bnav')) b.classList.toggle('on', b.dataset.go === view) })
   $('moreBtn').classList.toggle('on', ['quote', 'clients', 'web', 'beat'].indexOf(view) >= 0)
   if (soon) { $('soonTitle').textContent = SOON[view][0]; $('soonText').textContent = SOON[view][1] }
   if (view === 'home') loadHome()
   if (view === 'leads') { if (!opts.lead) { state.current = null; $('split').classList.remove('open'); $('v-leads').classList.remove('reading'); $('placeholder').hidden = false; $('thread').hidden = true } if (opts.stage != null) state.stage = opts.stage; if (opts.add) $('addLead').hidden = false; loadLeads(); if (opts.lead) openLead(opts.lead) }
   if (view === 'tasks') loadTasks()
-  var hash = '#' + view + (view === 'leads' && state.current ? '/' + state.current : '')
+  if (view === 'money') loadMoney()
+  if (view === 'quote') openQuote(opts.quote || null)
+  var hash = '#' + view + (view === 'leads' && state.current ? '/' + state.current : '') + (view === 'quote' && opts.quote ? '/' + opts.quote : '')
   if (location.hash !== hash) history.replaceState(null, '', hash)
   window.scrollTo(0, 0)
 }
@@ -545,11 +617,169 @@ $('leadTaskForm').onsubmit = function (e) {
   api('/api/tasks', { method: 'POST', body: JSON.stringify({ text: $('leadTaskText').value, due_date: $('leadTaskDue').value, lead_id: state.current }) }).then(function () { $('leadTaskText').value = ''; $('leadTaskDue').value = ''; loadLeadTasks() }).catch(function (err) { status(err.message) })
 }
 
+// ---- money
+function fmt(n, cur) { return (cur === 'AED' ? 'AED ' : '₹') + Math.round(n || 0).toLocaleString(cur === 'AED' ? 'en-AE' : 'en-IN') }
+function sumText(obj, empty) {
+  var keys = Object.keys(obj || {}).filter(function (k) { return obj[k] })
+  if (!keys.length) return empty
+  return keys.map(function (k) { return fmt(obj[k], k) }).join(' + ')
+}
+var Q_LABEL = { draft: 'Draft', sent: 'Sent', accepted: 'Accepted', declined: 'Declined' }
+function invState(inv, today) {
+  var left = inv.total - inv.paid
+  if (left <= 0) return ['Paid', 'paid']
+  if (inv.due_date && inv.due_date < today) return ['Late', 'late']
+  if (inv.paid > 0) return ['Part paid', 'part']
+  return ['Unpaid', '']
+}
+function loadMoney() {
+  api('/api/money').then(function (d) {
+    state.today = d.today
+    var sm = d.summary
+    var monthName = new Date(d.today + 'T12:00:00Z').toLocaleDateString([], { month: 'long', year: 'numeric' })
+    $('mMonth').textContent = 'Received in ' + monthName
+    $('mReceived').textContent = sumText(sm.received, '₹0')
+    $('mOwed').textContent = sumText(sm.owed, '₹0')
+    $('mLate').textContent = Object.keys(sm.overdue).length ? sumText(sm.overdue, '') + ' is late' : ''
+    var outN = 0, outV = {}
+    Object.keys(sm.quotesOut).forEach(function (k) { outN += sm.quotesOut[k].n; outV[k] = sm.quotesOut[k].amount })
+    $('mOut').textContent = String(outN); $('mOutValue').textContent = outN ? 'Worth ' + sumText(outV, '') : ''
+    var ul = $('invoices'); ul.replaceChildren()
+    d.invoices.forEach(function (inv) {
+      var st = invState(inv, d.today), li = el('li'), g = el('span', 'grow')
+      g.append(el('span', 't', (inv.client_business || inv.client_name || 'No name') + ' · ' + inv.number), el('span', 'w', (inv.title || '') + (inv.paid > 0 && inv.paid < inv.total ? ' · ' + fmt(inv.paid, inv.currency) + ' received' : '') + (inv.due_date && inv.total > inv.paid ? ' · due ' + shortDate(inv.due_date) : '')))
+      li.append(g, el('span', 'pill ' + st[1], st[0]), el('span', 'amt', fmt(inv.total - inv.paid > 0 ? inv.total - inv.paid : inv.total, inv.currency)))
+      var acts = el('span', 'acts')
+      var pdf = el('a', 'btn', 'PDF'); pdf.href = '/invoices/' + inv.id + '/print'; pdf.target = '_blank'; pdf.rel = 'noopener'
+      acts.append(pdf)
+      if (inv.total > inv.paid) {
+        var payBtn = el('button', 'btn primary', 'Record a payment'); payBtn.type = 'button'
+        payBtn.onclick = function () {
+          if (li.querySelector('.pay-form')) return
+          var f = el('form', 'pay-form')
+          var amt = el('input'); amt.type = 'number'; amt.min = '1'; amt.placeholder = 'Amount'; amt.value = String(inv.total - inv.paid); amt.setAttribute('aria-label', 'Amount received')
+          var dt = el('input'); dt.type = 'date'; dt.value = d.today; dt.setAttribute('aria-label', 'Date received')
+          var note = el('input'); note.placeholder = 'Note, like UPI or cash'; note.maxLength = 300; note.setAttribute('aria-label', 'Note')
+          var ok = el('button', 'btn primary', 'Save'); ok.type = 'submit'
+          f.append(amt, dt, note, ok)
+          f.onsubmit = function (e) { e.preventDefault(); api('/api/invoices/' + inv.id + '/payments', { method: 'POST', body: JSON.stringify({ amount: Number(amt.value), paid_on: dt.value, note: note.value }) }).then(function () { status('Payment saved'); loadMoney() }).catch(function (err) { status(err.message) }) }
+          li.append(f); amt.focus()
+        }
+        acts.append(payBtn)
+      }
+      li.append(acts); ul.append(li)
+    })
+    $('invEmpty').hidden = d.invoices.length > 0
+    var ql = $('quotes'); ql.replaceChildren()
+    d.quotes.forEach(function (q) {
+      var li = el('li'), g = el('span', 'grow')
+      g.append(el('span', 't', (q.client_business || q.client_name || 'No name') + ' · ' + q.number), el('span', 'w', (q.title || 'No title') + ' · ' + shortDate(q.quote_date)))
+      li.append(g, el('span', 'pill ' + q.status, Q_LABEL[q.status] || q.status), el('span', 'amt', fmt(q.total, q.currency)))
+      var acts = el('span', 'acts')
+      var pdf = el('a', 'btn', 'PDF'); pdf.href = '/quotes/' + q.id + '/print'; pdf.target = '_blank'; pdf.rel = 'noopener'
+      var open = el('button', 'btn', q.status === 'accepted' ? 'View' : 'Edit'); open.type = 'button'
+      open.onclick = function () { go('quote', { quote: q.id }) }
+      acts.append(pdf, open); li.append(acts); ql.append(li)
+    })
+    $('qEmpty').hidden = d.quotes.length > 0
+  }).catch(function (e) { status(e.message) })
+}
+
+// ---- quote maker
+var qs = { id: null, status: 'draft', packages: null, terms: [] }
+function itemRow(x, extra) {
+  var row = el('div', 'item-row' + (extra ? ' extra' : ''))
+  function inp(k, ph, type) { var i = el('input'); i.dataset.k = k; i.placeholder = ph; if (type) { i.type = type; i.min = '0' } i.value = x[k] == null ? '' : String(x[k]); i.setAttribute('aria-label', ph); i.oninput = qTotals; return i }
+  var desc = el('textarea'); desc.dataset.k = 'desc'; desc.rows = 2; desc.placeholder = 'What it includes (optional)'; desc.value = x.desc || ''; desc.setAttribute('aria-label', 'Description')
+  var del = el('button', 'x', '×'); del.type = 'button'; del.setAttribute('aria-label', 'Remove'); del.onclick = function () { row.remove(); qTotals() }
+  if (extra) row.append(inp('pre', 'Before, e.g. About'), inp('title', 'What it is'), inp('amount', 'Price', 'number'), inp('suf', 'After, e.g. a month'), del, desc)
+  else row.append(inp('title', 'What we will do'), inp('amount', 'Price', 'number'), del, desc)
+  return row
+}
+function readRows(box) {
+  return Array.prototype.map.call(box.children, function (row) {
+    var o = {}; row.querySelectorAll('[data-k]').forEach(function (i) { o[i.dataset.k] = i.dataset.k === 'amount' ? Number(i.value || 0) : i.value }); return o
+  })
+}
+function qTotals() {
+  var cur = $('qCur').value, total = readRows($('qItems')).reduce(function (a, x) { return a + (Math.round(x.amount) > 0 ? Math.round(x.amount) : 0) }, 0)
+  var adv = Math.min(100, Math.max(0, Math.round(Number($('qAdv').value || 0))))
+  $('qTotal').textContent = fmt(total, cur)
+  $('qSplit').textContent = adv > 0 && adv < 100 ? fmt(Math.round(total * adv / 100), cur) + ' to start, ' + fmt(total - Math.round(total * adv / 100), cur) + ' on delivery' : adv === 100 ? 'Paid in full to start' : 'Paid in full on delivery'
+}
+function fillQuote(q) {
+  $('qLead').value = q.lead_id || ''; $('qName').value = q.client_name || ''; $('qBiz').value = q.client_business || ''; $('qPhone').value = q.client_phone || ''
+  $('qDate').value = q.quote_date || state.today; $('qTitle').value = q.title || ''; $('qIntro').value = q.intro || ''
+  $('qCur').value = q.currency || 'INR'; $('qValid').value = q.valid_days || 14; $('qAdv').value = q.advance_pct == null ? 50 : q.advance_pct; $('qTerms').value = q.terms || ''
+  $('qItems').replaceChildren.apply($('qItems'), (q.items || []).map(function (x) { return itemRow(x, false) }))
+  $('qExtras').replaceChildren.apply($('qExtras'), (q.extras || []).map(function (x) { return itemRow(x, true) }))
+  qTotals()
+}
+function qLocked() { return qs.status === 'accepted' }
+function qChrome() {
+  $('qHeading').textContent = qs.id ? 'Quote ' + qs.number : 'New quote'
+  $('qStatus').hidden = !qs.id; $('qStatus').className = 'pill ' + qs.status; $('qStatus').textContent = Q_LABEL[qs.status] || ''
+  $('qPackages').hidden = !!qs.id
+  $('qPdf').hidden = !qs.id; if (qs.id) $('qPdf').href = '/quotes/' + qs.id + '/print'
+  $('qMoves').hidden = !qs.id || qLocked(); $('qDelete').hidden = !qs.id || qLocked()
+  $('qSave').hidden = qLocked()
+  document.querySelectorAll('#qForm input, #qForm textarea, #qForm select, #qForm button').forEach(function (i) { i.disabled = qLocked() })
+  $('qNote').textContent = qLocked() ? 'Accepted. Its invoice is in Money, so this quote can no longer change.' : 'Save it, then download the PDF and send it yourself on WhatsApp or email. Nothing is sent from here.'
+}
+function usePackage(key) {
+  var p = qs.packages[key]
+  fillQuote({ title: p.title, intro: p.intro, items: p.items, extras: p.extras, terms: qs.terms.join(String.fromCharCode(10)), currency: 'INR', valid_days: 14, advance_pct: 50, quote_date: state.today, lead_id: $('qLead').value, client_name: $('qName').value, client_business: $('qBiz').value, client_phone: $('qPhone').value })
+  document.querySelectorAll('#qPackages .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.p === key)) })
+}
+function openQuote(id) {
+  qs = { id: null, status: 'draft', packages: qs.packages, terms: qs.terms }
+  var ready = qs.packages ? Promise.resolve() : api('/api/quote-packages').then(function (d) { qs.packages = d.packages; qs.terms = d.terms })
+  var leads = api('/api/leads?stage=').then(function (d) {
+    var sel = $('qLead'); sel.replaceChildren(new Option('Not linked to a lead', ''))
+    d.leads.forEach(function (l) { var o = new Option(title(l) + (l.business ? ' · ' + l.business : ''), l.id); o.dataset.name = l.name || l.profile_name || ''; o.dataset.biz = l.business || ''; o.dataset.phone = l.phone || ''; sel.append(o) })
+  })
+  Promise.all([ready, leads]).then(function () {
+    if (!state.today) state.today = new Date().toISOString().slice(0, 10)
+    var chips = $('qPackages'); chips.replaceChildren()
+    Object.keys(qs.packages).forEach(function (k) { var b = el('button', 'chip', qs.packages[k].label); b.type = 'button'; b.dataset.p = k; b.onclick = function () { usePackage(k) }; chips.append(b) })
+    if (id) return api('/api/quotes/' + id).then(function (d) { qs.id = d.quote.id; qs.status = d.quote.status; qs.number = d.quote.number; fillQuote(d.quote); qChrome() })
+    usePackage('five'); qChrome()
+  }).catch(function (e) { status(e.message) })
+}
+$('qLead').onchange = function () {
+  var o = $('qLead').selectedOptions[0]
+  if (!o || !o.value) return
+  if (!$('qName').value) $('qName').value = o.dataset.name
+  if (!$('qBiz').value) $('qBiz').value = o.dataset.biz
+  if (!$('qPhone').value) $('qPhone').value = o.dataset.phone
+}
+$('qAddItem').onclick = function () { $('qItems').append(itemRow({ title: '', desc: '', amount: '' }, false)) }
+$('qAddExtra').onclick = function () { $('qExtras').append(itemRow({ title: '', desc: '', pre: '', amount: '', suf: '' }, true)) }
+$('qCur').onchange = qTotals; $('qAdv').oninput = qTotals
+function quoteBody() {
+  return { lead_id: $('qLead').value, client_name: $('qName').value, client_business: $('qBiz').value, client_phone: $('qPhone').value, quote_date: $('qDate').value, title: $('qTitle').value, intro: $('qIntro').value, items: readRows($('qItems')), extras: readRows($('qExtras')), terms: $('qTerms').value, currency: $('qCur').value, valid_days: Number($('qValid').value), advance_pct: Number($('qAdv').value) }
+}
+function saveQuote() {
+  var req = qs.id ? api('/api/quotes/' + qs.id, { method: 'PUT', body: JSON.stringify(quoteBody()) }) : api('/api/quotes', { method: 'POST', body: JSON.stringify(quoteBody()) })
+  return req.then(function (d) { qs.id = d.quote.id; qs.status = d.quote.status; qs.number = d.quote.number; history.replaceState(null, '', '#quote/' + qs.id); qChrome(); status('Quote saved') })
+}
+$('qSave').onclick = function () { saveQuote().catch(function (e) { status(e.message) }) }
+$('qMoves').onclick = function (e) {
+  var b = e.target.closest('[data-status]'); if (!b) return
+  saveQuote().then(function () { return api('/api/quotes/' + qs.id + '/status', { method: 'POST', body: JSON.stringify({ status: b.dataset.status }) }) })
+    .then(function (d) { qs.status = d.quote.status; qChrome(); status(d.quote.status === 'accepted' ? 'Accepted. The invoice is in Money.' : 'Marked as ' + (Q_LABEL[d.quote.status] || '').toLowerCase()) })
+    .catch(function (err) { status(err.message) })
+}
+$('qDelete').onclick = function () {
+  if (!qs.id || $('qDelete').dataset.sure !== '1') { $('qDelete').dataset.sure = '1'; $('qDelete').textContent = 'Press again to delete it'; return }
+  api('/api/quotes/' + qs.id, { method: 'DELETE' }).then(function () { $('qDelete').dataset.sure = ''; $('qDelete').textContent = 'Delete this quote'; status('Quote deleted'); go('money') }).catch(function (e) { status(e.message) })
+}
+
 // ---- start
 ;(function () {
   var parts = (location.hash || '#home').slice(1).split('/')
   var view = ['home', 'leads', 'tasks', 'money', 'quote', 'clients', 'web', 'beat'].indexOf(parts[0]) >= 0 ? parts[0] : 'home'
-  go(view, view === 'leads' && parts[1] ? { stage: '', lead: parts[1] } : {})
+  go(view, view === 'leads' && parts[1] ? { stage: '', lead: parts[1] } : view === 'quote' && parts[1] ? { quote: Number(parts[1]) } : {})
 })()
 setInterval(function () {
   if (document.visibilityState !== 'visible') return

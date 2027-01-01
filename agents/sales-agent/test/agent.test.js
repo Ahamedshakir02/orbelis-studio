@@ -469,3 +469,57 @@ test('the new inbox has no inline styles or scripts, so the page rules allow it'
   assert.doesNotMatch(page, /<script>/)
   assert.doesNotMatch(page, /onclick=/)
 })
+
+test('a quote saves with its total, moves the lead on, and becomes one invoice when accepted', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx)
+  const { lead } = await (await apiCall(ctx, cookie, '/api/leads', 'POST', { name: 'Bakery owner', business: 'Test Bakes' })).json()
+  assert.equal((await apiCall(ctx, cookie, '/api/quotes', 'POST', { advance_pct: 120 })).status, 400)
+  const body = { lead_id: lead.id, client_name: 'Bakery owner', client_business: 'Test Bakes', title: 'Website', items: [{ title: 'Site', amount: 20000 }, { title: 'Order button', amount: 4000 }, { title: '', amount: 0 }], extras: [{ title: 'Domain', pre: 'About', amount: 1000, suf: 'a year' }], currency: 'INR', valid_days: 14, advance_pct: 50, quote_date: '2027-01-02' }
+  const q = (await (await apiCall(ctx, cookie, '/api/quotes', 'POST', body)).json()).quote
+  assert.equal(q.number, 'Q-2027-001')
+  assert.equal(q.total, 24000)
+  assert.equal(q.items.length, 2)
+  const q2 = (await (await apiCall(ctx, cookie, '/api/quotes', 'POST', { ...body, quote_date: '2027-01-03' })).json()).quote
+  assert.equal(q2.number, 'Q-2027-002')
+  await apiCall(ctx, cookie, `/api/quotes/${q2.id}`, 'DELETE')
+
+  await apiCall(ctx, cookie, `/api/quotes/${q.id}/status`, 'POST', { status: 'sent' })
+  assert.equal((await ctx.store.lead(lead.id)).stage, 'quoted')
+  let money = await (await apiCall(ctx, cookie, '/api/money')).json()
+  assert.deepEqual(money.summary.quotesOut.INR, { n: 1, amount: 24000 })
+
+  const acc = await (await apiCall(ctx, cookie, `/api/quotes/${q.id}/status`, 'POST', { status: 'accepted' })).json()
+  assert.ok(acc.invoiceId)
+  await apiCall(ctx, cookie, `/api/quotes/${q.id}/status`, 'POST', { status: 'accepted' })
+  assert.equal((await ctx.store.lead(lead.id)).stage, 'won')
+  money = await (await apiCall(ctx, cookie, '/api/money')).json()
+  assert.equal(money.invoices.length, 1)
+  assert.equal(money.summary.owed.INR, 24000)
+  assert.equal((await apiCall(ctx, cookie, `/api/quotes/${q.id}`, 'PUT', body)).status, 409)
+  assert.equal((await apiCall(ctx, cookie, `/api/quotes/${q.id}`, 'DELETE')).status, 409)
+
+  const inv = money.invoices[0].id
+  assert.equal((await apiCall(ctx, cookie, `/api/invoices/${inv}/payments`, 'POST', { amount: 30000 })).status, 400)
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)
+  await apiCall(ctx, cookie, `/api/invoices/${inv}/payments`, 'POST', { amount: 12000, paid_on: today, note: 'UPI' })
+  money = await (await apiCall(ctx, cookie, '/api/money')).json()
+  assert.equal(money.summary.owed.INR, 12000)
+  assert.equal(money.summary.received.INR, 12000)
+  assert.equal(money.invoices[0].paid, 12000)
+})
+
+test('the quote and invoice print pages need sign-in and show the quote', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx)
+  const q = (await (await apiCall(ctx, cookie, '/api/quotes', 'POST', { client_name: 'A <b>client</b>', title: 'Website', items: [{ title: 'Site', amount: 15000 }], advance_pct: 50, quote_date: '2027-01-02' })).json()).quote
+  const out = await ctx.app(new Request(`http://x/quotes/${q.id}/print`))
+  assert.equal(out.status, 303)
+  const page = await (await ctx.app(new Request(`http://x/quotes/${q.id}/print`, { headers: { Cookie: cookie } }))).text()
+  assert.match(page, /Q-2027-001/)
+  assert.match(page, /15,000/)
+  assert.match(page, /50% advance to start, 50% on delivery/)
+  assert.match(page, /A &lt;b&gt;client&lt;\/b&gt;/)
+  assert.doesNotMatch(page, / style=|<script>/)
+  assert.doesNotMatch(page, /SEO|GEO|free consultation/i)
+})
