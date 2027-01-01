@@ -33,6 +33,32 @@ export default function BeatBook() {
         </div>
       </section>
 
+      <section className="wrap bbfilm-sec" aria-labelledby="bbfilm-h">
+        <div className="bbfilm">
+          <div className="bbfilm-txt">
+            <Kicker tone="ink">The film · 41 seconds</Kicker>
+            <h2 className="h2 bbfilm-h" id="bbfilm-h">BeatBook, start to finish.</h2>
+            <p className="split-p">
+              One day on the route in under a minute: billing a shop, taking cash or UPI, closing the day and the
+              owner’s evening check. Real screens with sample data, and the words are on screen, so it works with the
+              sound off.
+            </p>
+            <a href={BB_TRY} className="btn btn-ink btn-lg">Try it on one route</a>
+          </div>
+          <video
+            className="bbfilm-vid"
+            src="/video/beatbook-film.mp4"
+            poster="/video/beatbook-film-poster.webp"
+            width="720"
+            height="1280"
+            controls
+            playsInline
+            preload="none"
+            aria-label="BeatBook film: a day on the route, shown on real app screens with sample data"
+          />
+        </div>
+      </section>
+
       <SectionHead title="A day on the route." sub="From the first shop in the morning to the owner’s evening check." />
       <div className="wrap">
         <div className="day swipe">
