@@ -69,3 +69,10 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   ip TEXT NOT NULL,
   at TEXT NOT NULL
 );
+
+-- Settings the Worker makes for itself, such as the random key that signs sign-in sessions
+-- when SESSION_SECRET is not set as a secret. Never shown anywhere.
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

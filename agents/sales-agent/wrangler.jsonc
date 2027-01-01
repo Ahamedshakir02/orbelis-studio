@@ -5,6 +5,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Keep variables set in the dashboard (OWNER_PHONE, OWNER_EMAIL...) when a build deploys.
+  "keep_vars": true,
   "d1_databases": [
     { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "27f5b456-8c2b-45ba-87a5-fbe725853b11" }
   ],
