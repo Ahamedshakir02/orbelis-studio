@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk'
 
 export const DEFAULT_MODEL = 'claude-opus-5-6'
 
-export const STAGES = ['new', 'talking', 'qualified', 'handed_over', 'won', 'lost', 'not_a_lead']
+export const STAGES = ['new', 'talking', 'qualified', 'handed_over', 'quoted', 'won', 'lost', 'not_a_lead']
 export const NEEDS = ['website', 'app', 'ai_tool', 'not_sure', 'other', '']
 
 export const ANSWER_SCHEMA = {

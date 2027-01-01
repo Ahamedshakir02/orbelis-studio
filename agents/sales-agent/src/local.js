@@ -16,6 +16,9 @@ export function d1(file = ':memory:') {
   const db = new DatabaseSync(file)
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;')
   db.exec(readFileSync(join(here, 'schema.sql'), 'utf8'))
+  for (const col of ["source TEXT NOT NULL DEFAULT 'whatsapp'", "next_step TEXT NOT NULL DEFAULT ''", 'next_due TEXT']) {
+    try { db.exec(`ALTER TABLE leads ADD COLUMN ${col}`) } catch { /* already there */ }
+  }
   const wrap = (sql, args = []) => ({
     bind: (...a) => wrap(sql, a),
     async first() { return db.prepare(sql).get(...args) ?? null },

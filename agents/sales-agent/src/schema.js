@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS leads (
   summary TEXT NOT NULL DEFAULT '',
   stage TEXT NOT NULL DEFAULT 'new',
   notes TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'whatsapp', -- whatsapp | manual | website
+  next_step TEXT NOT NULL DEFAULT '',
+  next_due TEXT,                           -- a date, YYYY-MM-DD
   needs_owner INTEGER NOT NULL DEFAULT 0,
   owner_reason TEXT NOT NULL DEFAULT '',
   ai_off INTEGER NOT NULL DEFAULT 0,       -- Shakir switched the assistant off for this chat
@@ -53,6 +56,19 @@ CREATE TABLE IF NOT EXISTS drafts (
   decided_at TEXT
 );
 CREATE INDEX IF NOT EXISTS drafts_by_lead ON drafts(lead_id, status);
+
+-- Shakir's to-dos, for a lead, a client or nothing in particular.
+CREATE TABLE IF NOT EXISTS tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id TEXT REFERENCES leads(id),
+  client TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  due_date TEXT,                    -- YYYY-MM-DD, or empty for no date
+  done INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  done_at TEXT
+);
+CREATE INDEX IF NOT EXISTS tasks_open ON tasks(done, due_date);
 
 -- Sign-in is by one-time code only (no passwords). Codes are stored hashed.
 CREATE TABLE IF NOT EXISTS login_codes (

@@ -2,7 +2,25 @@
 // file wrapped to look like D1 (see local.js), so the same code runs in both.
 
 const LEAD_FIELDS = ['name', 'business', 'business_type', 'size', 'need', 'problem', 'timeline', 'budget', 'location']
-const EDITABLE = new Set([...LEAD_FIELDS, 'stage', 'notes', 'summary', 'ai_off', 'needs_owner', 'owner_reason'])
+const EDITABLE = new Set([...LEAD_FIELDS, 'stage', 'notes', 'summary', 'ai_off', 'needs_owner', 'owner_reason', 'next_step', 'next_due', 'phone'])
+
+// Columns added after the first version went online. D1 keeps old tables, so each is added
+// if it is missing; "duplicate column" means it is already there.
+const MIGRATIONS = [
+  "ALTER TABLE leads ADD COLUMN source TEXT NOT NULL DEFAULT 'whatsapp'",
+  "ALTER TABLE leads ADD COLUMN next_step TEXT NOT NULL DEFAULT ''",
+  'ALTER TABLE leads ADD COLUMN next_due TEXT',
+]
+export async function migrate(db) {
+  for (const sql of MIGRATIONS) {
+    try { await db.prepare(sql).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e }
+  }
+}
+
+/** Today's date in India, as YYYY-MM-DD. */
+export function todayIn(now, offsetMinutes = 330) {
+  return new Date(now.getTime() + offsetMinutes * 60_000).toISOString().slice(0, 10)
+}
 
 export function createStore(db, { now = () => new Date() } = {}) {
   const iso = () => now().toISOString()
@@ -146,6 +164,64 @@ export function createStore(db, { now = () => new Date() } = {}) {
          ORDER BY l.needs_owner DESC, l.last_message_at DESC LIMIT 500`,
         ...args,
       )
+    },
+
+    /** A lead Shakir adds himself: a phone call, a referral, a walk-in. */
+    async createLead({ name, phone = '', contact = '', need = '', source = 'manual', notes = '', business = '' }) {
+      const t = iso()
+      const id = 'm' + now().getTime().toString(36) + Math.floor(Math.random() * 1e6).toString(36)
+      await run('INSERT INTO leads (id, phone, name, business, need, notes, source, stage, created_at, updated_at, last_message_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        id, String(phone || contact).slice(0, 120), String(name).slice(0, 200), String(business).slice(0, 200), need, String(notes).slice(0, 4000), source, 'new', t, t, t)
+      return this.lead(id)
+    },
+
+    async tasks({ view = 'open', leadId } = {}) {
+      const where = []
+      const args = []
+      if (view === 'open') where.push('t.done = 0')
+      if (view === 'done') where.push('t.done = 1')
+      if (leadId) { where.push('t.lead_id = ?'); args.push(leadId) }
+      return all(
+        `SELECT t.*, COALESCE(NULLIF(l.name, ''), NULLIF(l.profile_name, ''), l.phone) AS lead_name
+         FROM tasks t LEFT JOIN leads l ON l.id = t.lead_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+         ORDER BY t.done, CASE WHEN t.due_date IS NULL OR t.due_date = '' THEN 1 ELSE 0 END, t.due_date, t.id DESC LIMIT 500`,
+        ...args,
+      )
+    },
+
+    async task(id) {
+      return one('SELECT * FROM tasks WHERE id = ?', id)
+    },
+
+    async addTask({ text, dueDate = null, leadId = null, client = '' }) {
+      const r = await run('INSERT INTO tasks (lead_id, client, text, due_date, created_at) VALUES (?, ?, ?, ?, ?)', leadId || null, String(client).slice(0, 200), String(text).slice(0, 500), dueDate || null, iso())
+      return this.task(r.meta.last_row_id)
+    },
+
+    async updateTask(id, patch) {
+      const sets = []
+      const args = []
+      if (typeof patch.text === 'string') { sets.push('text = ?'); args.push(patch.text.slice(0, 500)) }
+      if ('due_date' in patch) { sets.push('due_date = ?'); args.push(patch.due_date || null) }
+      if (typeof patch.done === 'boolean') { sets.push('done = ?', 'done_at = ?'); args.push(Number(patch.done), patch.done ? iso() : null) }
+      if (sets.length) await run(`UPDATE tasks SET ${sets.join(', ')} WHERE id = ?`, ...args, id)
+      return this.task(id)
+    },
+
+    async deleteTask(id) {
+      await run('DELETE FROM tasks WHERE id = ?', id)
+    },
+
+    /** Everything Home shows: today at a glance, and what needs Shakir. */
+    async home(today) {
+      const startOfDay = new Date(Date.parse(today + 'T00:00:00+05:30')).toISOString()
+      const waiting = await all(`SELECT id, name, profile_name, phone, owner_reason, last_message_at FROM leads WHERE needs_owner = 1 ORDER BY last_message_at DESC LIMIT 10`)
+      const fresh = await all(`SELECT id, name, profile_name, phone, source, need, created_at FROM leads WHERE stage = 'new' AND needs_owner = 0 AND created_at >= ? ORDER BY created_at DESC LIMIT 10`, new Date(Date.parse(startOfDay) - 6 * 86_400_000).toISOString())
+      const dueTasks = await all(`SELECT t.*, COALESCE(NULLIF(l.name, ''), NULLIF(l.profile_name, ''), l.phone) AS lead_name FROM tasks t LEFT JOIN leads l ON l.id = t.lead_id WHERE t.done = 0 AND t.due_date IS NOT NULL AND t.due_date <> '' AND t.due_date <= ? ORDER BY t.due_date LIMIT 10`, today)
+      const followUps = await all(`SELECT id, name, profile_name, phone, next_step, next_due FROM leads WHERE next_due IS NOT NULL AND next_due <> '' AND next_due <= ? AND stage NOT IN ('won', 'lost', 'not_a_lead') ORDER BY next_due LIMIT 10`, today)
+      const newToday = await one('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', startOfDay)
+      const total = await one("SELECT COUNT(*) AS n FROM leads WHERE stage <> 'not_a_lead'")
+      return { waiting, fresh, dueTasks, followUps, newToday: newToday?.n ?? 0, totalLeads: total?.n ?? 0, stages: await this.counts() }
     },
 
     async counts() {

@@ -1,6 +1,7 @@
 // Cloudflare Worker entry. D1 is bound as DB; secrets are set in the Worker's settings.
 import { build } from './config.js'
 import schema from './schema.js'
+import { migrate } from './store.js'
 
 let built
 let ready
@@ -8,6 +9,7 @@ let ready
 async function ensureTables(db) {
   const statements = schema.replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean)
   await db.batch(statements.map((s) => db.prepare(s)))
+  await migrate(db)
 }
 
 // Without a SESSION_SECRET secret, the Worker makes a random one once and keeps it in its own
