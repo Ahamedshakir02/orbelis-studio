@@ -68,6 +68,56 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 CREATE INDEX IF NOT EXISTS tasks_open ON tasks(done, due_date);
 
+-- Money: quotes made in the quote maker, invoices made from accepted quotes, and payments received.
+-- Amounts are whole units of the quote's currency (rupees or dirhams). Items are JSON.
+CREATE TABLE IF NOT EXISTS quotes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  number TEXT NOT NULL UNIQUE,      -- Q-2027-001
+  lead_id TEXT REFERENCES leads(id),
+  client_name TEXT NOT NULL DEFAULT '',
+  client_business TEXT NOT NULL DEFAULT '',
+  client_phone TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  intro TEXT NOT NULL DEFAULT '',
+  items TEXT NOT NULL DEFAULT '[]',  -- [{title, desc, amount}] counted in the total
+  extras TEXT NOT NULL DEFAULT '[]', -- [{title, desc, pre, amount, suf}] not in the total (domain, care plan)
+  terms TEXT NOT NULL DEFAULT '',    -- one per line
+  currency TEXT NOT NULL DEFAULT 'INR',
+  valid_days INTEGER NOT NULL DEFAULT 14,
+  advance_pct INTEGER NOT NULL DEFAULT 50,
+  total INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft', -- draft | sent | accepted | declined
+  quote_date TEXT NOT NULL,          -- YYYY-MM-DD
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS quotes_status ON quotes(status);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  number TEXT NOT NULL UNIQUE,      -- INV-2027-001
+  quote_id INTEGER REFERENCES quotes(id),
+  lead_id TEXT REFERENCES leads(id),
+  client_name TEXT NOT NULL DEFAULT '',
+  client_business TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  total INTEGER NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'INR',
+  issue_date TEXT NOT NULL,
+  due_date TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+  amount INTEGER NOT NULL,
+  paid_on TEXT NOT NULL,             -- YYYY-MM-DD
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS payments_by_invoice ON payments(invoice_id);
+
 -- Sign-in is by one-time code only (no passwords). Codes are stored hashed.
 CREATE TABLE IF NOT EXISTS login_codes (
   id TEXT PRIMARY KEY,               -- random; kept in a short-lived cookie between the two steps

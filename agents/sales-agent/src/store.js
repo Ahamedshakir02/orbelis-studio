@@ -11,6 +11,8 @@ const MIGRATIONS = [
   "ALTER TABLE leads ADD COLUMN next_step TEXT NOT NULL DEFAULT ''",
   'ALTER TABLE leads ADD COLUMN next_due TEXT',
 ]
+import { createMoney } from './money.js'
+
 export async function migrate(db) {
   for (const sql of MIGRATIONS) {
     try { await db.prepare(sql).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e }
@@ -29,6 +31,7 @@ export function createStore(db, { now = () => new Date() } = {}) {
   const run = (sql, ...args) => db.prepare(sql).bind(...args).run()
 
   return {
+    ...createMoney(db, { now, today: () => todayIn(now()) }),
     now: iso,
 
     async lead(id) {
