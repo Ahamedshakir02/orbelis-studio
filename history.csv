@@ -287,3 +287,7 @@ checked_at,site_id,url,up,status,response_ms,error,ssl_days_left,ssl_expires,ssl
 2027-01-01T07:09:28+00:00,safari-typing,https://safaritypingservices.com/,yes,200,310,,31,2027-02-01,Let's Encrypt,,,,,,,,,,,,,,,,
 2027-01-01T07:09:28+00:00,sea-shark,https://www.seasharkuae.com/,yes,200,154,,25,2027-01-27,Let's Encrypt,,,,,,,,,,,,,,,,
 2027-01-01T07:09:28+00:00,vfc,https://vfc-website-mu.vercel.app/,no,404,122,HTTP 404,89,2027-03-31,Google Trust Services,,,,,,,,,,,,,,,,
+2027-01-01T17:34:05+00:00,holytouch,https://holytouch-website.vercel.app/,yes,200,224,,88,2027-03-31,Google Trust Services,,,,,,,,,,,,,,,,
+2027-01-01T17:34:05+00:00,safari-typing,https://safaritypingservices.com/,yes,200,363,,31,2027-02-01,Let's Encrypt,,,,,,,,,,,,,,,,
+2027-01-01T17:34:05+00:00,sea-shark,https://www.seasharkuae.com/,yes,200,160,,25,2027-01-27,Let's Encrypt,,,,,,,,,,,,,,,,
+2027-01-01T17:34:05+00:00,vfc,https://vfc-website-mu.vercel.app/,no,404,100,HTTP 404,88,2027-03-31,Google Trust Services,,,,,,,,,,,,,,,,
