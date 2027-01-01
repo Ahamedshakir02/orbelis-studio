@@ -10,7 +10,8 @@ import { fakeWhatsApp, sign } from '../src/whatsapp.js'
 import { sampleBrain } from '../src/sample-brain.js'
 import { checkReply } from '../src/rules.js'
 import { build } from '../src/config.js'
-import { INBOX_JS, SIMULATOR_JS } from '../src/pages.js'
+import { SIMULATOR_JS } from '../src/pages.js'
+import { APP_JS as INBOX_JS, inboxPage } from '../src/inbox-ui.js'
 import biz from '../config/orbelis.json' with { type: 'json' }
 
 const SECRET = 'test-app-secret'
@@ -414,4 +415,57 @@ test('the sign-in email shows the code big, says when it ends, and links only to
   const links = [...m.html.matchAll(/href="([^"]+)"/g)].map((x) => x[1])
   assert.deepEqual(links, ['https://orbelis.co'])
   assert.doesNotMatch(m.html, /<img/)
+})
+
+test('a lead added by hand shows in the list, takes a next step, and refuses WhatsApp replies', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx)
+  const bad = await apiCall(ctx, cookie, '/api/leads', 'POST', { name: '' })
+  assert.equal(bad.status, 400)
+  const r = await apiCall(ctx, cookie, '/api/leads', 'POST', { name: 'Walk-in bakery', contact: '+91 98 7654', need: 'website', source: 'manual', notes: 'Met at the shop' })
+  assert.equal(r.status, 201)
+  const { lead } = await r.json()
+  assert.equal(lead.source, 'manual')
+  assert.equal(lead.stage, 'new')
+  const list = await (await apiCall(ctx, cookie, '/api/leads?stage=')).json()
+  assert.ok(list.leads.some(l => l.id === lead.id))
+  const p = await apiCall(ctx, cookie, `/api/leads/${lead.id}`, 'PATCH', { next_step: 'Send the quote', next_due: '2027-01-05', stage: 'quoted' })
+  const updated = (await p.json()).lead
+  assert.equal(updated.next_step, 'Send the quote')
+  assert.equal(updated.stage, 'quoted')
+  assert.equal((await apiCall(ctx, cookie, `/api/leads/${lead.id}`, 'PATCH', { next_due: 'soon' })).status, 400)
+  const reply = await apiCall(ctx, cookie, `/api/leads/${lead.id}/reply`, 'POST', { text: 'Hello' })
+  assert.equal(reply.status, 400)
+  assert.equal(ctx.wa.sent.length, 0)
+})
+
+test('tasks can be added, ticked, listed per lead and deleted, and due ones show on Home', async () => {
+  const ctx = setup()
+  const cookie = await signIn(ctx)
+  const { lead } = await (await apiCall(ctx, cookie, '/api/leads', 'POST', { name: 'Tailor shop' })).json()
+  assert.equal((await apiCall(ctx, cookie, '/api/tasks', 'POST', { text: '' })).status, 400)
+  assert.equal((await apiCall(ctx, cookie, '/api/tasks', 'POST', { text: 'x', lead_id: 'nosuchlead1' })).status, 404)
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)
+  const t1 = (await (await apiCall(ctx, cookie, '/api/tasks', 'POST', { text: 'Call them back', due_date: today, lead_id: lead.id })).json()).task
+  await apiCall(ctx, cookie, '/api/tasks', 'POST', { text: 'Tidy the price list' })
+  const forLead = await (await apiCall(ctx, cookie, `/api/tasks?view=all&lead=${lead.id}`)).json()
+  assert.equal(forLead.tasks.length, 1)
+  assert.equal(forLead.tasks[0].lead_name, 'Tailor shop')
+  let home = await (await apiCall(ctx, cookie, '/api/home')).json()
+  assert.equal(home.dueTasks.length, 1)
+  assert.ok(home.fresh.some(l => l.id === lead.id))
+  assert.equal(home.totalLeads, 1)
+  await apiCall(ctx, cookie, `/api/tasks/${t1.id}`, 'PATCH', { done: true })
+  home = await (await apiCall(ctx, cookie, '/api/home')).json()
+  assert.equal(home.dueTasks.length, 0)
+  assert.equal((await (await apiCall(ctx, cookie, '/api/tasks?view=done')).json()).tasks.length, 1)
+  assert.equal((await apiCall(ctx, cookie, `/api/tasks/${t1.id}`, 'DELETE')).status, 200)
+  assert.equal((await (await apiCall(ctx, cookie, '/api/tasks?view=all')).json()).tasks.length, 1)
+})
+
+test('the new inbox has no inline styles or scripts, so the page rules allow it', () => {
+  const page = inboxPage()
+  assert.doesNotMatch(page, / style=/)
+  assert.doesNotMatch(page, /<script>/)
+  assert.doesNotMatch(page, /onclick=/)
 })

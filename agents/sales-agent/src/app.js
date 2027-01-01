@@ -5,8 +5,15 @@ import { readWebhook, verifySignature, sign } from './whatsapp.js'
 import { OwnerError } from './agent.js'
 import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, samePhone, randomCode, randomId, hashCode, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN } from './auth.js'
 import { STAGES } from './brain.js'
-import { loginPage, inboxPage, INBOX_CSS, INBOX_JS, simulatorPage, SIMULATOR_JS } from './pages.js'
+import { todayIn } from './store.js'
+import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
+import { inboxPage, APP_CSS, APP_JS } from './inbox-ui.js'
 
+// The login styles stay in pages.js; everything after its /* app */ mark is replaced by the new inbox.
+const CSS = INBOX_CSS.split('/* app */')[0] + APP_CSS
+
+const NEEDS = ['website', 'app', 'ai_tool', 'not_sure', 'other']
+const DATE = /^\d{4}-\d{2}-\d{2}$/
 const LOGIN_LIMIT = 10          // wrong codes from one address in 15 minutes
 const LOGIN_WINDOW_MS = 15 * 60_000
 const SENT_WA = 'If that number is set up, a code is on its way. It comes on WhatsApp, or by email if WhatsApp is not available.'
@@ -137,7 +144,38 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const url = new URL(req.url)
       return json({ leads: await store.leads({ stage: url.searchParams.get('stage') || '', q: url.searchParams.get('q')?.slice(0, 80) || '' }), counts: await store.counts(), mode: config.mode, transport: config.transportName })
     }
-    if ((m = path.match(/^\/api\/leads\/(\d{6,20})$/))) {
+    if (path === '/api/home' && req.method === 'GET') {
+      const today = todayIn(new Date())
+      return json({ today, ...(await store.home(today)), transport: config.transportName })
+    }
+    if (path === '/api/leads' && req.method === 'POST') {
+      const name = String(body.name ?? '').trim()
+      if (!name) return json({ error: 'Add a name.' }, 400)
+      const source = body.source === 'website' ? 'website' : 'manual'
+      const lead = await store.createLead({ name, phone: String(body.contact ?? '').trim(), need: NEEDS.includes(body.need) ? body.need : '', notes: String(body.notes ?? ''), business: String(body.business ?? ''), source })
+      return json({ lead }, 201)
+    }
+    if (path === '/api/tasks' && req.method === 'GET') {
+      const url = new URL(req.url)
+      return json({ tasks: await store.tasks({ view: url.searchParams.get('view') || 'open', leadId: url.searchParams.get('lead') || '' }), today: todayIn(new Date()) })
+    }
+    if (path === '/api/tasks' && req.method === 'POST') {
+      const text = String(body.text ?? '').trim()
+      if (!text) return json({ error: 'Write the task.' }, 400)
+      if (body.due_date && !DATE.test(body.due_date)) return json({ error: 'That date does not look right.' }, 400)
+      if (body.lead_id && !(await store.lead(String(body.lead_id)))) return json({ error: 'No such lead.' }, 404)
+      return json({ task: await store.addTask({ text, dueDate: body.due_date || null, leadId: body.lead_id ? String(body.lead_id) : null, client: String(body.client ?? '') }) }, 201)
+    }
+    if ((m = path.match(/^\/api\/tasks\/(\d+)$/))) {
+      const task = await store.task(Number(m[1]))
+      if (!task) return json({ error: 'No such task.' }, 404)
+      if (req.method === 'PATCH') {
+        if (body.due_date && !DATE.test(body.due_date)) return json({ error: 'That date does not look right.' }, 400)
+        return json({ task: await store.updateTask(task.id, body) })
+      }
+      if (req.method === 'DELETE') { await store.deleteTask(task.id); return json({ ok: true }) }
+    }
+    if ((m = path.match(/^\/api\/leads\/([a-z0-9]{6,24})$/))) {
       const lead = await store.lead(m[1])
       if (!lead) return json({ error: 'No such lead.' }, 404)
       if (req.method === 'GET') {
@@ -146,20 +184,27 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       }
       if (req.method === 'PATCH') {
         const patch = {}
-        for (const k of ['name', 'business', 'business_type', 'size', 'need', 'problem', 'timeline', 'budget', 'location', 'notes', 'summary']) {
+        for (const k of ['name', 'business', 'business_type', 'size', 'need', 'problem', 'timeline', 'budget', 'location', 'notes', 'summary', 'next_step']) {
           if (typeof body[k] === 'string') patch[k] = body[k].slice(0, k === 'notes' ? 4000 : 500)
         }
         if (typeof body.stage === 'string') {
           if (!STAGES.includes(body.stage)) return json({ error: 'Unknown stage.' }, 400)
           patch.stage = body.stage
         }
+        if ('next_due' in body) {
+          if (body.next_due && !DATE.test(body.next_due)) return json({ error: 'That date does not look right.' }, 400)
+          patch.next_due = body.next_due || null
+        }
+        if (typeof body.phone === 'string' && lead.source !== 'whatsapp') patch.phone = body.phone.slice(0, 120)
         if (typeof body.ai_off === 'boolean') patch.ai_off = body.ai_off
         if (body.resume_ai === true) { patch.ai_paused_until = null; patch.ai_off = false }
         if (body.done === true) { patch.needs_owner = false; patch.owner_reason = '' }
         return json({ lead: await store.update(lead.id, patch) })
       }
     }
-    if ((m = path.match(/^\/api\/leads\/(\d{6,20})\/reply$/)) && req.method === 'POST') {
+    if ((m = path.match(/^\/api\/leads\/([a-z0-9]{6,24})\/reply$/)) && req.method === 'POST') {
+      const lead = await store.lead(m[1])
+      if (lead && lead.source !== 'whatsapp') return json({ error: 'This lead did not come from WhatsApp, so reply by phone or email.' }, 400)
       return json({ message: await agent.ownerReply(m[1], body.text) })
     }
     if ((m = path.match(/^\/api\/drafts\/(\d+)$/)) && req.method === 'POST') {
@@ -202,14 +247,14 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       }
       if (path === '/login' || path.startsWith('/login/')) return await login(req, path)
       if (path === '/logout' && req.method === 'POST') return redirect('/login', { 'Set-Cookie': clearSession({ secure }) })
-      if (path === '/inbox.css') return asset(INBOX_CSS, 'text/css')
+      if (path === '/inbox.css') return asset(CSS, 'text/css')
 
       if (!(await signedIn(req))) {
         if (path.startsWith('/api/')) return json({ error: 'Please sign in again.' }, 401)
         return redirect('/login')
       }
       if (path === '/' || path === '/inbox') return html(inboxPage())
-      if (path === '/inbox.js') return asset(INBOX_JS, 'text/javascript')
+      if (path === '/inbox.js') return asset(APP_JS, 'text/javascript')
       if (path.startsWith('/api/')) return await api(req, path)
       return json({ error: 'Not found.' }, 404)
     } catch (e) {
