@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>relay</title>
+<body>sending…<script>
+const f = new URLSearchParams(location.search).get('f');
+if (f && /^\/social-queue\/[\w\-\/]+\.(jpg|png)$/.test(f) && window.opener) {
+  fetch(f).then(r => r.blob()).then(b => {
+    window.opener.postMessage({ orbelisRelay: true, name: f.split('/').pop(), blob: b }, '*');
+    document.body.textContent = 'sent ' + f;
+  });
+} else document.body.textContent = 'nothing to send';
+</script>
