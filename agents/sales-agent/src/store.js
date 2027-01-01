@@ -12,6 +12,7 @@ const MIGRATIONS = [
   'ALTER TABLE leads ADD COLUMN next_due TEXT',
 ]
 import { createMoney } from './money.js'
+import { createClients } from './clients.js'
 
 export async function migrate(db) {
   for (const sql of MIGRATIONS) {
@@ -32,6 +33,7 @@ export function createStore(db, { now = () => new Date() } = {}) {
 
   return {
     ...createMoney(db, { now, today: () => todayIn(now()) }),
+    ...createClients(db, { now }),
     now: iso,
 
     async lead(id) {
@@ -178,12 +180,13 @@ export function createStore(db, { now = () => new Date() } = {}) {
       return this.lead(id)
     },
 
-    async tasks({ view = 'open', leadId } = {}) {
+    async tasks({ view = 'open', leadId, client } = {}) {
       const where = []
       const args = []
       if (view === 'open') where.push('t.done = 0')
       if (view === 'done') where.push('t.done = 1')
       if (leadId) { where.push('t.lead_id = ?'); args.push(leadId) }
+      if (client) { where.push('t.client = ? COLLATE NOCASE'); args.push(client) }
       return all(
         `SELECT t.*, COALESCE(NULLIF(l.name, ''), NULLIF(l.profile_name, ''), l.phone) AS lead_name
          FROM tasks t LEFT JOIN leads l ON l.id = t.lead_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''}

@@ -120,6 +120,21 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE INDEX IF NOT EXISTS payments_by_invoice ON payments(invoice_id);
 
+-- Clients Orbelis already works for. Their money comes from invoices whose client name or business
+-- matches, and their tasks from tasks.client.
+CREATE TABLE IF NOT EXISTS clients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT '',   -- '' (not recorded) | in_progress | live | paused | done
+  website TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  next_step TEXT NOT NULL DEFAULT '',
+  next_due TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 -- Sign-in is by one-time code only (no passwords). Codes are stored hashed.
 CREATE TABLE IF NOT EXISTS login_codes (
   id TEXT PRIMARY KEY,               -- random; kept in a short-lived cookie between the two steps
