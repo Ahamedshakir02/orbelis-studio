@@ -1,0 +1,10 @@
+Client site health, December 2026
+
+- Holytouch: online 9.86%, speed phone – / desktop –, cert until 2027-03-31 -> 1 outage(s)
+- Safari Typing Services: online 100%, speed phone – / desktop –, cert until 2027-02-01 -> all good
+- Sea Shark Shipping Services: online 100%, speed phone – / desktop –, cert until 2027-01-27 -> cert 26d
+- VFC Arts, Sports & Welfare Club: online 0%, speed phone – / desktop –, cert until 2027-03-31 -> 1 outage(s)
+
+Not checked (no live URL in sites.json): Mr Eggy
+
+Each client's one-page PDF is attached. Read it before forwarding; nothing was sent to any client.
