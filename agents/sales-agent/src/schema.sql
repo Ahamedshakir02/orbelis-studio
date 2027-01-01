@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS leads (
   needs_owner INTEGER NOT NULL DEFAULT 0,
   owner_reason TEXT NOT NULL DEFAULT '',
   ai_off INTEGER NOT NULL DEFAULT 0,       -- Shakir switched the assistant off for this chat
-  ai_paused_until TEXT,                    -- set when Shakir replies himself
+  ai_paused_until TEXT,                    -- set when Shakir replies in the chat
   last_in_at TEXT,                         -- last customer message (for the 24-hour rule)
   last_message_at TEXT,
   created_at TEXT NOT NULL,

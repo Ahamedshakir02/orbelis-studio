@@ -6,11 +6,11 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "d1_databases": [
-    { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "REPLACE_AFTER_wrangler_d1_create" }
+    { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "27f5b456-8c2b-45ba-87a5-fbe725853b11" }
   ],
   "vars": {
     "AGENT_MODE": "auto",
-    "INBOX_URL": "https://admin.orbelis.co/inbox"
+    "INBOX_URL": "https://orbelis-sales-agent.ahamedshakir02.workers.dev/inbox"
   }
   // Secrets (wrangler secret put NAME): WA_TOKEN, WA_PHONE_NUMBER_ID, WA_APP_SECRET, WA_VERIFY_TOKEN,
   // WA_LOGIN_TEMPLATE, ANTHROPIC_API_KEY, SESSION_SECRET, OWNER_PHONE, OWNER_EMAIL, OWNER_WHATSAPP (optional), WA_BUSINESS_PHONE, RESEND_API_KEY
