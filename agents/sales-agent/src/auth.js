@@ -12,10 +12,10 @@ const CHALLENGE_COOKIE = 'orbelis_signin'
 export const SESSION_MS = 12 * 3600_000
 export const CODE_MS = 5 * 60_000
 export const MAX_TRIES = 5
-export const MAX_CODES_PER_15_MIN = 4   // real code emails, for everyone together
+export const MAX_CODES_PER_15_MIN = 4   // real code emails to one allowed address
 export const MAX_CODES_PER_IP = 3        // real code emails asked for from one address
 export const MAX_RESENDS = 2             // "Send a new code" on one sign-in
-export const MAX_CODE_EMAILS_PER_DAY = 20 // keeps the email allowance (shared with BeatBook) safe
+export const MAX_CODE_EMAILS_PER_DAY = 10 // to one allowed address; so a stranger who fills one address's limit never blocks the other
 
 function b64url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/[+/=]/g, (c) => ({ '+': '-', '/': '_', '=': '' })[c])

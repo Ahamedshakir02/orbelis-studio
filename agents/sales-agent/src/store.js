@@ -253,12 +253,12 @@ export function createStore(db, { now = () => new Date() } = {}) {
     },
     /** How many codes were asked for since a time: for the owner (real ones) and from one address. */
     /** Code emails sent in the last 24 hours, first codes and new codes together. */
-    async codeEmailsToday() {
-      const r = await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND created_at > ?', new Date(now().getTime() - 86_400_000).toISOString())
+    async codeEmailsToday(to) {
+      const r = await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, new Date(now().getTime() - 86_400_000).toISOString())
       return r?.n ?? 0
     },
-    async codeRequests(sinceIso, ip) {
-      const real = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND created_at > ?', sinceIso)
+    async codeRequests(sinceIso, ip, to = '') {
+      const real = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, sinceIso)
       const realFromIp = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND ip = ? AND created_at > ?', ip, sinceIso)
       const fromIp = await one('SELECT COUNT(*) AS n FROM login_codes WHERE ip = ? AND created_at > ?', ip, sinceIso)
       return { real: real?.n ?? 0, realFromIp: realFromIp?.n ?? 0, fromIp: fromIp?.n ?? 0 }
