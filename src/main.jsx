@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { view } from './site/views.jsx'
 import { injectStructuredData } from './lib/seo.js'
+import { startCounting } from './lib/count.js'
 import './site/fonts.css'
 import './site/site.css'
 
@@ -16,6 +17,7 @@ import './site/site.css'
  */
 const page = document.body.dataset.page || 'home'
 if (page === 'home') injectStructuredData()
+startCounting()
 
 const root = document.getElementById('root')
 const app = <React.StrictMode>{view(page)}</React.StrictMode>

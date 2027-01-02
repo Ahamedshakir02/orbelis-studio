@@ -1,0 +1,17 @@
+{
+  "name": "orbelis-sales-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Answers new enquiries on the Orbelis WhatsApp number, finds out what each person needs, and keeps every lead and chat in one private inbox.",
+  "scripts": {
+    "demo": "SIMULATOR=1 node --no-warnings src/local.js",
+    "start": "node --no-warnings src/local.js",
+    "test": "node --no-warnings --test test/*.test.js",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "engines": { "node": ">=22.13" }
+}

@@ -86,7 +86,7 @@ export default function Contact() {
       />
       <section className="wrap contact">
         <div className="contact-side">
-          <a href={WA_HELLO} className="cbig tone-sun">
+          <a href={WA_HELLO} data-wa="contact" className="cbig tone-sun">
             <span className="cbig-k">WhatsApp, fastest</span>
             <span className="cbig-v">{PHONE}</span>
           </a>
