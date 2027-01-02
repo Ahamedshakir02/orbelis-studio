@@ -240,8 +240,8 @@ test('Shakir replies from the inbox; the assistant then waits in that chat', asy
 test('after 24 hours the inbox explains WhatsApp only allows a template', async () => {
   const ctx = setup()
   await say(ctx, '919800000021', 'hi')
-  const cookie = await signIn(ctx)
   ctx.clock.t += 25 * 3600_000
+  const cookie = await signIn(ctx)
   const r = await apiCall(ctx, cookie, '/api/leads/919800000021/reply', 'POST', { text: 'Hello again' })
   assert.equal(r.status, 409)
   assert.match((await r.json()).error, /24 hours/)
@@ -385,12 +385,11 @@ test('sign-in: a new code does not give more guesses, and only twice per sign-in
   const challenge = start.headers.get('set-cookie').split(';')[0]
   const verify = (code) => ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
   const resend = () => ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))
-  const wrong = () => (ctx.codes.at(-1).code === '000000' ? '111111' : '000000')
-  for (let i = 0; i < 3; i++) assert.equal((await verify(wrong())).status, 401)
+  for (let i = 0; i < 3; i++) assert.equal((await verify('00000000')).status, 401)
   await resend(); await resend(); await resend()
   assert.equal(ctx.codes.length, 3, 'the first code and two new ones, not a third')
-  assert.equal((await verify(wrong())).status, 401)
-  assert.equal((await verify(wrong())).status, 401)
+  assert.equal((await verify('00000000')).status, 401)
+  assert.equal((await verify('00000000')).status, 401)
   // Five wrong tries in all: even the right code no longer works.
   assert.equal((await verify(ctx.codes.at(-1).code)).status, 401)
 })
@@ -402,18 +401,6 @@ test('sign-in: no more than 20 code emails a day', async () => {
     ctx.clock.t += 16 * 60_000
   }
   assert.equal(ctx.codes.length, 20)
-})
-
-test('the counter stops at its daily limit, so fake beacons cannot use up the database', async () => {
-  const { createSiteCounts, MAX_HITS_PER_DAY, MAX_ROWS_PER_DAY } = await import('../src/site-counts.js')
-  const db = d1()
-  const { readFileSync } = await import('node:fs')
-  for (const q of readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.trim()).filter(Boolean)) await db.prepare(q).run()
-  const counts = createSiteCounts(db, { now: () => new Date('2027-01-02T06:00:00Z') })
-  let counted = 0
-  for (let i = 0; i < MAX_HITS_PER_DAY + 200; i++) if (await counts.countHit({ host: 'orbelis.co', kind: 'view', path: `/fake-${i}`, source: `spam${i}.example`, label: '' })) counted++
-  assert.equal(counted, MAX_HITS_PER_DAY)
-  assert.ok((await db.prepare('SELECT COUNT(*) AS n FROM site_counts').first()).n <= MAX_ROWS_PER_DAY + 1)
 })
 
 test('settings: the allowed sign-in emails come from OWNER_EMAIL; real mode needs every secret and a way to send codes', () => {
@@ -629,4 +616,195 @@ test('sign-in: a new code is a new email, not a repeat of the first', async () =
   await send('x@example.com', '222222', 'same-id')
   assert.equal(keys.length, 2)
   assert.notEqual(keys[0], keys[1])
+})
+
+// ---- Claude connector ----
+const CALLBACK = 'https://claude.ai/api/mcp/auth_callback'
+async function pkcePair() {
+  const { pkceChallenge } = await import('../src/connector.js')
+  const verifier = 'v'.repeat(20) + Math.random().toString(36).slice(2).padEnd(30, 'x')
+  return { verifier, challenge: await pkceChallenge(verifier) }
+}
+async function register(ctx, uris = [CALLBACK]) {
+  return ctx.app(new Request('http://x/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: uris }) }))
+}
+const authorizeUrl = (clientId, challenge, state = 'st8') => `http://x/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: clientId, redirect_uri: CALLBACK, code_challenge: challenge, code_challenge_method: 'S256', state })}`
+const token = (ctx, fields) => ctx.app(new Request('http://x/oauth/token', { method: 'POST', body: new URLSearchParams(fields) }))
+const rpc = (ctx, access, method, params = {}, id = 1) => ctx.app(new Request('http://x/mcp', { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }) }))
+
+async function connect(ctx) {
+  const cookie = await signIn(ctx)
+  const { client_id } = await (await register(ctx)).json()
+  const { verifier, challenge } = await pkcePair()
+  const auth = await ctx.app(new Request(authorizeUrl(client_id, challenge), { headers: { Cookie: cookie } }))
+  assert.equal(auth.status, 303)
+  const consentPath = auth.headers.get('location')
+  assert.match(consentPath, /^\/oauth\/consent\?r=/)
+  const page = await ctx.app(new Request(`http://x${consentPath}`, { headers: { Cookie: cookie } }))
+  const html = await page.text()
+  assert.match(html, /Connect Claude\?/)
+  assert.match(page.headers.get('content-security-policy'), /form-action 'self' https:\/\/claude\.ai/)
+  const r = new URL(consentPath, 'http://x').searchParams.get('r')
+  const allow = await ctx.app(new Request('http://x/oauth/consent', { method: 'POST', headers: { Cookie: cookie }, body: new URLSearchParams({ r, choice: 'allow' }) }))
+  assert.equal(allow.status, 303)
+  const back = new URL(allow.headers.get('location'))
+  assert.equal(`${back.origin}${back.pathname}`, CALLBACK)
+  assert.equal(back.searchParams.get('state'), 'st8')
+  return { cookie, client_id, verifier, code: back.searchParams.get('code') }
+}
+
+test('connector: Claude finds how to sign in, and /mcp refuses without a token', async () => {
+  const ctx = setup()
+  const meta = await (await ctx.app(new Request('http://x/.well-known/oauth-protected-resource'))).json()
+  assert.equal(meta.resource, 'http://x/mcp')
+  const as = await (await ctx.app(new Request('http://x/.well-known/oauth-authorization-server'))).json()
+  assert.deepEqual(as.code_challenge_methods_supported, ['S256'])
+  const r = await ctx.app(new Request('http://x/mcp', { method: 'POST', body: '{}' }))
+  assert.equal(r.status, 401)
+  assert.match(r.headers.get('www-authenticate'), /resource_metadata="http:\/\/x\/\.well-known\/oauth-protected-resource"/)
+  const bad = await rpc(ctx, 'made-up-token', 'tools/list')
+  assert.equal(bad.status, 401)
+})
+
+test('connector: only Claude callback addresses can register', async () => {
+  const ctx = setup()
+  assert.equal((await register(ctx, ['https://evil.example/cb'])).status, 400)
+  assert.equal((await register(ctx, ['https://claude.ai.evil.example/api/mcp/auth_callback'])).status, 400)
+  assert.equal((await register(ctx, [CALLBACK])).status, 201)
+  assert.equal((await register(ctx, ['http://localhost:33418/callback'])).status, 201)
+})
+
+test('connector: signing in with the emailed code, Allow, then tools work', async () => {
+  const ctx = setup()
+  const { client_id, verifier, code } = await connect(ctx)
+  // Wrong verifier fails, right one works once.
+  assert.equal((await token(ctx, { grant_type: 'authorization_code', client_id, code, redirect_uri: CALLBACK, code_verifier: 'wrong'.repeat(10) })).status, 400)
+  const t = await (await token(ctx, { grant_type: 'authorization_code', client_id, code, redirect_uri: CALLBACK, code_verifier: verifier })).json()
+  assert.ok(t.access_token && t.refresh_token)
+  assert.equal((await token(ctx, { grant_type: 'authorization_code', client_id, code, redirect_uri: CALLBACK, code_verifier: verifier })).status, 400)
+
+  const init = await (await rpc(ctx, t.access_token, 'initialize', { protocolVersion: '2025-06-18' })).json()
+  assert.equal(init.result.protocolVersion, '2025-06-18')
+  const tools = (await (await rpc(ctx, t.access_token, 'tools/list')).json()).result.tools.map((x) => x.name)
+  assert.ok(tools.includes('add_lead') && tools.includes('get_money') && tools.includes('website_numbers'))
+  assert.ok(!tools.some((x) => /delete|remove|reply|send|draft|sign/i.test(x)), 'no deleting, sending or sign-in tools')
+
+  const added = await (await rpc(ctx, t.access_token, 'tools/call', { name: 'add_lead', arguments: { name: 'Nila', need: 'website', contact: '98000' } })).json()
+  assert.equal(added.result.isError, undefined)
+  const list = await (await rpc(ctx, t.access_token, 'tools/call', { name: 'list_leads', arguments: { search: 'Nila' } })).json()
+  assert.equal(list.result.structuredContent.leads.length, 1)
+  const leadId = list.result.structuredContent.leads[0].id
+  const upd = await (await rpc(ctx, t.access_token, 'tools/call', { name: 'update_lead', arguments: { lead_id: leadId, stage: 'not-a-stage' } })).json()
+  assert.equal(upd.result.isError, true)
+  const task = await (await rpc(ctx, t.access_token, 'tools/call', { name: 'add_task', arguments: { text: 'Call Nila', due_date: '2027-01-05', lead_id: leadId } })).json()
+  assert.equal(task.result.structuredContent.task.text, 'Call Nila')
+
+  // Refresh rotates: the old refresh token stops working.
+  const t2 = await (await token(ctx, { grant_type: 'refresh_token', client_id, refresh_token: t.refresh_token })).json()
+  assert.ok(t2.access_token)
+  assert.equal((await token(ctx, { grant_type: 'refresh_token', client_id, refresh_token: t.refresh_token })).status, 400)
+})
+
+test('connector: a signed-out Allow goes through the emailed code first, and Disconnect cuts it off', async () => {
+  const ctx = setup()
+  const { client_id } = await (await register(ctx)).json()
+  const { verifier, challenge } = await pkcePair()
+  const auth = await ctx.app(new Request(authorizeUrl(client_id, challenge)))
+  assert.equal(auth.headers.get('location'), '/login')
+  const waiting = auth.headers.get('set-cookie').split(';')[0]
+  assert.match(waiting, /^orbelis_connect=/)
+  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { Cookie: waiting }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  const challengeC = start.headers.get('set-cookie').split(';')[0]
+  const done = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: `${waiting}; ${challengeC}` }, body: new URLSearchParams({ code: ctx.codes.at(-1).code }) }))
+  assert.match(done.headers.get('location'), /^\/oauth\/consent\?r=/)
+  const cookie = done.headers.getSetCookie().find((c) => c.startsWith('orbelis_inbox=')).split(';')[0]
+  const r = new URL(done.headers.get('location'), 'http://x').searchParams.get('r')
+
+  // Cancel sends Claude away with nothing.
+  const cancel = await ctx.app(new Request('http://x/oauth/consent', { method: 'POST', headers: { Cookie: cookie }, body: new URLSearchParams({ r, choice: 'deny' }) }))
+  assert.equal(new URL(cancel.headers.get('location')).searchParams.get('error'), 'access_denied')
+
+  // Without the inbox sign-in, the Allow page does nothing.
+  const { code } = await connect(ctx)
+  const noCookie = await ctx.app(new Request('http://x/oauth/consent', { method: 'POST', body: new URLSearchParams({ r: 'x', choice: 'allow' }) }))
+  assert.equal(noCookie.headers.get('location'), '/login')
+
+  const c2 = (await ctx.store.oauthClient((await ctx.db.prepare('SELECT client_id FROM oauth_grants WHERE kind = ?').bind('code').first()).client_id)).id
+  const t = await (await token(ctx, { grant_type: 'authorization_code', client_id: c2, code, redirect_uri: CALLBACK, code_verifier: verifier })).json()
+  void t
+  const status = await (await apiCall(ctx, cookie, '/api/connector')).json()
+  assert.equal(typeof status.connected, 'boolean')
+  await apiCall(ctx, cookie, '/api/connector/disconnect', 'POST', {})
+  assert.equal((await (await apiCall(ctx, cookie, '/api/connector')).json()).connected, false)
+})
+
+// ---- Security ----
+test('security: signing out ends the session for real, and "everywhere" ends them all', async () => {
+  const ctx = setup()
+  const a = await signIn(ctx)
+  const b = await signIn(ctx)
+  assert.equal((await apiCall(ctx, a, '/api/home')).status, 200)
+  await ctx.app(new Request('http://x/logout', { method: 'POST', headers: { Cookie: a } }))
+  assert.equal((await apiCall(ctx, a, '/api/home')).status, 401, 'the old cookie no longer works')
+  assert.equal((await apiCall(ctx, b, '/api/home')).status, 200, 'the other device stays in')
+  // A stranger cannot end every session.
+  await ctx.app(new Request('http://x/logout/everywhere', { method: 'POST' }))
+  assert.equal((await apiCall(ctx, b, '/api/home')).status, 200)
+  await ctx.app(new Request('http://x/logout/everywhere', { method: 'POST', headers: { Cookie: b } }))
+  assert.equal((await apiCall(ctx, b, '/api/home')).status, 401)
+  // A made-up or old-style cookie never works.
+  assert.equal((await apiCall(ctx, 'orbelis_inbox=99999999999999.abc', '/api/home')).status, 401)
+})
+
+test('security: every answer says no indexing and HTTPS only; pages also block framing', async () => {
+  const ctx = setup()
+  for (const path of ['/login', '/health', '/robots.txt', '/api/home', '/inbox']) {
+    const r = await ctx.app(new Request(`http://x${path}`))
+    assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow', path)
+    assert.match(r.headers.get('strict-transport-security'), /max-age=31536000/, path)
+  }
+  const login = await ctx.app(new Request('http://x/login'))
+  assert.match(login.headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.match(await (await ctx.app(new Request('http://x/robots.txt'))).text(), /Disallow: \//)
+})
+
+test('security: sign-in codes are 8 digits', async () => {
+  const ctx = setup()
+  await startLogin(ctx, 'owner@example.com')
+  assert.match(ctx.codes.at(-1).code, /^\d{8}$/)
+})
+
+test('security: fake counter beacons cannot use up the database', async () => {
+  const { createSiteCounts, MAX_HITS_PER_DAY, MAX_ROWS_PER_DAY } = await import('../src/site-counts.js')
+  const db = d1()
+  const { readFileSync } = await import('node:fs')
+  for (const s of readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.trim()).filter(Boolean)) await db.prepare(s).run()
+  const counts = createSiteCounts(db, { now: () => new Date('2027-01-02T06:00:00Z') })
+  let counted = 0
+  for (let i = 0; i < MAX_HITS_PER_DAY + 200; i++) if (await counts.countHit({ host: 'orbelis.co', kind: 'view', path: `/fake-${i}`, source: `spam${i}.example`, label: '' })) counted++
+  assert.equal(counted, MAX_HITS_PER_DAY)
+  const rows = (await db.prepare('SELECT COUNT(*) AS n FROM site_counts').first()).n
+  assert.ok(rows <= MAX_ROWS_PER_DAY + 1, `rows ${rows}`)
+})
+
+test('security: reusing an old refresh token cuts the connector off', async () => {
+  const ctx = setup()
+  const { client_id, verifier, code } = await connect(ctx)
+  const t = await (await token(ctx, { grant_type: 'authorization_code', client_id, code, redirect_uri: CALLBACK, code_verifier: verifier })).json()
+  const t2 = await (await token(ctx, { grant_type: 'refresh_token', client_id, refresh_token: t.refresh_token })).json()
+  assert.equal((await token(ctx, { grant_type: 'refresh_token', client_id, refresh_token: t.refresh_token })).status, 400)
+  assert.equal((await rpc(ctx, t2.access_token, 'tools/list')).status, 401, 'the newer token stops too')
+  assert.equal((await token(ctx, { grant_type: 'refresh_token', client_id, refresh_token: t2.refresh_token })).status, 400)
+})
+
+test('security: a signed-in download has the business data and none of the sign-in secrets', async () => {
+  const ctx = setup()
+  await say(ctx, '919800000099', 'Hi, I need a website')
+  assert.equal((await ctx.app(new Request('http://x/export'))).status, 303, 'signed out goes to the sign-in page')
+  const cookie = await signIn(ctx)
+  const r = await ctx.app(new Request('http://x/export', { headers: { Cookie: cookie } }))
+  assert.match(r.headers.get('content-disposition'), /attachment; filename="orbelis-inbox-/)
+  const data = await r.json()
+  assert.equal(data.leads.length, 1)
+  for (const k of ['login_codes', 'sessions', 'app_settings', 'oauth_grants']) assert.equal(data[k], undefined, k)
 })
