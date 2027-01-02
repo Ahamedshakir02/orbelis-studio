@@ -118,7 +118,7 @@ export function Header({ page }) {
           <a href="/contact" aria-current={page === 'contact' ? 'page' : undefined}>Contact</a>
           <div className="menu-actions">
             <a href="/contact" className="btn btn-cobalt">Tell us what you need</a>
-            <a href={WA_HELLO} className="btn btn-line">WhatsApp</a>
+            <a href={WA_HELLO} data-wa="header" className="btn btn-line">WhatsApp</a>
           </div>
         </nav>
       </div>
@@ -134,7 +134,7 @@ export function PhoneBar() {
   return (
     <div className="pbar" role="region" aria-label="Quick contact">
       <a href="/contact" className="pbar-main">Tell us what you need</a>
-      <a href={WA_HELLO} className="pbar-wa" aria-label="WhatsApp us">
+      <a href={WA_HELLO} data-wa="bar" className="pbar-wa" aria-label="WhatsApp us">
         <WhatsAppIcon />
       </a>
     </div>
@@ -173,7 +173,7 @@ export function ContactBand() {
         <h2 className="band-h">Tell us what you need.</h2>
         <p className="band-p">In plain words, on WhatsApp or email. We’ll come back with what we’d build first and a clear quote.</p>
         <div className="band-btns">
-          <a href={WA_HELLO} className="btn btn-sun btn-lg">WhatsApp {PHONE}</a>
+          <a href={WA_HELLO} data-wa="cta" className="btn btn-sun btn-lg">WhatsApp {PHONE}</a>
           <a href={`mailto:${EMAIL}`} className="btn btn-wline btn-lg">{EMAIL}</a>
         </div>
       </div>
@@ -198,7 +198,7 @@ export function PageHero({ kicker, title, lead, actions = true }) {
           {actions && (
             <div className="phero-btns">
               <a href="/contact" className="btn btn-cobalt btn-lg">Tell us what you need</a>
-              <a href={WA_HELLO} className="btn btn-line btn-lg">WhatsApp</a>
+              <a href={WA_HELLO} data-wa="hero" className="btn btn-line btn-lg">WhatsApp</a>
             </div>
           )}
         </div>

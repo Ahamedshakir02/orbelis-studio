@@ -13,7 +13,7 @@
  */
 import { brand } from './site.js'
 
-export const lastUpdated = '19 December 2026'
+export const lastUpdated = '2 January 2027'
 
 export const privacy = {
   slug: 'privacy',
@@ -32,7 +32,7 @@ export const privacy = {
       h: 'Cookies and analytics',
       p: [
         'This site sets no advertising cookies and runs no cross-site tracking.',
-        'We use Cloudflare Web Analytics to count visits. It sets no cookies and gives you no identifier. We see only totals: which pages are viewed, which sites visitors come from, general details such as country, browser and device type, and how fast pages load.',
+        'We count visits with our own small counter. It sets no cookies, stores nothing in your browser and gives you no identifier, and your IP address is not stored. When a page opens, it sends the page address and the name of the site you came from (such as google.com, never the full link). When you tap a WhatsApp button, it sends which button it was. We keep only daily totals of these, for about a year.',
         'If a cookie-setting analytics provider is ever added, it will load only after you accept it in a banner, and your answer will be kept in your browser so you are not asked again. None is in use today, so no banner appears.',
         'If you switch between the light and dark theme, that choice is kept in your browser\'s local storage. It is not sent to us, and clearing site data resets it.',
       ],
