@@ -579,3 +579,14 @@ test('the site counter keeps daily totals only, for orbelis.co, and ignores bots
   // The numbers are private.
   assert.equal((await ctx.app(new Request('http://x/api/site'))).status, 401)
 })
+
+test('sign-in: a new code is a new email, not a repeat of the first', async () => {
+  const { emailCodeSender } = await import('../src/auth.js')
+  const keys = []
+  const send = emailCodeSender({ apiKey: 'k', from: 'a@b.c', fetchImpl: async (_u, o) => { keys.push(o.headers['Idempotency-Key']); return { ok: true } } })
+  await send('x@example.com', '111111', 'same-id')
+  await new Promise((r) => setTimeout(r, 2))
+  await send('x@example.com', '222222', 'same-id')
+  assert.equal(keys.length, 2)
+  assert.notEqual(keys[0], keys[1])
+})

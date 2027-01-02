@@ -113,7 +113,7 @@ export function emailCodeSender({ apiKey, from, fetchImpl = fetch }) {
   return async function send(to, code, id) {
     const res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `signin-${id}` },
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `signin-${id}-${Date.now()}` },
       body: JSON.stringify({
         from, to: [to],
         ...codeEmail(code, { minutes: CODE_MS / 60_000 }),
