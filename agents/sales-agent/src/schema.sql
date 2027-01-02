@@ -148,6 +148,14 @@ CREATE TABLE IF NOT EXISTS login_codes (
   expires_at TEXT NOT NULL
 );
 
+-- Signed-in sessions. The cookie holds a random id; only its keyed hash is kept here,
+-- so signing out (or "Sign out everywhere") ends a session for real.
+CREATE TABLE IF NOT EXISTS sessions (
+  id_hash TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS login_attempts (
   ip TEXT NOT NULL,
   at TEXT NOT NULL
@@ -171,4 +179,33 @@ CREATE TABLE IF NOT EXISTS site_counts (
   label TEXT NOT NULL DEFAULT '',    -- for taps: which WhatsApp button
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, host, kind, path, source, label)
+);
+
+-- The Claude connector (OAuth 2.1 with PKCE). Only someone signed in to the inbox with an
+-- emailed code can approve it. Codes and tokens are stored as keyed hashes, never as they are.
+CREATE TABLE IF NOT EXISTS oauth_clients (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  redirect_uris TEXT NOT NULL,       -- JSON list
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS oauth_requests (
+  id TEXT PRIMARY KEY,               -- one sign-in attempt waiting for Shakir's Allow
+  client_id TEXT NOT NULL,
+  redirect_uri TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT '',
+  code_challenge TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS oauth_grants (
+  hash TEXT PRIMARY KEY,             -- keyed hash of a code, access token or refresh token
+  kind TEXT NOT NULL,                -- code | access | refresh
+  client_id TEXT NOT NULL,
+  redirect_uri TEXT NOT NULL DEFAULT '',
+  code_challenge TEXT NOT NULL DEFAULT '',
+  expires_at TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
 );

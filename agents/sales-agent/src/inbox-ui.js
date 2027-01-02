@@ -33,7 +33,7 @@ export function inboxPage() {
 <nav class="rail" aria-label="Sections">
   <p class="rail-brand"><span class="d">orbelis<span class="dot">.</span></span> <span class="sub">inbox</span></p>
   ${SECTIONS.map(([label, items]) => `<p class="navsub">${label}</p>${items.map(navButton).join('')}`).join('')}
-  <form method="post" action="/logout" class="rail-foot"><span>Signed in with an emailed code.</span><button class="link light" type="submit">Sign out</button></form>
+  <form method="post" action="/logout" class="rail-foot"><span id="claudeOn" hidden>Claude is connected. <button class="link light" id="claudeOff" type="button">Disconnect Claude</button></span><span>Signed in with an emailed code.</span><button class="link light" type="submit">Sign out</button><button class="link light" type="submit" formaction="/logout/everywhere">Sign out everywhere</button><a class="link light" href="/export" download>Download a copy of everything</a></form>
 </nav>
 
 <main class="main">
@@ -910,6 +910,13 @@ function loadClients() {
 $('addClientBtn').onclick = function () { $('addClient').hidden = !$('addClient').hidden; if (!$('addClient').hidden) $('newClient').focus() }
 $('addClientCancel').onclick = function () { $('addClient').hidden = true }
 $('addClient').onsubmit = function (e) { e.preventDefault(); api('/api/clients', { method: 'POST', body: JSON.stringify({ name: $('newClient').value }) }).then(function () { $('newClient').value = ''; $('addClient').hidden = true; loadClients() }).catch(function (err) { status(err.message) }) }
+
+// ---- Claude connector: show when it is connected, and let Shakir cut it off
+function loadClaude() { api('/api/connector').then(function (r) { $('claudeOn').hidden = !r.connected }).catch(function () {}) }
+$('claudeOff').onclick = function () {
+  api('/api/connector/disconnect', { method: 'POST', body: '{}' }).then(function () { $('claudeOn').hidden = true; status('Claude is disconnected. Connect it again from Claude when you want.') }).catch(function (err) { status(err.message) })
+}
+loadClaude()
 
 // ---- start
 ;(function () {

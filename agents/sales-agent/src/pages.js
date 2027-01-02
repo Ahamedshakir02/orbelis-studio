@@ -17,8 +17,8 @@ export function loginPage(step = 'start', info = '', error = '') {
   const form = step === 'code'
     ? `<h1 class="d">Enter your code</h1>${notice}
   <form method="post" action="/login/verify">
-    <label for="code">6-digit code</label>
-    <input id="code" class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+    <label for="code">8-digit code</label>
+    <input id="code" class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{8,9}" maxlength="9" required autofocus>
     <button type="submit" class="btn primary">Sign in</button>
   </form>
   <div class="login-links">
@@ -41,6 +41,20 @@ export function loginPage(step = 'start', info = '', error = '') {
   </section>
   <section class="login-card">
     ${form}
+  </section>
+</main></body></html>`
+}
+
+/** The Claude connector's consent and error pages, in the same layout as the sign-in page. */
+export function connectPage(title, body) {
+  return `${HEAD(`${title} · Orbelis inbox`)}<body class="login">
+<main class="login-wrap">
+  <section class="login-side">
+    <p class="d login-mark">orbelis<span class="dot">.</span> <span class="sub">inbox</span></p>
+    <p class="d login-big">Connect Claude<span class="dot">.</span></p><p class="login-lead">Use your inbox from a Claude chat.</p>
+  </section>
+  <section class="login-card">
+    ${body}
   </section>
 </main></body></html>`
 }

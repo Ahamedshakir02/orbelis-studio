@@ -4,7 +4,7 @@
 import { cleanHit } from './site-counts.js'
 import { readWebhook, verifySignature, sign } from './whatsapp.js'
 import { OwnerError } from './agent.js'
-import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, randomCode, randomId, hashCode, same, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN, MAX_CODES_PER_IP, MAX_RESENDS, MAX_CODE_EMAILS_PER_DAY } from './auth.js'
+import { makeSession, sessionIdHash, same, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, nextId, clearNext, randomCode, randomId, hashCode, CODE_MS, CODE_DIGITS, MAX_TRIES, MAX_CODES_PER_15_MIN, MAX_CODES_PER_IP, MAX_RESENDS, MAX_CODE_EMAILS_PER_DAY, MAX_CODE_EMAILS_PER_DAY_ALL, deviceCookie, knownDevice } from './auth.js'
 import { STAGES } from './brain.js'
 import { todayIn } from './store.js'
 import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
@@ -12,6 +12,7 @@ import { inboxPage, APP_CSS, APP_JS } from './inbox-ui.js'
 import { cleanQuote, PACKAGES, BASE_TERMS, QUOTE_STATUSES } from './money.js'
 import { printPage, PRINT_CSS, PRINT_JS } from './print.js'
 import { cleanClient } from './clients.js'
+import { createConnector } from './connector-routes.js'
 
 // The login styles stay in pages.js; everything after its /* app */ mark is replaced by the new inbox.
 const CSS = INBOX_CSS.split('/* app */')[0] + APP_CSS
@@ -27,7 +28,16 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const asset = (body, type) => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'no-cache', ...SECURITY } })
 const redirect = (to, headers = {}) => new Response(null, { status: 303, headers: { Location: to, ...headers } })
 
+// Sent on every answer, whatever the route.
+export const BASE_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Robots-Tag': 'noindex, nofollow',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+}
 const SECURITY = {
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'DENY',
@@ -40,7 +50,12 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
   const nowMs = () => (store.now ? Date.parse(store.now()) : Date.now())
 
   async function signedIn(req) {
-    return validSession(config.sessionSecret, req.headers.get('Cookie'))
+    return store.sessionAlive(await sessionIdHash(config.sessionSecret, req.headers.get('Cookie'), nowMs()))
+  }
+  async function startSession(headers) {
+    const s = await makeSession(config.sessionSecret, nowMs())
+    await store.addSession(s)
+    headers.append('Set-Cookie', sessionCookie(s.value, { secure }))
   }
 
   async function webhook(req, ctx) {
@@ -97,7 +112,10 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const counts = await store.codeRequests(since, ip, email)
       if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const allowed = (config.ownerEmails || []).includes(email)
-      const real = allowed && counts.real < MAX_CODES_PER_15_MIN && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY
+      const known = await knownDevice(config.sessionSecret, req.headers.get('Cookie'))
+      // A device that signed in before skips the per-address limits; everyone keeps the per-IP and overall limits.
+      const real = allowed && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday()) < MAX_CODE_EMAILS_PER_DAY_ALL &&
+        (known || (counts.real < MAX_CODES_PER_15_MIN && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY))
       if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for (15-minute or daily limit)')
       const id = randomId()
       const code = randomCode()
@@ -125,7 +143,7 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       if (!c || c.used || c.expires_at < new Date(nowMs()).toISOString() || c.tries >= MAX_TRIES) {
         return html(page('start', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
       }
-      const ok = c.real && typed.length === 6 && same(await hashCode(config.sessionSecret, id, typed), c.code_hash)
+      const ok = c.real && typed.length === CODE_DIGITS && same(await hashCode(config.sessionSecret, id, typed), c.code_hash)
       if (!ok) {
         await store.updateLoginCode(id, { tries: c.tries + 1 })
         await store.recordFailedLogin(ip)
@@ -133,9 +151,14 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
         return html(page(left > 0 ? 'code' : 'start', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
       }
       await store.updateLoginCode(id, { used: 1 })
-      const headers = new Headers({ Location: '/inbox' })
-      headers.append('Set-Cookie', sessionCookie(await makeSession(config.sessionSecret), { secure }))
+      // Signing in to connect Claude: go on to the Allow page for that request.
+      const waiting = nextId(req.headers.get('Cookie'))
+      const request = waiting ? await store.oauthRequest(waiting) : null
+      const headers = new Headers({ Location: request ? `/oauth/consent?r=${request.id}` : '/inbox' })
+      if (waiting) headers.append('Set-Cookie', clearNext({ secure }))
+      await startSession(headers)
       headers.append('Set-Cookie', clearChallenge({ secure }))
+      if (!(await knownDevice(config.sessionSecret, req.headers.get('Cookie')))) headers.append('Set-Cookie', await deviceCookie(config.sessionSecret, { secure }))
       return new Response(null, { status: 303, headers })
     }
     return json({ error: 'Not found.' }, 404)
@@ -222,6 +245,8 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const q = new URL(req.url).searchParams
       return json({ site: await store.siteSummary({ days: q.get('days') || 30, host: q.get('test') === '1' ? 'preview' : 'orbelis.co' }) })
     }
+    if (path === '/api/connector' && req.method === 'GET') return json(await store.connectorStatus())
+    if (path === '/api/connector/disconnect' && req.method === 'POST') { await store.disconnectAll(); return json({ connected: false }) }
     if (path === '/api/clients' && req.method === 'GET') return json({ clients: await store.clients() })
     if (path === '/api/clients' && req.method === 'POST') {
       const { patch, error } = cleanClient(body)
@@ -338,7 +363,16 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     return done()
   }
 
+  const connector = createConnector({ config, store, api, signedIn, secure, log })
+
   return async function fetch(req, ctx) {
+    const res = await handle(req, ctx)
+    const headers = new Headers(res.headers)
+    for (const [k, v] of Object.entries(BASE_HEADERS)) if (!headers.has(k)) headers.set(k, v)
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+  }
+
+  async function handle(req, ctx) {
     const url = new URL(req.url)
     const path = url.pathname.replace(/\/+$/, '') || '/'
     try {
@@ -350,8 +384,19 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
         if (r) return r
       }
       if (path === '/login' || path.startsWith('/login/')) return await login(req, path)
-      if (path === '/logout' && req.method === 'POST') return redirect('/login', { 'Set-Cookie': clearSession({ secure }) })
+      if (path === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain' } })
+      if ((path === '/logout' || path === '/logout/everywhere') && req.method === 'POST') {
+        const h = await sessionIdHash(config.sessionSecret, req.headers.get('Cookie'))
+        // Only a signed-in page can end every session, so a stranger cannot sign Shakir out.
+        if (path === '/logout/everywhere' && (await store.sessionAlive(h))) await store.endAllSessions()
+        else if (h) await store.endSession(h)
+        return redirect('/login', { 'Set-Cookie': clearSession({ secure }) })
+      }
       if (path === '/inbox.css') return asset(CSS, 'text/css')
+      if (path === '/mcp' || path.startsWith('/oauth/') || path.startsWith('/.well-known/')) {
+        const r = await connector(req, path)
+        if (r) return r
+      }
 
       if (!(await signedIn(req))) {
         if (path.startsWith('/api/')) return json({ error: 'Please sign in again.' }, 401)
@@ -366,6 +411,10 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
         const doc = pm[1] === 'quotes' ? await store.quote(Number(pm[2])) : await store.invoice(Number(pm[2]))
         if (!doc) return html('<!DOCTYPE html><p>Not found.</p>', 404)
         return html(printPage(pm[1] === 'quotes' ? 'quote' : 'invoice', doc))
+      }
+      if (path === '/export' && req.method === 'GET') {
+        const day = todayIn(new Date())
+        return new Response(JSON.stringify({ exported_at: new Date().toISOString(), ...(await store.exportAll()) }, null, 1), { headers: { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="orbelis-inbox-${day}.json"`, 'Cache-Control': 'no-store', ...SECURITY } })
       }
       if (path.startsWith('/api/')) return await api(req, path)
       return json({ error: 'Not found.' }, 404)

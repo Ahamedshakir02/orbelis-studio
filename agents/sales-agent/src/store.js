@@ -16,6 +16,7 @@ const MIGRATIONS = [
 import { createMoney } from './money.js'
 import { createClients } from './clients.js'
 import { createSiteCounts } from './site-counts.js'
+import { createOAuthStore } from './connector.js'
 
 export async function migrate(db) {
   for (const sql of MIGRATIONS) {
@@ -38,6 +39,7 @@ export function createStore(db, { now = () => new Date() } = {}) {
     ...createMoney(db, { now, today: () => todayIn(now()) }),
     ...createClients(db, { now }),
     ...createSiteCounts(db, { now }),
+    ...createOAuthStore(db, { now }),
     now: iso,
 
     async lead(id) {
@@ -253,9 +255,28 @@ export function createStore(db, { now = () => new Date() } = {}) {
     },
     /** How many codes were asked for since a time: for the owner (real ones) and from one address. */
     /** Code emails sent in the last 24 hours, first codes and new codes together. */
+    /** Code emails in the last 24 hours to one address, or to every address when `to` is left out. */
     async codeEmailsToday(to) {
-      const r = await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, new Date(now().getTime() - 86_400_000).toISOString())
+      const since = new Date(now().getTime() - 86_400_000).toISOString()
+      const r = to === undefined
+        ? await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND created_at > ?', since)
+        : await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, since)
       return r?.n ?? 0
+    },
+    async addSession({ idHash, expiresAt }) {
+      await run('INSERT INTO sessions (id_hash, created_at, expires_at) VALUES (?, ?, ?)', idHash, iso(), expiresAt)
+      await run('DELETE FROM sessions WHERE expires_at < ?', iso())
+    },
+    async sessionAlive(idHash) {
+      return Boolean(idHash && (await one('SELECT 1 AS ok FROM sessions WHERE id_hash = ? AND expires_at > ?', idHash, iso())))
+    },
+    async endSession(idHash) { await run('DELETE FROM sessions WHERE id_hash = ?', idHash) },
+    async endAllSessions() { await run('DELETE FROM sessions') },
+    /** A full copy of the business data, for Shakir to keep. Sign-in codes, sessions, keys and tokens are left out. */
+    async exportAll() {
+      const out = {}
+      for (const t of ['leads', 'messages', 'drafts', 'tasks', 'quotes', 'invoices', 'payments', 'clients', 'site_counts']) out[t] = await all(`SELECT * FROM ${t}`)
+      return out
     },
     async codeRequests(sinceIso, ip, to = '') {
       const real = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, sinceIso)
