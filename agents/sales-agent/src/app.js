@@ -108,11 +108,11 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const form = await req.formData()
 
     if (path === '/login' || path === '/login/start') {
-      const counts = await store.codeRequests(since, ip)
-      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const email = cleanEmail(form.get('email'))
+      const counts = await store.codeRequests(since, ip, email)
+      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const allowed = (config.ownerEmails || []).includes(email)
-      const real = allowed && counts.real < MAX_CODES_PER_15_MIN && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday()) < MAX_CODE_EMAILS_PER_DAY
+      const real = allowed && counts.real < MAX_CODES_PER_15_MIN && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY
       if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for (15-minute or daily limit)')
       const id = randomId()
       const code = randomCode()
@@ -125,9 +125,9 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const id = challengeId(req.headers.get('Cookie'))
     const c = id ? await store.loginCode(id) : null
     if (path === '/login/email') {
-      const counts = await store.codeRequests(since, ip)
+      const counts = await store.codeRequests(since, ip, c?.sent_to || '')
       // A new code replaces the old one, but the wrong tries so far still count, so asking again never gives more guesses.
-      if (c && c.real && !c.used && c.sent_to && c.tries < MAX_TRIES && (c.resends ?? 0) < MAX_RESENDS && counts.real < MAX_CODES_PER_15_MIN + 2 && (await store.codeEmailsToday()) < MAX_CODE_EMAILS_PER_DAY) {
+      if (c && c.real && !c.used && c.sent_to && c.tries < MAX_TRIES && (c.resends ?? 0) < MAX_RESENDS && counts.real < MAX_CODES_PER_15_MIN + 2 && (await store.codeEmailsToday(c.sent_to)) < MAX_CODE_EMAILS_PER_DAY) {
         const code = randomCode()
         await store.updateLoginCode(id, { resends: (c.resends ?? 0) + 1 })
         if (await deliver(c.sent_to, code, id)) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), expires_at: new Date(nowMs() + CODE_MS).toISOString() })

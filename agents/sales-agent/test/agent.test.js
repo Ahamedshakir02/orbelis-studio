@@ -394,13 +394,17 @@ test('sign-in: a new code does not give more guesses, and only twice per sign-in
   assert.equal((await verify(ctx.codes.at(-1).code)).status, 401)
 })
 
-test('sign-in: no more than 20 code emails a day', async () => {
+test('sign-in: 10 code emails a day per address, and filling one address never blocks the other', async () => {
   const ctx = setup()
   for (let i = 0; i < 30; i++) {
     await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': `10.1.${i}.1` }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
     ctx.clock.t += 16 * 60_000
   }
-  assert.equal(ctx.codes.length, 20)
+  assert.equal(ctx.codes.length, 10)
+  // A stranger used up the first address; the second still gets its code and can sign in.
+  const cookie = await signIn(ctx, 'second@example.com')
+  assert.equal((await apiCall(ctx, cookie, '/api/home')).status, 200)
+  assert.equal(ctx.codes.at(-1).to, 'second@example.com')
 })
 
 test('settings: the allowed sign-in emails come from OWNER_EMAIL; real mode needs every secret and a way to send codes', () => {
