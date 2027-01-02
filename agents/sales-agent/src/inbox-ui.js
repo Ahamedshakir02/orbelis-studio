@@ -25,7 +25,7 @@ const SECTIONS = [
   ['Business', [['money', 'Money'], ['quote', 'Quote maker'], ['clients', 'Clients']]],
   ['Numbers', [['web', 'Website numbers'], ['beat', 'BeatBook']]],
 ]
-const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks', 'money', 'quote', 'clients'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
+const navButton = ([id, label]) => `<button type="button" class="nav" data-go="${id}">${icon(id)}<span>${label}</span>${id === 'leads' ? '<span class="badge" id="navBadge" hidden></span>' : ''}${['home', 'leads', 'tasks', 'money', 'quote', 'clients', 'web'].includes(id) ? '' : '<span class="soon">Soon</span>'}</button>`
 
 export function inboxPage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2a45ff"><title>Orbelis inbox</title>${FONT}<link rel="stylesheet" href="/inbox.css"></head>
@@ -217,6 +217,26 @@ export function inboxPage() {
     <div class="client-grid" id="clientGrid"></div>
   </section>
 
+  <section class="view" id="v-web" hidden>
+    <div class="head"><h1 class="d h1">Website numbers</h1><nav class="chips" id="webRange" aria-label="Period"></nav></div>
+    <div class="hero">
+      <p class="hero-date" id="wPeriod"></p>
+      <p class="d hero-title money-big"><span id="wVisits">0</span> <span class="hero-unit">visits to orbelis.co</span></p>
+      <div class="stats">
+        <div class="stat white"><span>WhatsApp taps</span><b class="d" id="wTaps">0</b><span class="small-line ok-line" id="wRate"></span></div>
+        <div class="stat"><span>Pages viewed</span><b class="d" id="wViews">0</b><span class="small-line" id="wVsPrev"></span></div>
+      </div>
+    </div>
+    <div class="empty-state card padded" id="wEmpty" hidden><p class="strong">Nothing counted yet.</p><p class="muted" id="wEmptyText">Counting starts once the orbelis.co update with the counter goes live. Visits and WhatsApp taps then show here within a minute.</p></div>
+    <div class="card padded" id="wChartCard"><p class="lbl">Each day</p><div class="daychart" id="wChart" role="img" aria-label="Visits and WhatsApp taps each day"></div><p class="small muted legend"><span class="key k-visit"></span>Visits <span class="key k-tap"></span>WhatsApp taps</p></div>
+    <div class="cols">
+      <div class="card padded grow2"><p class="lbl">Where visitors come from</p><div id="wSources"></div></div>
+      <div class="card padded grow2"><p class="lbl">Pages people read</p><div id="wPages"></div></div>
+      <div class="card padded grow2"><p class="lbl">Where they tapped WhatsApp</p><div id="wButtons"></div></div>
+    </div>
+    <p class="small muted">Counted without cookies or any visitor id, and no IP address is stored: only daily totals. Visits means people arriving on the site; moving between its pages counts as pages viewed, not as a new visit. Direct means they typed the address or used a saved link. Test addresses and search bots are left out.</p>
+  </section>
+
   <section class="view" id="v-soon" hidden>
     <div class="head"><h1 class="d h1" id="soonTitle"></h1></div>
     <div class="hero"><p class="d hero-title small-title">Coming next</p><p id="soonText"></p></div>
@@ -265,6 +285,7 @@ html:has(body.app){background:var(--soft)}body.app{display:flex;height:auto;min-
 .needs .pin{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:0 0 auto;background:var(--cobalt)}.needs .pin.sun{background:var(--sun)}.needs .pin.red{background:var(--red)}.needs .pin.grey{background:#8a8e9c}
 .needs .txt{flex:1;min-width:0}.needs .t{display:block;font-weight:600}.needs .w{display:block;color:var(--muted);font-size:14px;margin-top:2px}.needs .cta{color:var(--cobalt);font-size:14px;font-weight:600}
 .empty-state{padding:26px 22px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.empty-state p{margin:0}.empty-state .d{font-size:28px}.empty-state .btn{margin-top:8px}.small-empty{padding:22px 18px}
+.daychart{display:flex;align-items:flex-end;gap:3px;height:150px;margin:10px 0 6px;border-bottom:1px solid var(--line)}.daychart .day{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%;min-width:0}.daychart .v,.daychart .t{flex:1;border-radius:4px 4px 0 0;min-height:0}.daychart .v{background:var(--cobalt)}.daychart .t{background:var(--sun)}.legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}.key:first-child{margin-left:0}.k-visit{background:var(--cobalt)}.k-tap{background:var(--sun)}.hero-unit{font-size:20px;opacity:.85}.stat.white .small-line.ok-line{color:var(--muted)}.bar .k.wide{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .n.wide{width:40px}
 .bar{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}.bar .k{width:70px;color:var(--muted)}.bar .track{flex:1;height:10px;background:#f0f1f6;border-radius:99px;overflow:hidden}.bar .fill{display:block;height:100%;border-radius:99px;background:var(--cobalt)}.bar .n{width:22px;text-align:right}
 .sun-card{background:var(--sun-soft);border-color:#f4dd9a}.sun-card .small{color:#5a4500;margin:4px 0 0}
 .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 12px}.grid-form .wide{grid-column:1/-1}.grid-form .row{grid-column:1/-1}
@@ -344,7 +365,6 @@ var NEED = { website: 'Website', app: 'App', ai_tool: 'AI tool', not_sure: 'Not 
 var SOURCE = { whatsapp: 'WhatsApp', manual: 'Added by you', website: 'orbelis.co' }
 var FIELDS = [['name','Name'],['business','Business'],['business_type','Type of business'],['size','Size'],['need','Wants'],['problem','The problem'],['timeline','When'],['budget','Budget they mentioned'],['location','Where']]
 var SOON = {
-  web: ['Website numbers', 'Visits and enquiries from orbelis.co. This needs your OK to switch on free analytics for the site.'],
   beat: ['BeatBook', 'Businesses, plans, shops and bills, read only. This needs a read-only link to BeatBook, which you approve first.'],
 }
 var state = { view: 'home', stage: 'needs_you', q: '', leads: [], current: null, detail: null, typing: false, taskView: 'open', today: '', transport: '' }
@@ -389,7 +409,7 @@ function go(view, opts) {
   state.view = view
   $('sheet').hidden = true
   var soon = !!SOON[view]
-  ;['home', 'leads', 'tasks', 'money', 'quote', 'clients', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
+  ;['home', 'leads', 'tasks', 'money', 'quote', 'clients', 'web', 'soon'].forEach(function (v) { $('v-' + v).hidden = soon ? v !== 'soon' : v !== view })
   document.querySelectorAll('[data-go]').forEach(function (b) { if (b.classList.contains('nav') || b.classList.contains('bnav')) b.classList.toggle('on', b.dataset.go === view) })
   $('moreBtn').classList.toggle('on', ['quote', 'clients', 'web', 'beat'].indexOf(view) >= 0)
   if (soon) { $('soonTitle').textContent = SOON[view][0]; $('soonText').textContent = SOON[view][1] }
@@ -398,6 +418,7 @@ function go(view, opts) {
   if (view === 'tasks') loadTasks()
   if (view === 'money') loadMoney()
   if (view === 'clients') loadClients()
+  if (view === 'web') loadWeb()
   if (view === 'quote') openQuote(opts.quote || null)
   var hash = '#' + view + (view === 'leads' && state.current ? '/' + state.current : '') + (view === 'quote' && opts.quote ? '/' + opts.quote : '')
   if (location.hash !== hash) history.replaceState(null, '', hash)
@@ -791,6 +812,61 @@ $('qMoves').onclick = function (e) {
 $('qDelete').onclick = function () {
   if (!qs.id || $('qDelete').dataset.sure !== '1') { $('qDelete').dataset.sure = '1'; $('qDelete').textContent = 'Press again to delete it'; return }
   api('/api/quotes/' + qs.id, { method: 'DELETE' }).then(function () { $('qDelete').dataset.sure = ''; $('qDelete').textContent = 'Delete this quote'; status('Quote deleted'); go('money') }).catch(function (e) { status(e.message) })
+}
+
+// ---- website numbers
+var WEB_SOURCES = { direct: 'Direct', google: 'Google', bing: 'Bing', instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', x: 'X', youtube: 'YouTube', chatgpt: 'ChatGPT', claude: 'Claude', perplexity: 'Perplexity', duckduckgo: 'DuckDuckGo', other: 'Other' }
+var WEB_PAGES = { '/': 'Home', '/work': 'Work', '/services': 'Services', '/beatbook': 'BeatBook', '/about': 'About', '/contact': 'Contact', '/privacy': 'Privacy', '/terms': 'Terms' }
+var WEB_BUTTONS = { header: 'Top menu', hero: 'Top of a page', bar: 'Phone bar', cta: 'End of a page', contact: 'Contact page', other: 'Other link' }
+state.webDays = 30
+function bars(box, list, names) {
+  box.replaceChildren()
+  if (!list.length) { box.append(el('p', 'small muted', 'None yet.')); return }
+  var max = list[0].n || 1
+  list.forEach(function (r) {
+    var row = el('div', 'bar'), track = el('span', 'track'), fill = el('span', 'fill')
+    fill.style.width = Math.max(3, Math.round(r.n / max * 100)) + '%'
+    track.append(fill)
+    var k = el('span', 'k wide', names[r.name] || r.name); k.title = names[r.name] || r.name
+    row.append(k, track, el('span', 'n wide', String(r.n)))
+    box.append(row)
+  })
+}
+function change(now, before) {
+  if (!before) return now ? 'New this period' : ''
+  var pct = Math.round((now - before) / before * 100)
+  return pct === 0 ? 'Same as the period before' : (pct > 0 ? 'Up ' : 'Down ') + Math.abs(pct) + '% on the period before'
+}
+function loadWeb() {
+  var nav = $('webRange'); nav.replaceChildren()
+  ;[[7, '7 days'], [30, '30 days'], [90, '90 days']].forEach(function (o) {
+    var b = el('button', 'chip', o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.webDays === o[0]))
+    b.onclick = function () { state.webDays = o[0]; loadWeb() }
+    nav.append(b)
+  })
+  api('/api/site?days=' + state.webDays).then(function (d) {
+    var s = d.site, t = s.total
+    $('wPeriod').textContent = 'Last ' + s.days + ' days, ' + shortDate(s.from) + ' to ' + shortDate(s.today)
+    $('wVisits').textContent = String(t.visits)
+    $('wTaps').textContent = String(t.taps)
+    $('wRate').textContent = t.visits ? Math.round(t.taps / t.visits * 100) + '% of visits tapped WhatsApp' : ''
+    $('wViews').textContent = String(t.views)
+    $('wVsPrev').textContent = change(t.visits, s.previous.visits)
+    var empty = !t.views && !t.taps
+    $('wEmpty').hidden = !empty
+    var chart = $('wChart'); chart.replaceChildren()
+    var max = 1
+    s.byDay.forEach(function (x) { if (x.visits > max) max = x.visits; if (x.taps > max) max = x.taps })
+    s.byDay.forEach(function (x) {
+      var day = el('div', 'day'), v = el('span', 'v'), tp = el('span', 't')
+      v.style.height = (x.visits / max * 100) + '%'; tp.style.height = (x.taps / max * 100) + '%'
+      day.title = shortDate(x.day) + ': ' + x.visits + ' visits, ' + x.taps + ' WhatsApp taps'
+      day.append(v, tp); chart.append(day)
+    })
+    bars($('wSources'), s.sources, WEB_SOURCES)
+    bars($('wPages'), s.pages, WEB_PAGES)
+    bars($('wButtons'), s.buttons, WEB_BUTTONS)
+  }).catch(function (e) { status(e.message) })
 }
 
 // ---- clients

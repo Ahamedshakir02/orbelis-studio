@@ -137,8 +137,9 @@ CREATE TABLE IF NOT EXISTS clients (
 CREATE TABLE IF NOT EXISTS login_codes (
   id TEXT PRIMARY KEY,               -- random; kept in a short-lived cookie between the two steps
   code_hash TEXT NOT NULL,
-  real INTEGER NOT NULL DEFAULT 0,   -- 0 when the number was not the owner's: nothing was sent and it can never succeed
-  channel TEXT NOT NULL DEFAULT '',  -- whatsapp | email
+  real INTEGER NOT NULL DEFAULT 0,   -- 0 when the address was not allowed or sending failed: nothing was sent and it can never succeed
+  channel TEXT NOT NULL DEFAULT '',  -- email when a code was sent
+  sent_to TEXT NOT NULL DEFAULT '',  -- the allowed address it went to (needed to send a new one)
   tries INTEGER NOT NULL DEFAULT 0,
   used INTEGER NOT NULL DEFAULT 0,
   ip TEXT NOT NULL DEFAULT '',
@@ -156,4 +157,17 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE TABLE IF NOT EXISTS app_settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
+);
+
+-- Website numbers for orbelis.co: daily totals only. No cookies, no visitor id, no IP address.
+-- One row per day, site, kind (view | tap), page, where visitors came from and which button.
+CREATE TABLE IF NOT EXISTS site_counts (
+  day TEXT NOT NULL,
+  host TEXT NOT NULL,                -- orbelis.co, or preview for test addresses
+  kind TEXT NOT NULL,                -- view | tap
+  path TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',   -- direct, internal, google, instagram, ... (site names only)
+  label TEXT NOT NULL DEFAULT '',    -- for taps: which WhatsApp button
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, host, kind, path, source, label)
 );

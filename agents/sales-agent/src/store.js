@@ -10,9 +10,11 @@ const MIGRATIONS = [
   "ALTER TABLE leads ADD COLUMN source TEXT NOT NULL DEFAULT 'whatsapp'",
   "ALTER TABLE leads ADD COLUMN next_step TEXT NOT NULL DEFAULT ''",
   'ALTER TABLE leads ADD COLUMN next_due TEXT',
+  "ALTER TABLE login_codes ADD COLUMN sent_to TEXT NOT NULL DEFAULT ''",
 ]
 import { createMoney } from './money.js'
 import { createClients } from './clients.js'
+import { createSiteCounts } from './site-counts.js'
 
 export async function migrate(db) {
   for (const sql of MIGRATIONS) {
@@ -34,6 +36,7 @@ export function createStore(db, { now = () => new Date() } = {}) {
   return {
     ...createMoney(db, { now, today: () => todayIn(now()) }),
     ...createClients(db, { now }),
+    ...createSiteCounts(db, { now }),
     now: iso,
 
     async lead(id) {
@@ -236,8 +239,8 @@ export function createStore(db, { now = () => new Date() } = {}) {
       return { ...Object.fromEntries(rows.map((r) => [r.stage, r.n])), needs_you: needs?.n ?? 0 }
     },
 
-    async addLoginCode({ id, codeHash, real, channel, ip, expiresAt }) {
-      await run('INSERT INTO login_codes (id, code_hash, real, channel, ip, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)', id, codeHash, real ? 1 : 0, channel, ip, iso(), expiresAt)
+    async addLoginCode({ id, codeHash, real, channel, sentTo = '', ip, expiresAt }) {
+      await run('INSERT INTO login_codes (id, code_hash, real, channel, sent_to, ip, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, codeHash, real ? 1 : 0, channel, sentTo, ip, iso(), expiresAt)
       await run('DELETE FROM login_codes WHERE expires_at < ?', new Date(now().getTime() - 86_400_000).toISOString())
     },
     async loginCode(id) {
