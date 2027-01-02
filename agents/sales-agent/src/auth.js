@@ -12,7 +12,10 @@ const CHALLENGE_COOKIE = 'orbelis_signin'
 export const SESSION_MS = 12 * 3600_000
 export const CODE_MS = 5 * 60_000
 export const MAX_TRIES = 5
-export const MAX_CODES_PER_15_MIN = 4
+export const MAX_CODES_PER_15_MIN = 4   // real code emails, for everyone together
+export const MAX_CODES_PER_IP = 3        // real code emails asked for from one address
+export const MAX_RESENDS = 2             // "Send a new code" on one sign-in
+export const MAX_CODE_EMAILS_PER_DAY = 20 // keeps the email allowance (shared with BeatBook) safe
 
 function b64url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/[+/=]/g, (c) => ({ '+': '-', '/': '_', '=': '' })[c])
@@ -23,7 +26,7 @@ async function hmac(secret, text) {
   return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(text)))
 }
 
-function same(a, b) {
+export function same(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false
   let x = 0
   for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i)
