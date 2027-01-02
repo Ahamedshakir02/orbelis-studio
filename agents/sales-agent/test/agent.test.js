@@ -333,7 +333,7 @@ test('sign-in: a code cannot be used twice, and five wrong tries end it', async 
   assert.equal((await v(c2)).status, 401)
 })
 
-test('sign-in: codes end after 5 minutes, and the page says so', async (t) => {
+test('sign-in: codes end after 5 minutes, and the page says so', async () => {
   const ctx = setup()
   const start = await startLogin(ctx, 'owner@example.com')
   const challenge = start.headers.get('set-cookie').split(';')[0]
@@ -341,7 +341,7 @@ test('sign-in: codes end after 5 minutes, and the page says so', async (t) => {
   assert.match(page, /ends after 5 minutes/)
   assert.match(page, /may land in Spam/)
   const code = ctx.codes.at(-1).code
-  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 6 * 60_000 })
+  ctx.clock.t += 6 * 60_000
   const v = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
   assert.equal(v.status, 401)
 })
@@ -373,7 +373,50 @@ test('sign-in: if the email fails to send, no code can work and the failure is l
 test('sign-in: asking for codes again and again is limited', async () => {
   const ctx = setup()
   for (let i = 0; i < 6; i++) await startLogin(ctx, 'owner@example.com')
-  assert.equal(ctx.codes.length, 4)
+  assert.equal(ctx.codes.length, 3, 'three from one address')
+  const fromIp = (ip) => ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  for (let i = 0; i < 4; i++) await fromIp(`10.0.0.${i}`)
+  assert.equal(ctx.codes.length, 4, 'four in 15 minutes for everyone together')
+})
+
+test('sign-in: a new code does not give more guesses, and only twice per sign-in', async () => {
+  const ctx = setup()
+  const start = await startLogin(ctx, 'owner@example.com')
+  const challenge = start.headers.get('set-cookie').split(';')[0]
+  const verify = (code) => ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
+  const resend = () => ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))
+  const wrong = () => (ctx.codes.at(-1).code === '000000' ? '111111' : '000000')
+  for (let i = 0; i < 3; i++) assert.equal((await verify(wrong())).status, 401)
+  await resend(); await resend(); await resend()
+  assert.equal(ctx.codes.length, 3, 'the first code and two new ones, not a third')
+  assert.equal((await verify(wrong())).status, 401)
+  assert.equal((await verify(wrong())).status, 401)
+  // Five wrong tries in all: even the right code no longer works.
+  assert.equal((await verify(ctx.codes.at(-1).code)).status, 401)
+})
+
+test('sign-in: 10 code emails a day per address, and filling one address never blocks the other', async () => {
+  const ctx = setup()
+  for (let i = 0; i < 30; i++) {
+    await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': `10.1.${i}.1` }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+    ctx.clock.t += 16 * 60_000
+  }
+  assert.equal(ctx.codes.length, 10)
+  const cookie = await signIn(ctx, 'second@example.com')
+  assert.equal((await apiCall(ctx, cookie, '/api/home')).status, 200)
+  assert.equal(ctx.codes.at(-1).to, 'second@example.com')
+})
+
+test('the counter stops at its daily limit, so fake beacons cannot use up the database', async () => {
+  const { createSiteCounts, MAX_HITS_PER_DAY, MAX_ROWS_PER_DAY } = await import('../src/site-counts.js')
+  const db = d1()
+  const { readFileSync } = await import('node:fs')
+  for (const q of readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.trim()).filter(Boolean)) await db.prepare(q).run()
+  const counts = createSiteCounts(db, { now: () => new Date('2027-01-02T06:00:00Z') })
+  let counted = 0
+  for (let i = 0; i < MAX_HITS_PER_DAY + 200; i++) if (await counts.countHit({ host: 'orbelis.co', kind: 'view', path: `/fake-${i}`, source: `spam${i}.example`, label: '' })) counted++
+  assert.equal(counted, MAX_HITS_PER_DAY)
+  assert.ok((await db.prepare('SELECT COUNT(*) AS n FROM site_counts').first()).n <= MAX_ROWS_PER_DAY + 1)
 })
 
 test('settings: the allowed sign-in emails come from OWNER_EMAIL; real mode needs every secret and a way to send codes', () => {
@@ -578,4 +621,15 @@ test('the site counter keeps daily totals only, for orbelis.co, and ignores bots
   assert.equal(test.total.views, 1)
   // The numbers are private.
   assert.equal((await ctx.app(new Request('http://x/api/site'))).status, 401)
+})
+
+test('sign-in: a new code is a new email, not a repeat of the first', async () => {
+  const { emailCodeSender } = await import('../src/auth.js')
+  const keys = []
+  const send = emailCodeSender({ apiKey: 'k', from: 'a@b.c', fetchImpl: async (_u, o) => { keys.push(o.headers['Idempotency-Key']); return { ok: true } } })
+  await send('x@example.com', '111111', 'same-id')
+  await new Promise((r) => setTimeout(r, 2))
+  await send('x@example.com', '222222', 'same-id')
+  assert.equal(keys.length, 2)
+  assert.notEqual(keys[0], keys[1])
 })

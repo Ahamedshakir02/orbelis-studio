@@ -24,7 +24,8 @@ export function loginPage(step = 'start', info = '', error = '') {
   <div class="login-links">
     <form method="post" action="/login/email"><button type="submit" class="link">Send a new code</button></form>
     <a href="/login">Use a different email</a>
-  </div>`
+  </div>
+  <p class="login-help">No code after a minute? Look in Spam or Promotions, and check you typed the email address set up for this inbox. A code only goes to that address.</p>`
     : `<h1 class="d">Sign in</h1>${notice}
   <form method="post" action="/login/start">
     <label for="email">Your email</label>
@@ -74,7 +75,7 @@ body.login{background:var(--cobalt);min-height:100%}
 .login-card .code-input{font-family:'Space Grotesk',Manrope,sans-serif;font-size:30px;letter-spacing:.3em;text-align:center}
 .login-card .btn{margin-top:16px;width:100%;padding:14px 18px;font-size:16px}
 .login-note{color:var(--muted);font-size:14px;margin:16px 0 0}
-.login-links{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:14px;font-size:14px}.login-links form{margin:0}.login-links a,.login-links .link{color:var(--cobalt);font-size:14px}
+.login-help{margin-top:18px;font-size:13px;line-height:1.5;color:#5b6070}.login-links{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:14px;font-size:14px}.login-links form{margin:0}.login-links a,.login-links .link{color:var(--cobalt);font-size:14px}
 @media (max-width:820px){
   .login-wrap{display:flex;flex-direction:column}
   .login-side{padding:28px 22px 56px;gap:28px}.login-side:after{width:170px;height:170px;right:-60px;top:-60px;bottom:auto}

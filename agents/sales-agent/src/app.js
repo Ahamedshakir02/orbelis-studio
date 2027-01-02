@@ -4,7 +4,7 @@
 import { cleanHit } from './site-counts.js'
 import { readWebhook, verifySignature, sign } from './whatsapp.js'
 import { OwnerError } from './agent.js'
-import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, randomCode, randomId, hashCode, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN } from './auth.js'
+import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, randomCode, randomId, hashCode, same, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN, MAX_CODES_PER_IP, MAX_RESENDS, MAX_CODE_EMAILS_PER_DAY } from './auth.js'
 import { STAGES } from './brain.js'
 import { todayIn } from './store.js'
 import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
@@ -36,6 +36,8 @@ const SECURITY = {
 
 export function createApp({ config, store, agent, simulator = null, codeSenders = {}, log = console }) {
   const secure = config.secureCookies !== false
+  // One clock for sign-in: the store's (the real time online, a test clock in tests).
+  const nowMs = () => (store.now ? Date.parse(store.now()) : Date.now())
 
   async function signedIn(req) {
     return validSession(config.sessionSecret, req.headers.get('Cookie'))
@@ -82,7 +84,7 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
 
   async function login(req, path) {
     const ip = ipOf(req)
-    const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString()
+    const since = new Date(nowMs() - LOGIN_WINDOW_MS).toISOString()
     const step = new URL(req.url).searchParams.get('step')
     if (req.method === 'GET') {
       return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'start', step === 'code' ? SENT : ''))
@@ -91,37 +93,39 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const form = await req.formData()
 
     if (path === '/login' || path === '/login/start') {
-      const counts = await store.codeRequests(since, ip)
-      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const email = cleanEmail(form.get('email'))
+      const counts = await store.codeRequests(since, ip, email)
+      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const allowed = (config.ownerEmails || []).includes(email)
-      const real = allowed && counts.real < MAX_CODES_PER_15_MIN
-      if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for in 15 minutes')
+      const real = allowed && counts.real < MAX_CODES_PER_15_MIN && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY
+      if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for (15-minute or daily limit)')
       const id = randomId()
       const code = randomCode()
       // Any other address gets the same page and a code that can never work, so the page never says which addresses are allowed.
       const sent = real ? await deliver(email, code, id) : false
-      await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, sent ? code : randomCode() + randomId()), real: sent, channel: sent ? 'email' : '', sentTo: sent ? email : '', ip, expiresAt: new Date(Date.now() + CODE_MS).toISOString() })
+      await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, sent ? code : randomCode() + randomId()), real: sent, channel: sent ? 'email' : '', sentTo: sent ? email : '', ip, expiresAt: new Date(nowMs() + CODE_MS).toISOString() })
       return redirect('/login?step=code', { 'Set-Cookie': challengeCookie(id, { secure }) })
     }
 
     const id = challengeId(req.headers.get('Cookie'))
     const c = id ? await store.loginCode(id) : null
     if (path === '/login/email') {
-      const counts = await store.codeRequests(since, ip)
-      if (c && c.real && !c.used && c.sent_to && counts.real < MAX_CODES_PER_15_MIN + 2) {
+      const counts = await store.codeRequests(since, ip, c?.sent_to || '')
+      // A new code replaces the old one, but the wrong tries so far still count, so asking again never gives more guesses.
+      if (c && c.real && !c.used && c.sent_to && c.tries < MAX_TRIES && (c.resends ?? 0) < MAX_RESENDS && counts.real < MAX_CODES_PER_15_MIN + 2 && (await store.codeEmailsToday(c.sent_to)) < MAX_CODE_EMAILS_PER_DAY) {
         const code = randomCode()
-        if (await deliver(c.sent_to, code, id)) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), expires_at: new Date(Date.now() + CODE_MS).toISOString(), tries: 0 })
+        await store.updateLoginCode(id, { resends: (c.resends ?? 0) + 1 })
+        if (await deliver(c.sent_to, code, id)) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), expires_at: new Date(nowMs() + CODE_MS).toISOString() })
       }
       return html(page('code', 'If that address is allowed, a new code is on its way.'))
     }
 
     if (path === '/login/verify') {
       const typed = String(form.get('code') ?? '').replace(/\D/g, '')
-      if (!c || c.used || c.expires_at < new Date().toISOString() || c.tries >= MAX_TRIES) {
+      if (!c || c.used || c.expires_at < new Date(nowMs()).toISOString() || c.tries >= MAX_TRIES) {
         return html(page('start', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
       }
-      const ok = c.real && typed.length === 6 && (await hashCode(config.sessionSecret, id, typed)) === c.code_hash
+      const ok = c.real && typed.length === 6 && same(await hashCode(config.sessionSecret, id, typed), c.code_hash)
       if (!ok) {
         await store.updateLoginCode(id, { tries: c.tries + 1 })
         await store.recordFailedLogin(ip)

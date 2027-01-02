@@ -11,6 +11,7 @@ const MIGRATIONS = [
   "ALTER TABLE leads ADD COLUMN next_step TEXT NOT NULL DEFAULT ''",
   'ALTER TABLE leads ADD COLUMN next_due TEXT',
   "ALTER TABLE login_codes ADD COLUMN sent_to TEXT NOT NULL DEFAULT ''",
+  'ALTER TABLE login_codes ADD COLUMN resends INTEGER NOT NULL DEFAULT 0',
 ]
 import { createMoney } from './money.js'
 import { createClients } from './clients.js'
@@ -247,14 +248,20 @@ export function createStore(db, { now = () => new Date() } = {}) {
       return one('SELECT * FROM login_codes WHERE id = ?', id)
     },
     async updateLoginCode(id, patch) {
-      const keys = Object.keys(patch).filter((k) => ['tries', 'used', 'channel', 'code_hash', 'expires_at'].includes(k))
+      const keys = Object.keys(patch).filter((k) => ['tries', 'used', 'channel', 'code_hash', 'expires_at', 'resends'].includes(k))
       if (keys.length) await run(`UPDATE login_codes SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, ...keys.map((k) => patch[k]), id)
     },
     /** How many codes were asked for since a time: for the owner (real ones) and from one address. */
-    async codeRequests(sinceIso, ip) {
-      const real = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND created_at > ?', sinceIso)
+    /** Code emails sent in the last 24 hours, first codes and new codes together. */
+    async codeEmailsToday(to) {
+      const r = await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, new Date(now().getTime() - 86_400_000).toISOString())
+      return r?.n ?? 0
+    },
+    async codeRequests(sinceIso, ip, to = '') {
+      const real = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, sinceIso)
+      const realFromIp = await one('SELECT COUNT(*) AS n FROM login_codes WHERE real = 1 AND ip = ? AND created_at > ?', ip, sinceIso)
       const fromIp = await one('SELECT COUNT(*) AS n FROM login_codes WHERE ip = ? AND created_at > ?', ip, sinceIso)
-      return { real: real?.n ?? 0, fromIp: fromIp?.n ?? 0 }
+      return { real: real?.n ?? 0, realFromIp: realFromIp?.n ?? 0, fromIp: fromIp?.n ?? 0 }
     },
 
     async loginAttempts(ip, sinceIso) {

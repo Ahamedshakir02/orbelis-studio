@@ -8,6 +8,10 @@ const LIVE_HOSTS = new Set(['orbelis.co', 'www.orbelis.co'])
 const PREVIEW_HOST = /(^|[.-])orbelis-studio\.ahamedshakir02\.workers\.dev$|^orbelis[a-z0-9-]*\.vercel\.app$|^localhost$|^127\.0\.0\.1$/
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|node-fetch|axios/i
 const KEEP_DAYS = 400
+// Limits, so fake beacons can never use up the database's free daily writes (sign-in needs them too).
+// orbelis.co gets far less than this; once a limit is reached the rest of the day is not counted.
+export const MAX_HITS_PER_DAY = 3000
+export const MAX_ROWS_PER_DAY = 300
 
 // Names people know, for the sites visitors come from most.
 const KNOWN = [
@@ -58,15 +62,34 @@ export function cleanHit(body, { userAgent = '' } = {}) {
 export function createSiteCounts(db, { now = () => new Date() } = {}) {
   const all = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results
 
+  // This instance's idea of today's totals, refreshed from the database at most once a minute.
+  let tally = { day: '', hits: 0, rows: 0, at: 0, keys: new Set() }
+  async function room(day) {
+    if (tally.day !== day || now().getTime() - tally.at > 60_000) {
+      const r = await db.prepare('SELECT COUNT(*) AS rows, COALESCE(SUM(n), 0) AS hits FROM site_counts WHERE day = ?').bind(day).first()
+      tally = { day, hits: r?.hits ?? 0, rows: r?.rows ?? 0, at: now().getTime(), keys: tally.day === day ? tally.keys : new Set() }
+    }
+    return tally
+  }
+
   return {
+    /** Counts one hit. Returns false when today's limit is reached and it was not counted. */
     async countHit(hit) {
       const day = todayIn(now())
+      const t = await room(day)
+      if (t.hits >= MAX_HITS_PER_DAY) return false
+      // Past the row limit, new pages and sources still count, but under "other".
+      if (t.rows >= MAX_ROWS_PER_DAY) hit = { ...hit, path: '/other', source: hit.source ? 'other' : '', label: hit.label ? 'other' : '' }
+      t.hits += 1
+      const key = [hit.host, hit.kind, hit.path, hit.source, hit.label].join('|')
+      if (!t.keys.has(key)) { t.keys.add(key); t.rows += 1 } // may count a row that already existed; the next refresh corrects it
       await db.prepare(`INSERT INTO site_counts (day, host, kind, path, source, label, n) VALUES (?, ?, ?, ?, ?, ?, 1)
         ON CONFLICT(day, host, kind, path, source, label) DO UPDATE SET n = n + 1`).bind(day, hit.host, hit.kind, hit.path, hit.source, hit.label).run()
       if (Math.random() < 0.01) {
         const cut = todayIn(new Date(now().getTime() - KEEP_DAYS * 86400000))
         await db.prepare('DELETE FROM site_counts WHERE day < ?').bind(cut).run()
       }
+      return true
     },
 
     /** Totals for the last `days` days (today included) and the same number of days before that. */

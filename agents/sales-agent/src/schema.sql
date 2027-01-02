@@ -141,6 +141,7 @@ CREATE TABLE IF NOT EXISTS login_codes (
   channel TEXT NOT NULL DEFAULT '',  -- email when a code was sent
   sent_to TEXT NOT NULL DEFAULT '',  -- the allowed address it went to (needed to send a new one)
   tries INTEGER NOT NULL DEFAULT 0,
+  resends INTEGER NOT NULL DEFAULT 0, -- times "Send a new code" was used on this sign-in
   used INTEGER NOT NULL DEFAULT 0,
   ip TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
