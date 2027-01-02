@@ -7,6 +7,10 @@
   "compatibility_flags": ["nodejs_compat"],
   // Keep variables set in the dashboard (OWNER_EMAIL...) when a build deploys.
   "keep_vars": true,
+  // The inbox's own address. workers.dev stays on as well, because orbelis.co's
+  // counter sends its beacons there.
+  "routes": [{ "pattern": "admin.orbelis.co", "custom_domain": true }],
+  "workers_dev": true,
   "d1_databases": [
     { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "27f5b456-8c2b-45ba-87a5-fbe725853b11" }
   ],
