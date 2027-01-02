@@ -17,3 +17,14 @@ https://:worker.:account.workers.dev/*
 # quotes are read correctly.
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+
+# Safety rules for every page. The site takes no sign-ins and sends no forms (the contact form opens WhatsApp),
+# so these only stop other sites framing it, old browsers guessing file types, and full addresses leaking
+# to the sites it links to. Scripts are not limited here: Cloudflare adds its own to each page.
+/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
