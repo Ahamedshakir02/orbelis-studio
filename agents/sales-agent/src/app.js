@@ -4,7 +4,7 @@
 import { cleanHit } from './site-counts.js'
 import { readWebhook, verifySignature, sign } from './whatsapp.js'
 import { OwnerError } from './agent.js'
-import { makeSession, sessionIdHash, same, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, nextId, clearNext, randomCode, randomId, hashCode, CODE_MS, CODE_DIGITS, MAX_TRIES, MAX_CODES_PER_15_MIN, MAX_CODES_PER_IP, MAX_RESENDS, MAX_CODE_EMAILS_PER_DAY } from './auth.js'
+import { makeSession, sessionIdHash, same, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, nextId, clearNext, randomCode, randomId, hashCode, CODE_MS, CODE_DIGITS, MAX_TRIES, MAX_CODES_PER_15_MIN, MAX_CODES_PER_IP, MAX_RESENDS, MAX_CODE_EMAILS_PER_DAY, MAX_CODE_EMAILS_PER_DAY_ALL, deviceCookie, knownDevice } from './auth.js'
 import { STAGES } from './brain.js'
 import { todayIn } from './store.js'
 import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
@@ -112,7 +112,10 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       const counts = await store.codeRequests(since, ip, email)
       if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
       const allowed = (config.ownerEmails || []).includes(email)
-      const real = allowed && counts.real < MAX_CODES_PER_15_MIN && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY
+      const known = await knownDevice(config.sessionSecret, req.headers.get('Cookie'))
+      // A device that signed in before skips the per-address limits; everyone keeps the per-IP and overall limits.
+      const real = allowed && counts.realFromIp < MAX_CODES_PER_IP && (await store.codeEmailsToday()) < MAX_CODE_EMAILS_PER_DAY_ALL &&
+        (known || (counts.real < MAX_CODES_PER_15_MIN && (await store.codeEmailsToday(email)) < MAX_CODE_EMAILS_PER_DAY))
       if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for (15-minute or daily limit)')
       const id = randomId()
       const code = randomCode()
@@ -155,6 +158,7 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
       if (waiting) headers.append('Set-Cookie', clearNext({ secure }))
       await startSession(headers)
       headers.append('Set-Cookie', clearChallenge({ secure }))
+      if (!(await knownDevice(config.sessionSecret, req.headers.get('Cookie')))) headers.append('Set-Cookie', await deviceCookie(config.sessionSecret, { secure }))
       return new Response(null, { status: 303, headers })
     }
     return json({ error: 'Not found.' }, 404)

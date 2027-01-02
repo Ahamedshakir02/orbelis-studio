@@ -812,3 +812,25 @@ test('security: a signed-in download has the business data and none of the sign-
   assert.equal(data.leads.length, 1)
   for (const k of ['login_codes', 'sessions', 'app_settings', 'oauth_grants']) assert.equal(data[k], undefined, k)
 })
+
+test('sign-in: a browser that signed in before still gets a code after a stranger uses up both addresses', async () => {
+  const ctx = setup()
+  // Shakir signed in once on this browser, so it carries the device mark.
+  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': '1.1.1.1' }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  const challenge = start.headers.get('set-cookie').split(';')[0]
+  const done = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge, 'CF-Connecting-IP': '1.1.1.1' }, body: new URLSearchParams({ code: ctx.codes.at(-1).code }) }))
+  const device = done.headers.getSetCookie().find((c) => c.startsWith('orbelis_device=')).split(';')[0]
+  ctx.clock.t += 20 * 60_000
+  // A stranger fills both addresses' limits from many addresses.
+  for (const email of ['owner@example.com', 'second@example.com']) for (let i = 0; i < 12; i++) {
+    await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': `10.9.${i}.${email.length}` }, body: new URLSearchParams({ email }) }))
+  }
+  const before = ctx.codes.length
+  await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { 'CF-Connecting-IP': '1.1.1.2' }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  assert.equal(ctx.codes.length, before, 'a new browser is blocked')
+  await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { Cookie: device, 'CF-Connecting-IP': '1.1.1.3' }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  assert.equal(ctx.codes.length, before + 1, 'the known browser still gets its code')
+  // A made-up device mark does nothing.
+  await ctx.app(new Request('http://x/login/start', { method: 'POST', headers: { Cookie: 'orbelis_device=abc.def', 'CF-Connecting-IP': '1.1.1.4' }, body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  assert.equal(ctx.codes.length, before + 1)
+})

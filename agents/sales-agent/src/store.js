@@ -255,8 +255,12 @@ export function createStore(db, { now = () => new Date() } = {}) {
     },
     /** How many codes were asked for since a time: for the owner (real ones) and from one address. */
     /** Code emails sent in the last 24 hours, first codes and new codes together. */
+    /** Code emails in the last 24 hours to one address, or to every address when `to` is left out. */
     async codeEmailsToday(to) {
-      const r = await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, new Date(now().getTime() - 86_400_000).toISOString())
+      const since = new Date(now().getTime() - 86_400_000).toISOString()
+      const r = to === undefined
+        ? await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND created_at > ?', since)
+        : await one('SELECT COALESCE(SUM(1 + resends), 0) AS n FROM login_codes WHERE real = 1 AND sent_to = ? AND created_at > ?', to, since)
       return r?.n ?? 0
     },
     async addSession({ idHash, expiresAt }) {

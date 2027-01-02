@@ -98,6 +98,20 @@ export const clearSession = ({ secure = true } = {}) => `${SESSION_COOKIE}=; ${a
 export const challengeCookie = (id, { secure = true } = {}) => `${CHALLENGE_COOKIE}=${id}; ${attrs(secure, CODE_MS / 1000)}`
 export const clearChallenge = ({ secure = true } = {}) => `${CHALLENGE_COOKIE}=; ${attrs(secure, 0)}`
 export const challengeId = (cookieHeader) => readCookie(cookieHeader, CHALLENGE_COOKIE)
+// A device that has signed in before gets a long-lived signed mark. It lets nobody in by itself,
+// but a code asked for from that device skips the per-address limits, so a stranger who uses them
+// up can never lock Shakir out of a browser he already uses.
+const DEVICE_COOKIE = 'orbelis_device'
+const DEVICE_DAYS = 180
+export const MAX_CODE_EMAILS_PER_DAY_ALL = 40 // hard stop for everything together, to protect the email allowance
+export async function deviceCookie(secret, { secure = true } = {}) {
+  const id = randomId()
+  return `${DEVICE_COOKIE}=${id}.${await hmac(secret, `device:${id}`)}; ${attrs(secure, DEVICE_DAYS * 86400)}`
+}
+export async function knownDevice(secret, cookieHeader) {
+  const [id, sig, extra] = readCookie(cookieHeader, DEVICE_COOKIE).split('.')
+  return Boolean(secret && id && sig && extra === undefined && same(await hmac(secret, `device:${id}`), sig))
+}
 // Set while a Claude connector sign-in waits for the emailed code, so the consent page follows it.
 const NEXT_COOKIE = 'orbelis_connect'
 export const nextCookie = (id, { secure = true } = {}) => `${NEXT_COOKIE}=${id}; ${attrs(secure, 15 * 60)}`
