@@ -56,7 +56,7 @@ export function serve({ env = process.env, port = Number(env.PORT || 3000), host
   })
   server.listen(port, host, () => {
     console.log(`Orbelis sales agent on http://${host}:${port}`)
-    console.log(`  Inbox:     http://${host}:${port}/inbox  (sign in with ${config.ownerPhone ? '+' + config.ownerPhone : 'OWNER_PHONE'})`)
+    console.log(`  Inbox:     http://${host}:${port}/inbox  (sign in with ${config.ownerEmails[0] || 'an address in OWNER_EMAIL'})`)
     if (config.transportName === 'simulator') console.log(`  Simulator: http://${host}:${port}/simulator  (test mode: nothing goes to real WhatsApp)`)
   })
   return server

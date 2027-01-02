@@ -5,7 +5,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Keep variables set in the dashboard (OWNER_PHONE, OWNER_EMAIL...) when a build deploys.
+  // Keep variables set in the dashboard (OWNER_EMAIL...) when a build deploys.
   "keep_vars": true,
   "d1_databases": [
     { "binding": "DB", "database_name": "orbelis-sales-agent", "database_id": "27f5b456-8c2b-45ba-87a5-fbe725853b11" }
@@ -15,5 +15,5 @@
     "INBOX_URL": "https://orbelis-sales-agent.ahamedshakir02.workers.dev/inbox"
   }
   // Secrets (wrangler secret put NAME): WA_TOKEN, WA_PHONE_NUMBER_ID, WA_APP_SECRET, WA_VERIFY_TOKEN,
-  // WA_LOGIN_TEMPLATE, ANTHROPIC_API_KEY, SESSION_SECRET, OWNER_PHONE, OWNER_EMAIL, OWNER_WHATSAPP (optional), WA_BUSINESS_PHONE, RESEND_API_KEY
+  // ANTHROPIC_API_KEY, SESSION_SECRET, OWNER_EMAIL, RESEND_API_KEY
 }

@@ -3,10 +3,10 @@
 // Run it where wrangler is signed in to the Orbelis Cloudflare account
 // (`npx wrangler login`, or CLOUDFLARE_API_TOKEN with Workers Scripts Edit + D1 Edit):
 //
-//   OWNER_PHONE=+91XXXXXXXXXX OWNER_EMAIL=you@example.com npm run deploy
+//   OWNER_EMAIL=you@example.com,other@example.com npm run deploy
 //
 // It creates the database if it is missing, sets up its tables, uploads the
-// Worker, makes a random SESSION_SECRET the first time, and saves OWNER_PHONE /
+// Worker, makes a random SESSION_SECRET the first time, and saves
 // OWNER_EMAIL as secrets if you pass them. It never prints a secret, and it
 // never changes DNS or any other Worker. Meta, Resend and Claude keys are
 // pasted by hand into the Worker's settings (see the README).
@@ -39,7 +39,7 @@ if (url) wrangler(['deploy', '-c', CONFIG, '--var', `INBOX_URL:${url}/inbox`])
 const have = new Set(JSON.parse(wrangler(['secret', 'list', '-c', CONFIG, '--format', 'json'])).map((s) => s.name))
 const put = (key, value) => { wrangler(['secret', 'put', key, '-c', CONFIG], { input: value }); console.log(`Saved secret ${key}`) }
 if (!have.has('SESSION_SECRET')) put('SESSION_SECRET', randomBytes(32).toString('base64url'))
-for (const key of ['OWNER_PHONE', 'OWNER_EMAIL']) if (process.env[key]) put(key, process.env[key])
+for (const key of ['OWNER_EMAIL']) if (process.env[key]) put(key, process.env[key])
 
 console.log(`\nOnline: ${url ?? '(see the wrangler output above)'}`)
 console.log(`Check:  ${url ?? ''}/health  lists, by name, the settings still to add.`)

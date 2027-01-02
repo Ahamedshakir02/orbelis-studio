@@ -25,8 +25,8 @@ function setup({ brain = sampleBrain(), mode = 'auto', replyDelayMs = 0, now, se
   const notes = []
   const codes = []
   const agent = createAgent({ biz, store, wa, brain, mode, replyDelayMs, notify: async (l, r) => notes.push(r), log: { error() {} } })
-  const codeSenders = senders ?? { whatsapp: async (to, code) => codes.push({ via: 'whatsapp', to, code }), email: async (to, code) => codes.push({ via: 'email', to, code }) }
-  const config = { mode, transportName: 'test', appSecret: SECRET, verifyToken: 'verify-me', phoneNumberId: 'PN1', sessionSecret: 's'.repeat(40), ownerPhone: OWNER, ownerEmail: 'owner@example.com', codeWhatsapp: OWNER, secureCookies: false, ...extra }
+  const codeSenders = senders ?? { email: async (to, code) => codes.push({ via: 'email', to, code }) }
+  const config = { mode, transportName: 'test', appSecret: SECRET, verifyToken: 'verify-me', phoneNumberId: 'PN1', sessionSecret: 's'.repeat(40), ownerEmails: ['owner@example.com', 'second@example.com'], ownerEmail: 'owner@example.com', secureCookies: false, ...extra }
   const app = createApp({ config, store, agent, codeSenders, log: { error() {} } })
   return { db, store, wa, agent, app, notes, codes, clock }
 }
@@ -43,8 +43,9 @@ async function post(app, body, { inline = true } = {}) {
 }
 const say = (ctx, from, body) => post(ctx.app, payload(from, text(from, body)))
 
-async function signIn(ctx, via = 'whatsapp') {
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '+91 98111 11111', via }) }))
+const startLogin = (ctx, email) => ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ email }) }))
+async function signIn(ctx, email = ' Owner@Example.com ') {
+  const start = await startLogin(ctx, email)
   const challenge = start.headers.get('set-cookie').split(';')[0]
   const code = ctx.codes.at(-1).code
   const done = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
@@ -279,47 +280,43 @@ test('customer text is never put on the page as HTML', () => {
 
 // ---- Sign-in by one-time code ----
 
-test('sign-in: the owner number gets a WhatsApp code that works once', async () => {
+test('sign-in: an allowed email gets a code at that address, and it works once', async () => {
   const ctx = setup()
   const cookie = await signIn(ctx)
   assert.match(cookie, /^orbelis_inbox=/)
-  assert.equal(ctx.codes[0].via, 'whatsapp')
-  assert.equal(ctx.codes[0].to, OWNER)
-})
-
-test('sign-in: "Email me the code" sends the code by email, and the page never shows the address', async () => {
-  const ctx = setup()
-  const cookie = await signIn(ctx, 'email')
-  assert.match(cookie, /^orbelis_inbox=/)
-  assert.equal(ctx.codes[0].via, 'email')
+  assert.deepEqual(ctx.codes.map((c) => [c.via, c.to]), [['email', 'owner@example.com']])
+  // The second allowed address gets its own code, at its own address.
+  await signIn(ctx, 'second@example.com')
+  assert.equal(ctx.codes.at(-1).to, 'second@example.com')
   const page = await (await ctx.app(new Request('http://x/login'))).text()
-  assert.match(page, /Email me the code/)
-  assert.doesNotMatch(page, /owner@example\.com/)
+  assert.match(page, /type="email"/)
+  assert.match(page, /email you a one-time code/)
+  assert.doesNotMatch(page, /WhatsApp|password"|owner@example\.com|second@example\.com/)
 })
 
-test('sign-in: an unknown number sees the same page, gets nothing, and no code works', async () => {
+test('sign-in: any other address sees the same pages, gets nothing, and no code works', async () => {
   const ctx = setup()
-  const r = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '+91 90000 00000' }) }))
+  const r = await startLogin(ctx, 'someone@example.com')
   assert.equal(r.status, 303)
-  assert.equal(r.headers.get('location'), '/login?step=code&via=email')
+  assert.equal(r.headers.get('location'), '/login?step=code')
   assert.equal(ctx.codes.length, 0)
   const challenge = r.headers.get('set-cookie').split(';')[0]
-  // Asking for the code by email instead sends nothing either, and the page reads the same as for the owner.
-  const strangerEmail = await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))).text()
+  const strangerNew = await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))).text()
   assert.equal(ctx.codes.length, 0)
   const strangerPage = await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: challenge } }))).text()
-  const owner = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: OWNER }) }))
+  const owner = await startLogin(ctx, 'owner@example.com')
+  assert.equal(owner.headers.get('location'), '/login?step=code')
   const ownerCookie = owner.headers.get('set-cookie').split(';')[0]
   assert.equal(strangerPage, await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: ownerCookie } }))).text())
-  assert.equal(strangerEmail, await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: ownerCookie }, body: new URLSearchParams() }))).text())
-  assert.ok(ctx.codes.every((c) => c.to === OWNER || c.to === 'owner@example.com'))
+  assert.equal(strangerNew, await (await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: ownerCookie }, body: new URLSearchParams() }))).text())
+  assert.ok(ctx.codes.every((c) => c.to === 'owner@example.com'))
   const v = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: '123456' }) }))
   assert.equal(v.status, 401)
 })
 
 test('sign-in: a code cannot be used twice, and five wrong tries end it', async () => {
   const ctx = setup()
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '9811111111' }) }))
+  const start = await startLogin(ctx, 'owner@example.com')
   const challenge = start.headers.get('set-cookie').split(';')[0]
   const code = ctx.codes.at(-1).code
   const wrong = code === '000000' ? '111111' : '000000'
@@ -328,7 +325,7 @@ test('sign-in: a code cannot be used twice, and five wrong tries end it', async 
   assert.equal((await verify(code)).status, 401, 'the right code must not work after 5 wrong tries')
 
   const ctx2 = setup()
-  const s2 = await ctx2.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '9811111111' }) }))
+  const s2 = await startLogin(ctx2, 'owner@example.com')
   const ch2 = s2.headers.get('set-cookie').split(';')[0]
   const c2 = ctx2.codes.at(-1).code
   const v = (c) => ctx2.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: ch2 }, body: new URLSearchParams({ code: c }) }))
@@ -336,64 +333,58 @@ test('sign-in: a code cannot be used twice, and five wrong tries end it', async 
   assert.equal((await v(c2)).status, 401)
 })
 
-test('sign-in: codes end after 5 minutes', async (t) => {
+test('sign-in: codes end after 5 minutes, and the page says so', async (t) => {
   const ctx = setup()
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: OWNER }) }))
+  const start = await startLogin(ctx, 'owner@example.com')
   const challenge = start.headers.get('set-cookie').split(';')[0]
+  const page = await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: challenge } }))).text()
+  assert.match(page, /ends after 5 minutes/)
+  assert.match(page, /may land in Spam/)
   const code = ctx.codes.at(-1).code
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 6 * 60_000 })
   const v = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code }) }))
   assert.equal(v.status, 401)
 })
 
-test('sign-in: if WhatsApp fails the code comes by email, and email can be asked for', async () => {
-  const codes = []
-  const ctx = setup({ senders: { whatsapp: async () => { throw new Error('template not approved') }, email: async (to, code) => codes.push({ to, code }) } })
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: OWNER }) }))
-  assert.equal(codes.length, 1)
-  assert.equal(codes[0].to, 'owner@example.com')
+test('sign-in: "Send a new code" goes to the same address and the old code stops working', async () => {
+  const ctx = setup()
+  const start = await startLogin(ctx, 'second@example.com')
   const challenge = start.headers.get('set-cookie').split(';')[0]
   await ctx.app(new Request('http://x/login/email', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams() }))
-  assert.equal(codes.length, 2)
-  const old = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: codes[0].code === codes[1].code ? 'x' : codes[0].code }) }))
+  assert.deepEqual(ctx.codes.map((c) => c.to), ['second@example.com', 'second@example.com'])
+  const [first, second] = ctx.codes.map((c) => c.code)
+  const old = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: first === second ? 'x' : first }) }))
   assert.equal(old.status, 401, 'the first code stops working once a new one is sent')
-  const ok = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: codes[1].code }) }))
+  const ok = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: second }) }))
   assert.equal(ok.status, 303)
+})
+
+test('sign-in: if the email fails to send, no code can work and the failure is logged', async () => {
+  const errors = []
+  const ctx = setup()
+  const app = createApp({ config: { ownerEmails: ['owner@example.com'], sessionSecret: 's'.repeat(40), secureCookies: false }, store: ctx.store, agent: ctx.agent, codeSenders: { email: async () => { throw new Error('Resend 403') } }, log: { error: (m) => errors.push(m) } })
+  const r = await app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ email: 'owner@example.com' }) }))
+  assert.equal(r.status, 303)
+  assert.match(errors.join(' '), /code email failed: Resend 403/)
+  const row = await ctx.db.prepare('SELECT real, channel, sent_to FROM login_codes').first()
+  assert.deepEqual({ ...row }, { real: 0, channel: '', sent_to: '' })
 })
 
 test('sign-in: asking for codes again and again is limited', async () => {
   const ctx = setup()
-  for (let i = 0; i < 6; i++) await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: OWNER }) }))
+  for (let i = 0; i < 6; i++) await startLogin(ctx, 'owner@example.com')
   assert.equal(ctx.codes.length, 4)
 })
 
-test('sign-in with the Orbelis number itself: the code goes straight to email, never WhatsApp', async () => {
-  const ctx = setup({ extra: { ownerPhone: '919822222222', codeWhatsapp: '' } })
-  const start = await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '98222 22222' }) }))
-  assert.equal(start.status, 303)
-  assert.deepEqual(ctx.codes.map((c) => [c.via, c.to]), [['email', 'owner@example.com']])
-  const challenge = start.headers.get('Set-Cookie').split(';')[0]
-  const page = await (await ctx.app(new Request('http://x/login?step=code', { headers: { Cookie: challenge } }))).text()
-  assert.match(page, /on its way to your email/)
-  assert.doesNotMatch(page, /on WhatsApp/)
-  const ok = await ctx.app(new Request('http://x/login/verify', { method: 'POST', headers: { Cookie: challenge }, body: new URLSearchParams({ code: ctx.codes[0].code }) }))
-  assert.equal(ok.status, 303)
-  // Even asking for WhatsApp sends email, and the first page shows WhatsApp as not connected.
-  await ctx.app(new Request('http://x/login/start', { method: 'POST', body: new URLSearchParams({ phone: '98222 22222', via: 'whatsapp' }) }))
-  assert.equal(ctx.codes.at(-1).via, 'email')
-  const first = await (await ctx.app(new Request('http://x/login'))).text()
-  assert.match(first, /disabled[^>]*>Send it on WhatsApp/)
-  assert.match(first, /not connected yet/)
-})
-
-test('settings: WhatsApp codes need a second phone, never the Orbelis number; real mode needs every secret and a way to send codes', () => {
-  const realEnv = { WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', WA_APP_SECRET: 'a', WA_VERIFY_TOKEN: 'v', SESSION_SECRET: 'x'.repeat(40), OWNER_PHONE: '+91 98222 22222', WA_BUSINESS_PHONE: '+91 98222 22222' }
-  assert.throws(() => build({ ...realEnv, OWNER_WHATSAPP: '9822222222'.padStart(12, '91') }, { db: d1() }), /different phone/)
-  assert.throws(() => build(realEnv, { db: d1() }), /way to get sign-in codes/)
-  assert.doesNotThrow(() => build({ ...realEnv, RESEND_API_KEY: 'r', OWNER_EMAIL: 'me@example.com', ANTHROPIC_API_KEY: 'k' }, { db: d1() }))
+test('settings: the allowed sign-in emails come from OWNER_EMAIL; real mode needs every secret and a way to send codes', () => {
+  const realEnv = { WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', WA_APP_SECRET: 'a', WA_VERIFY_TOKEN: 'v', SESSION_SECRET: 'x'.repeat(40) }
+  assert.throws(() => build(realEnv, { db: d1() }), /RESEND_API_KEY and OWNER_EMAIL/)
+  const two = build({ ...realEnv, RESEND_API_KEY: 'r', OWNER_EMAIL: 'Hello@Example.com, me@example.org;bad-address', ANTHROPIC_API_KEY: 'k' }, { db: d1() })
+  assert.deepEqual(two.config.ownerEmails, ['hello@example.com', 'me@example.org'])
+  assert.equal(two.config.ownerEmail, 'hello@example.com')
   assert.throws(() => build({ WA_TOKEN: 't', WA_PHONE_NUMBER_ID: 'p', SESSION_SECRET: 'x'.repeat(40) }, { db: d1() }), /Missing setting WA_APP_SECRET/)
   // Online before Meta is connected: it starts, says what is still to set (names only), and the webhook refuses posts.
-  const waiting = build({ SESSION_SECRET: 'x'.repeat(40), OWNER_PHONE: '919822222222' }, { db: d1(), simulatorAllowed: false })
+  const waiting = build({ SESSION_SECRET: 'x'.repeat(40) }, { db: d1(), simulatorAllowed: false })
   assert.equal(waiting.config.transportName, 'not_connected')
   assert.ok(waiting.config.missing.includes('WA_TOKEN') && waiting.config.missing.includes('RESEND_API_KEY'))
   assert.equal(waiting.simulator, null)
@@ -548,4 +539,43 @@ test('clients start with the three named clients, with unknowns left empty, and 
   await apiCall(ctx, cookie, `/api/clients/${sea.id}`, 'PATCH', { name: 'Sea Shark Shipping' })
   assert.equal((await (await apiCall(ctx, cookie, '/api/clients')).json()).clients.length, 3)
   assert.equal((await apiCall(ctx, cookie, '/api/clients', 'POST', { name: 'Holytouch' })).status, 409)
+})
+
+// ---- Website numbers ----
+
+const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile Safari/537.36'
+const beacon = (ctx, body, ua = UA) => ctx.app(new Request('http://x/c', { method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': ua }, body: typeof body === 'string' ? body : JSON.stringify(body) }))
+
+test('the site counter keeps daily totals only, for orbelis.co, and ignores bots and other sites', async () => {
+  const ctx = setup()
+  const r = await beacon(ctx, { k: 'view', h: 'orbelis.co', p: '/work.html?x=1', r: 'www.google.co.in' })
+  assert.equal(r.status, 204)
+  assert.equal(r.headers.get('access-control-allow-origin'), '*')
+  await beacon(ctx, { k: 'view', h: 'www.orbelis.co', p: '/work', r: 'www.google.com' })
+  await beacon(ctx, { k: 'view', h: 'orbelis.co', p: '/contact', r: 'orbelis.co' })
+  await beacon(ctx, { k: 'view', h: 'orbelis.co', p: '/', r: '', u: 'Instagram' })
+  await beacon(ctx, { k: 'tap', h: 'orbelis.co', p: '/contact', l: 'contact' })
+  await beacon(ctx, { k: 'tap', h: 'orbelis.co', p: '/', l: '<script>' })
+  // Ignored: a bot, another site, a bad path, junk.
+  await beacon(ctx, { k: 'view', h: 'orbelis.co', p: '/' }, 'Googlebot/2.1')
+  await beacon(ctx, { k: 'view', h: 'evil.example', p: '/' })
+  await beacon(ctx, { k: 'view', h: 'orbelis.co', p: 'javascript:alert(1)' })
+  await beacon(ctx, 'not json')
+  // A test address is counted apart from the real site.
+  await beacon(ctx, { k: 'view', h: '3b91032c-orbelis-studio.ahamedshakir02.workers.dev', p: '/' })
+
+  const rows = await ctx.db.prepare('SELECT * FROM site_counts ORDER BY kind, path').all()
+  assert.ok(rows.results.every((x) => Object.keys(x).join() === 'day,host,kind,path,source,label,n'), 'no visitor details are stored')
+  const cookie = await signIn(ctx)
+  const s = (await (await apiCall(ctx, cookie, '/api/site?days=7')).json()).site
+  assert.deepEqual(s.total, { visits: 3, views: 4, taps: 2 })
+  assert.deepEqual(s.sources, [{ name: 'google', n: 2 }, { name: 'instagram', n: 1 }])
+  assert.deepEqual(s.pages[0], { name: '/work', n: 2 })
+  assert.deepEqual(s.buttons.map((b) => b.name).sort(), ['contact', 'script'])
+  assert.equal(s.byDay.length, 7)
+  assert.equal(s.byDay.at(-1).visits, 3)
+  const test = (await (await apiCall(ctx, cookie, '/api/site?days=7&test=1')).json()).site
+  assert.equal(test.total.views, 1)
+  // The numbers are private.
+  assert.equal((await ctx.app(new Request('http://x/api/site'))).status, 401)
 })

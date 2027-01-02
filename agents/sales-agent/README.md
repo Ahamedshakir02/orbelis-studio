@@ -33,7 +33,7 @@ The demo uses built-in sample answers. To use the real model, add `ANTHROPIC_API
 
 ## Sign-in (no passwords)
 
-Phone number, then a 6-digit one-time code. Only the one admin number (`OWNER_PHONE`) can get a code, and codes go only to the admin's own email (`OWNER_EMAIL`) or second phone (`OWNER_WHATSAPP`); any other number gets nothing. `OWNER_PHONE` may be the Orbelis number itself: a number can't send WhatsApp to itself, so codes then go straight to email. To get codes on WhatsApp too, set `OWNER_WHATSAPP` to a different phone (sent from the Orbelis number with an approved authentication template). Codes work once, end after 5 minutes, are stored hashed, and allow 5 wrong tries; code requests and wrong tries are limited. An unknown number sees exactly the same page and nothing is sent. Sessions last 12 hours in an HttpOnly, SameSite=Strict cookie.
+Email address, then a 6-digit one-time code. No passwords. Only the addresses in `OWNER_EMAIL` (comma-separated, kept in the Worker's settings) can get a code, and the code goes to the address that was typed; any other address sees exactly the same pages and nothing is sent. Codes work once, end after 5 minutes, are stored hashed, and allow 5 wrong tries; code requests and wrong tries are limited. If the mail service refuses a code, the failure is logged and that code can never work. Sessions last 12 hours in an HttpOnly, SameSite=Strict cookie.
 
 ## Where it runs
 
@@ -49,18 +49,14 @@ Set as Cloudflare secrets (`wrangler secret put NAME`), never in a file in the r
 | `WA_PHONE_NUMBER_ID` | From WhatsApp Manager, for the number |
 | `WA_APP_SECRET` | The Meta app's secret, to check webhooks really come from Meta |
 | `WA_VERIFY_TOKEN` | Any long random text; typed again in the Meta app's webhook settings |
-| `WA_LOGIN_TEMPLATE` | Name of the approved authentication template, e.g. `orbelis_login_code` |
 | `ANTHROPIC_API_KEY` | For the assistant's replies (`claude-opus-5-6` by default, `AGENT_MODEL` to change) |
 | `SESSION_SECRET` | 32+ random characters |
-| `OWNER_PHONE` | The number typed on the sign-in page (may be the Orbelis number) |
-| `OWNER_EMAIL` | Where sign-in codes and "needs you" emails go |
-| `OWNER_WHATSAPP` | Optional second phone for WhatsApp codes; must not be the Orbelis number |
-| `WA_BUSINESS_PHONE` | The Orbelis WhatsApp number, so `OWNER_WHATSAPP` can be checked against it |
+| `OWNER_EMAIL` | The addresses allowed to sign in, comma-separated. Codes go to the one typed; the first also gets "needs you" emails |
 | `RESEND_API_KEY`, `MAIL_FROM` | Email through Resend from `mail.orbelis.co` (already verified for BeatBook) |
 
 ## Going live, in order (each step waits for Shakir's yes)
 
-1. **Put it online (free workers.dev address, no DNS change).** Done 1 Jan 2027: the Cloudflare Worker `orbelis-sales-agent` builds from this folder on every push to its production branch (Workers Builds, root `agents/sales-agent`, build `npm ci`, deploy `npx wrangler deploy`), with its own D1 database `orbelis-sales-agent`. Switch the production branch to `main` once this is merged. To deploy by hand instead: `OWNER_PHONE=... OWNER_EMAIL=... npm run deploy` where wrangler is signed in to the Orbelis Cloudflare account. It creates the D1 database and tables, uploads the Worker and makes `SESSION_SECRET`. Until Meta is connected it runs in waiting mode: sign-in and the inbox work, nothing can be sent, and `/health` lists what is still to set.
+1. **Put it online (free workers.dev address, no DNS change).** Done 1 Jan 2027: the Cloudflare Worker `orbelis-sales-agent` builds from this folder on every push to its production branch (Workers Builds, root `agents/sales-agent`, build `npm ci`, deploy `npx wrangler deploy`), with its own D1 database `orbelis-sales-agent`. Switch the production branch to `main` once this is merged. To deploy by hand instead: `OWNER_EMAIL=... npm run deploy` where wrangler is signed in to the Orbelis Cloudflare account. It creates the D1 database and tables, uploads the Worker and makes `SESSION_SECRET`. Until Meta is connected it runs in waiting mode: sign-in and the inbox work, nothing can be sent, and `/health` lists what is still to set.
 2. **Sign-in email.** In Resend make a send-only key and paste it as the secret `RESEND_API_KEY` (Cloudflare > Workers > orbelis-sales-agent > Settings > Variables and Secrets).
 3. **Meta test number.** Orbelis's own Meta Business portfolio, then a Business-type developer app with WhatsApp added. From WhatsApp > API Setup copy the temporary access token (`WA_TOKEN`) and the test number's Phone number ID (`WA_PHONE_NUMBER_ID`); from App settings > Basic copy the App secret (`WA_APP_SECRET`). Make up a long random `WA_VERIFY_TOKEN`. Paste all four as secrets. Then in WhatsApp > Configuration set the callback URL to `<address>/webhook` with the same verify token, and subscribe to the `messages` field. Add up to 5 of your own numbers as test recipients and message the test number.
 4. **Claude key.** `ANTHROPIC_API_KEY` with a monthly spending limit. Without it every message gets the holding reply and is flagged for Shakir.

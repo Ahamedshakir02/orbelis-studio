@@ -7,7 +7,7 @@ import { createApp } from './app.js'
 import { claudeBrain } from './brain.js'
 import { sampleBrain } from './sample-brain.js'
 import { cloudApi, fakeWhatsApp, notConnected, GRAPH_VERSION } from './whatsapp.js'
-import { whatsappCodeSender, emailCodeSender, digits } from './auth.js'
+import { emailCodeSender } from './auth.js'
 import biz from '../config/orbelis.json' with { type: 'json' }
 
 
@@ -16,18 +16,14 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
   const simulator = !real && simulatorAllowed && env.SIMULATOR === '1' ? fakeWhatsApp() : null
   // Online before Meta is connected: the inbox and sign-in work, the webhook only answers Meta's check, nothing is sent.
   const waiting = !real && !simulator
-  for (const k of ['SESSION_SECRET', ...(real ? ['WA_APP_SECRET', 'WA_VERIFY_TOKEN', 'OWNER_PHONE'] : [])]) {
+  for (const k of ['SESSION_SECRET', ...(real ? ['WA_APP_SECRET', 'WA_VERIFY_TOKEN'] : [])]) {
     if (!env[k]) throw new Error(`Missing setting ${k}. See the README.`)
   }
   if (env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET must be at least 32 random characters.')
-  // OWNER_PHONE is the number typed on the sign-in page. It may be the Orbelis number itself, because a number
-  // can't send WhatsApp to itself: codes then go by email, or to OWNER_WHATSAPP, a second phone, if one is set.
-  const businessPhone = digits(env.WA_BUSINESS_PHONE || '')
-  const codeWhatsapp = digits(env.OWNER_WHATSAPP || '')
-  if (codeWhatsapp && businessPhone && codeWhatsapp === businessPhone) throw new Error('OWNER_WHATSAPP must be a different phone from the Orbelis WhatsApp number.')
-  if (real && !(env.RESEND_API_KEY && env.OWNER_EMAIL) && !(env.WA_LOGIN_TEMPLATE && codeWhatsapp)) {
-    throw new Error('Set a way to get sign-in codes: RESEND_API_KEY and OWNER_EMAIL, or WA_LOGIN_TEMPLATE and OWNER_WHATSAPP.')
-  }
+  // Sign-in is by email and one-time code only. OWNER_EMAIL holds the allowed addresses, separated by commas;
+  // only those get a code, and the first one also gets the emails about chats that need Shakir.
+  const ownerEmails = [...new Set(String(env.OWNER_EMAIL || (simulator ? 'owner@example.com' : '')).split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e)))]
+  if (real && !(env.RESEND_API_KEY && ownerEmails.length)) throw new Error('Set RESEND_API_KEY and OWNER_EMAIL so sign-in codes can be sent.')
 
   const version = env.WA_GRAPH_VERSION || GRAPH_VERSION
   const wa = real ? cloudApi({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, version }) : simulator || notConnected()
@@ -45,9 +41,8 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
     verifyToken: env.WA_VERIFY_TOKEN || '',
     phoneNumberId: env.WA_PHONE_NUMBER_ID || 'SIMULATOR',
     sessionSecret: env.SESSION_SECRET,
-    ownerPhone: digits(env.OWNER_PHONE || (simulator ? '919800000000' : '')),
-    ownerEmail: env.OWNER_EMAIL || '',
-    codeWhatsapp,
+    ownerEmails,
+    ownerEmail: ownerEmails[0] || '',
     secureCookies: !simulator,
     waiting,
     // What /health reports as still to set, by name only (never values).
@@ -55,15 +50,11 @@ export function build(env, { db, simulatorAllowed = false, log = console, localC
       ...(real ? [] : ['WA_TOKEN', 'WA_PHONE_NUMBER_ID', 'WA_APP_SECRET', 'WA_VERIFY_TOKEN'].filter((k) => !env[k] && !simulator)),
       ...(keyed || simulator ? [] : ['ANTHROPIC_API_KEY']),
       ...(simulator || (env.RESEND_API_KEY && env.OWNER_EMAIL) ? [] : ['RESEND_API_KEY', 'OWNER_EMAIL'].filter((k) => !env[k])),
-      ...(simulator || env.OWNER_PHONE ? [] : ['OWNER_PHONE']),
     ],
   }
 
   const mailFrom = env.MAIL_FROM || 'Orbelis inbox <inbox@mail.orbelis.co>'
   const codeSenders = {}
-  if (real && env.WA_LOGIN_TEMPLATE && codeWhatsapp) {
-    codeSenders.whatsapp = whatsappCodeSender({ token: env.WA_TOKEN, phoneNumberId: env.WA_PHONE_NUMBER_ID, template: env.WA_LOGIN_TEMPLATE, language: env.WA_LOGIN_TEMPLATE_LANG || 'en', version })
-  }
   if (env.RESEND_API_KEY && config.ownerEmail) codeSenders.email = emailCodeSender({ apiKey: env.RESEND_API_KEY, from: mailFrom })
   // Local demo only: with no way to send, the code is printed in the terminal that runs the demo.
   if (simulator && localCodeLog && !codeSenders.email) codeSenders.local = localCodeLog

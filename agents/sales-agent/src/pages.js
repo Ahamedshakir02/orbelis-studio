@@ -1,3 +1,4 @@
+import { CODE_MS } from './auth.js'
 // The inbox, login and simulator pages. Kept as strings in a module so the
 // Worker can serve them with no asset setup. Customer text is always put on
 // the page with textContent, never as HTML.
@@ -8,31 +9,38 @@ const MARK = '<span class="mark">orbelis<span class="dot">.</span></span>'
 
 const clean = (t) => String(t ?? '').replace(/[<>&"]/g, '')
 
-export function loginPage(step = 'phone', info = '', error = '', { whatsapp = true } = {}) {
-  const notice = `${info ? `<p class="muted">${clean(info)}</p>` : ''}${error ? `<p class="error" role="alert">${clean(error)}</p>` : ''}`
-  const body = step === 'code'
-    ? `<h1>Enter your code</h1>${notice}
+export function loginPage(step = 'start', info = '', error = '') {
+  const notice = `${info ? `<p class="login-note">${clean(info)}</p>` : ''}${error ? `<p class="error" role="alert">${clean(error)}</p>` : ''}`
+  const side = step === 'code'
+    ? `<p class="d login-big">Check your email<span class="dot">.</span></p><p class="login-lead">The code works once and ends after ${CODE_MS / 60_000} minutes.</p>`
+    : '<p class="d login-big">Leads, chats and money, in one place<span class="dot">.</span></p><p class="login-lead">The private inbox for Orbelis.</p>'
+  const form = step === 'code'
+    ? `<h1 class="d">Enter your code</h1>${notice}
   <form method="post" action="/login/verify">
     <label for="code">6-digit code</label>
-    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+    <input id="code" class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
     <button type="submit" class="btn primary">Sign in</button>
   </form>
-  <form method="post" action="/login/email" class="alt"><button type="submit" class="link">${whatsapp ? "Didn't get it on WhatsApp? Send it by email" : "Didn't get it? Send a new code by email"}</button></form>
-  <p class="small"><a href="/login">Use a different number</a></p>`
-    : `<h1>Sign in</h1><p class="muted">Leads and chats from the Orbelis WhatsApp number. Type your number and we'll send you a one-time code.</p>${notice}
+  <div class="login-links">
+    <form method="post" action="/login/email"><button type="submit" class="link">Send a new code</button></form>
+    <a href="/login">Use a different email</a>
+  </div>`
+    : `<h1 class="d">Sign in</h1>${notice}
   <form method="post" action="/login/start">
-    <label for="phone">Your phone number</label>
-    <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required autofocus>
-    <button type="submit" name="via" value="email" class="btn primary">Email me the code</button>
-    ${whatsapp
-      ? '<button type="submit" name="via" value="whatsapp" class="btn">Send it on WhatsApp</button>'
-      : '<button type="button" class="btn" disabled aria-describedby="wa-off">Send it on WhatsApp</button><p class="small muted" id="wa-off">WhatsApp codes are not connected yet.</p>'}
+    <label for="email">Your email</label>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required autofocus>
+    <button type="submit" class="btn primary">Email me the code</button>
   </form>
-  <p class="small muted">The code goes to the email address set up for this inbox.</p>`
+  <p class="login-note">We'll email you a one-time code. No password needed.</p>`
   return `${HEAD('Sign in · Orbelis inbox')}<body class="login">
-<main class="login-card">
-  <p class="brand">${MARK} <span class="sub">inbox</span></p>
-  ${body}
+<main class="login-wrap">
+  <section class="login-side">
+    <p class="d login-mark">orbelis<span class="dot">.</span> <span class="sub">inbox</span></p>
+    ${side}
+  </section>
+  <section class="login-card">
+    ${form}
+  </section>
 </main></body></html>`
 }
 
@@ -50,8 +58,30 @@ input:focus,textarea:focus,select:focus,.btn:focus-visible,.link:focus-visible{o
 textarea{resize:vertical}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 0}label>input,label>textarea,label>select{margin-top:4px;color:var(--ink);font-size:15px}
 .error{color:var(--red);margin:8px 0 0}
 /* login */
-body.login{display:grid;place-items:center;background:radial-gradient(1200px 600px at 80% -10%,var(--cobalt-soft),#fff 60%)}
-.login-card{width:min(400px,92vw);padding:36px;border:1px solid var(--line);border-radius:24px;background:#fff}.login-card form{margin-top:18px}.login-card .alt{margin-top:10px}.login-card a{color:var(--cobalt)}.login-card .btn{margin-top:16px;width:100%}
+body.login{background:var(--cobalt);min-height:100%}
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr)}
+.login-side{position:relative;overflow:hidden;color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.login-side:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--sun);right:-120px;bottom:-120px}
+.login-side > *{position:relative;z-index:1}
+.login-mark{margin:0;font-size:34px}.login-mark .sub{font-family:Manrope,sans-serif;font-size:16px;letter-spacing:0;color:rgba(255,255,255,.75);margin-left:4px}
+.login-big{font-size:clamp(40px,5.4vw,76px);line-height:1.02;margin:0;max-width:11ch}
+.login-lead{margin:14px 0 0;font-size:18px;color:rgba(255,255,255,.85);max-width:30ch}
+.login-card{background:#fff;border-radius:32px 0 0 32px;padding:56px;display:flex;flex-direction:column;justify-content:center}
+.login-card > *{width:100%;max-width:400px}
+.login-card h1{font-size:40px;margin:0 0 6px}
+.login-card form{margin-top:8px}.login-card label{font-size:14px;margin-top:18px}
+.login-card input{font-size:18px;padding:14px 16px;border-radius:14px;margin-top:6px}
+.login-card .code-input{font-family:'Space Grotesk',Manrope,sans-serif;font-size:30px;letter-spacing:.3em;text-align:center}
+.login-card .btn{margin-top:16px;width:100%;padding:14px 18px;font-size:16px}
+.login-note{color:var(--muted);font-size:14px;margin:16px 0 0}
+.login-links{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:14px;font-size:14px}.login-links form{margin:0}.login-links a,.login-links .link{color:var(--cobalt);font-size:14px}
+@media (max-width:820px){
+  .login-wrap{display:flex;flex-direction:column}
+  .login-side{padding:28px 22px 56px;gap:28px}.login-side:after{width:170px;height:170px;right:-60px;top:-60px;bottom:auto}
+  .login-mark{font-size:28px}.login-big{font-size:40px}.login-lead{font-size:16px}
+  .login-card{flex:1;border-radius:28px 28px 0 0;margin-top:-28px;padding:30px 22px 40px;justify-content:flex-start}
+  .login-card h1{font-size:32px}
+}
 /* app */
 `
 

@@ -1,9 +1,10 @@
 // The web side: Meta's webhook, the login, the inbox and its API, and (locally
 // only) the WhatsApp simulator. A fetch handler, so Cloudflare Workers and the
 // local Node server (local.js) both run exactly this.
+import { cleanHit } from './site-counts.js'
 import { readWebhook, verifySignature, sign } from './whatsapp.js'
 import { OwnerError } from './agent.js'
-import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, samePhone, randomCode, randomId, hashCode, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN } from './auth.js'
+import { makeSession, validSession, sessionCookie, clearSession, challengeCookie, clearChallenge, challengeId, randomCode, randomId, hashCode, CODE_MS, MAX_TRIES, MAX_CODES_PER_15_MIN } from './auth.js'
 import { STAGES } from './brain.js'
 import { todayIn } from './store.js'
 import { loginPage, INBOX_CSS, simulatorPage, SIMULATOR_JS } from './pages.js'
@@ -19,8 +20,7 @@ const NEEDS = ['website', 'app', 'ai_tool', 'not_sure', 'other']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const LOGIN_LIMIT = 10          // wrong codes from one address in 15 minutes
 const LOGIN_WINDOW_MS = 15 * 60_000
-const SENT_WA = 'If that number is set up, a code is on its way. It comes on WhatsApp, or by email if WhatsApp is not available.'
-const SENT_EMAIL = 'If that number is set up, a code is on its way to your email.'
+const SENT = 'If that address is allowed, a code is on its way. It can take a minute, and may land in Spam.'
 
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY, ...headers } })
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...SECURITY } })
@@ -66,21 +66,18 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
 
   const ipOf = (req) => req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local'
 
-  const waCodes = Boolean(codeSenders.whatsapp && config.codeWhatsapp)
-  const page = (step, info = '', error = '') => loginPage(step, info, error, { whatsapp: waCodes })
+  const page = (step, info = '', error = '') => loginPage(step, info, error)
+  const cleanEmail = (v) => String(v ?? '').trim().toLowerCase().slice(0, 200)
 
-  /** Sends a code for a real sign-in. WhatsApp (to the second phone) first if set; email if that is missing, fails, or email is asked for. */
-  async function deliver(id, code, preferEmail) {
-    const order = preferEmail ? ['email'] : ['whatsapp', 'email']
-    for (const channel of order) {
-      const send = codeSenders[channel]
-      const to = channel === 'whatsapp' ? config.codeWhatsapp : config.ownerEmail
-      if (!send || !to) continue
-      try { await send(to, code, id); return channel } catch (e) { log.error?.(`[login] ${channel} code failed: ${e.message}`) }
+  /** Emails a code to an allowed address. Returns true when the mail service accepted it. */
+  async function deliver(to, code, id) {
+    if (codeSenders.email) {
+      try { await codeSenders.email(to, code, id); return true } catch (e) { log.error?.(`[login] code email failed: ${e.message}`) }
+      return false
     }
-    if (codeSenders.local) { codeSenders.local(code); return 'local' }
+    if (codeSenders.local) { codeSenders.local(code); return true }
     log.error?.('[login] no way to send a sign-in code is set up')
-    return ''
+    return false
   }
 
   async function login(req, path) {
@@ -88,47 +85,48 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString()
     const step = new URL(req.url).searchParams.get('step')
     if (req.method === 'GET') {
-      const sent = waCodes && new URL(req.url).searchParams.get('via') === 'whatsapp' ? SENT_WA : SENT_EMAIL
-      return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'phone', step === 'code' ? sent : ''))
+      return html(page(step === 'code' && challengeId(req.headers.get('Cookie')) ? 'code' : 'start', step === 'code' ? SENT : ''))
     }
-    if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(page('phone', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
+    if ((await store.loginAttempts(ip, since)) >= LOGIN_LIMIT) return html(page('start', '', 'Too many wrong tries. Wait 15 minutes and try again.'), 429)
     const form = await req.formData()
 
     if (path === '/login' || path === '/login/start') {
       const counts = await store.codeRequests(since, ip)
-      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('phone', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
-      const real = samePhone(config.ownerPhone, form.get('phone')) && counts.real < MAX_CODES_PER_15_MIN
+      if (counts.fromIp >= MAX_CODES_PER_15_MIN * 2) return html(page('start', '', 'Too many codes asked for. Wait 15 minutes and try again.'), 429)
+      const email = cleanEmail(form.get('email'))
+      const allowed = (config.ownerEmails || []).includes(email)
+      const real = allowed && counts.real < MAX_CODES_PER_15_MIN
+      if (allowed && !real) log.error?.('[login] code not sent: too many codes asked for in 15 minutes')
       const id = randomId()
       const code = randomCode()
-      // Unknown numbers get the same page and a code that can never work, so the page never says whose number is set up.
-      const channel = real ? await deliver(id, code, form.get('via') !== 'whatsapp' || !waCodes) : ''
-      await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, real ? code : randomCode() + randomId()), real: real && channel, channel, ip, expiresAt: new Date(Date.now() + CODE_MS).toISOString() })
-      return redirect(`/login?step=code&via=${form.get('via') === 'whatsapp' && waCodes ? 'whatsapp' : 'email'}`, { 'Set-Cookie': challengeCookie(id, { secure }) })
+      // Any other address gets the same page and a code that can never work, so the page never says which addresses are allowed.
+      const sent = real ? await deliver(email, code, id) : false
+      await store.addLoginCode({ id, codeHash: await hashCode(config.sessionSecret, id, sent ? code : randomCode() + randomId()), real: sent, channel: sent ? 'email' : '', sentTo: sent ? email : '', ip, expiresAt: new Date(Date.now() + CODE_MS).toISOString() })
+      return redirect('/login?step=code', { 'Set-Cookie': challengeCookie(id, { secure }) })
     }
 
     const id = challengeId(req.headers.get('Cookie'))
     const c = id ? await store.loginCode(id) : null
     if (path === '/login/email') {
       const counts = await store.codeRequests(since, ip)
-      if (c && c.real && !c.used && counts.real < MAX_CODES_PER_15_MIN + 2) {
+      if (c && c.real && !c.used && c.sent_to && counts.real < MAX_CODES_PER_15_MIN + 2) {
         const code = randomCode()
-        const channel = await deliver(id, code, true)
-        if (channel) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), channel, expires_at: new Date(Date.now() + CODE_MS).toISOString() })
+        if (await deliver(c.sent_to, code, id)) await store.updateLoginCode(id, { code_hash: await hashCode(config.sessionSecret, id, code), expires_at: new Date(Date.now() + CODE_MS).toISOString(), tries: 0 })
       }
-      return html(page('code', 'If that number is set up, a new code is on its way by email.'))
+      return html(page('code', 'If that address is allowed, a new code is on its way.'))
     }
 
     if (path === '/login/verify') {
       const typed = String(form.get('code') ?? '').replace(/\D/g, '')
       if (!c || c.used || c.expires_at < new Date().toISOString() || c.tries >= MAX_TRIES) {
-        return html(page('phone', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
+        return html(page('start', '', 'That code has ended. Ask for a new one.'), 401, { 'Set-Cookie': clearChallenge({ secure }) })
       }
       const ok = c.real && typed.length === 6 && (await hashCode(config.sessionSecret, id, typed)) === c.code_hash
       if (!ok) {
         await store.updateLoginCode(id, { tries: c.tries + 1 })
         await store.recordFailedLogin(ip)
         const left = MAX_TRIES - c.tries - 1
-        return html(page(left > 0 ? 'code' : 'phone', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
+        return html(page(left > 0 ? 'code' : 'start', '', left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries for this code. Ask for a new one.'), 401)
       }
       await store.updateLoginCode(id, { used: 1 })
       const headers = new Headers({ Location: '/inbox' })
@@ -215,6 +213,10 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     if ((m = path.match(/^\/api\/invoices\/(\d+)\/payments\/(\d+)$/)) && req.method === 'DELETE') {
       if (!(await store.invoice(Number(m[1])))) return json({ error: 'No such invoice.' }, 404)
       return json({ invoice: await store.deletePayment(Number(m[1]), Number(m[2])) })
+    }
+    if (path === '/api/site' && req.method === 'GET') {
+      const q = new URL(req.url).searchParams
+      return json({ site: await store.siteSummary({ days: q.get('days') || 30, host: q.get('test') === '1' ? 'preview' : 'orbelis.co' }) })
     }
     if (path === '/api/clients' && req.method === 'GET') return json({ clients: await store.clients() })
     if (path === '/api/clients' && req.method === 'POST') {
@@ -310,11 +312,34 @@ export function createApp({ config, store, agent, simulator = null, codeSenders 
     return null
   }
 
+  // Beacons from orbelis.co: one page view or one WhatsApp tap. Open to anyone (the site sends them),
+  // always answers 204, and keeps only daily totals. Nothing that identifies the visitor is stored.
+  const hitsByIp = new Map()
+  async function countHit(req) {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' }
+    const done = () => new Response(null, { status: 204, headers: cors })
+    if (req.method !== 'POST') return done()
+    const ip = req.headers.get('cf-connecting-ip') || ''
+    const minute = Math.floor(Date.now() / 60000)
+    const seen = hitsByIp.get(ip)
+    if (seen && seen.minute === minute && seen.n >= 30) return done()
+    hitsByIp.set(ip, { minute, n: seen && seen.minute === minute ? seen.n + 1 : 1 })
+    if (hitsByIp.size > 5000) hitsByIp.clear()
+    const raw = await req.text().catch(() => '')
+    if (raw.length > 1000) return done()
+    let body
+    try { body = JSON.parse(raw) } catch { return done() }
+    const hit = cleanHit(body, { userAgent: req.headers.get('user-agent') || '' })
+    if (hit) await store.countHit(hit)
+    return done()
+  }
+
   return async function fetch(req, ctx) {
     const url = new URL(req.url)
     const path = url.pathname.replace(/\/+$/, '') || '/'
     try {
       if (path === '/webhook') return await webhook(req, ctx)
+      if (path === '/c') return await countHit(req)
       if (path === '/health') return json({ ok: true, whatsapp: config.waiting ? 'not connected yet' : config.transportName, still_to_set: config.missing ?? [] })
       if (simulator && path.startsWith('/simulator')) {
         const r = await sim(req, path, ctx)
