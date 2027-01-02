@@ -1,11 +1,11 @@
 import { codeEmail } from './email.js'
-// Sign-in for the inbox: phone number, then a one-time code. No passwords.
+// Sign-in for the inbox: an email address, then a one-time code. No passwords.
 //
-// The code goes to Shakir's WhatsApp (an approved authentication template from
-// the Orbelis number), or by email if WhatsApp is not set up, fails, or he asks
-// for it. Only the one owner number can ever get a code. Every answer looks the
-// same whether or not the number is known, codes are single use, last 5
-// minutes, are stored hashed, and allow 5 wrong tries.
+// Only the addresses in OWNER_EMAIL ever get a code. Every answer looks the same
+// whether or not an address is allowed. Codes are 8 digits, single use, last 5
+// minutes, are stored hashed, and allow 5 wrong tries in all (asking for the same
+// code again does not give more tries). Sessions are kept in the database, so
+// signing out really ends them, and "Sign out everywhere" ends them all.
 const enc = new TextEncoder()
 const SESSION_COOKIE = 'orbelis_inbox'
 const CHALLENGE_COOKIE = 'orbelis_signin'
@@ -16,6 +16,7 @@ export const MAX_CODES_PER_15_MIN = 4   // real code emails, for everyone togeth
 export const MAX_CODES_PER_IP = 3        // real code emails asked for from one address
 export const MAX_RESENDS = 2             // "Send a new code" on one sign-in
 export const MAX_CODE_EMAILS_PER_DAY = 20 // keeps the email allowance (shared with BeatBook) safe
+export const CODE_DIGITS = 8
 
 function b64url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/[+/=]/g, (c) => ({ '+': '-', '/': '_', '=': '' })[c])
@@ -44,9 +45,14 @@ export function samePhone(owner, typed) {
   return same(a, b)
 }
 
+/** 8 random digits, without the small bias a plain modulo would give. */
 export function randomCode() {
-  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000
-  return String(n).padStart(6, '0')
+  const max = 10 ** CODE_DIGITS
+  const limit = Math.floor(0xffffffff / max) * max
+  let n
+  do n = crypto.getRandomValues(new Uint32Array(1))[0]
+  while (n >= limit)
+  return String(n % max).padStart(CODE_DIGITS, '0')
 }
 
 export function randomId() {
@@ -54,6 +60,7 @@ export function randomId() {
 }
 
 export const hashCode = (secret, id, code) => hmac(secret, `code:${id}:${code}`)
+export const keyedHash = (secret, text) => hmac(secret, text)
 
 export function maskPhone(p) {
   const d = digits(p)
@@ -66,19 +73,23 @@ export function maskEmail(e) {
 
 // ---- Session (after a correct code) ----
 
+/** A new session: the cookie value, and the keyed hash of its id that the database keeps. */
 export async function makeSession(secret, now = Date.now()) {
   const exp = String(now + SESSION_MS)
-  return `${exp}.${await hmac(secret, `session:${exp}`)}`
+  const id = randomId()
+  return { value: `${exp}.${id}.${await hmac(secret, `session:${exp}:${id}`)}`, idHash: await hmac(secret, `sid:${id}`), expiresAt: new Date(Number(exp)).toISOString() }
 }
 
 function readCookie(header, name) {
   return (header ?? '').split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? ''
 }
 
-export async function validSession(secret, cookieHeader, now = Date.now()) {
-  const [exp, sig] = readCookie(cookieHeader, SESSION_COOKIE).split('.')
-  if (!secret || !exp || !sig || !(Number(exp) > now)) return false
-  return same(await hmac(secret, `session:${exp}`), sig)
+/** The session's id hash if the cookie is genuine and not past its time, else ''. The caller checks the database. */
+export async function sessionIdHash(secret, cookieHeader, now = Date.now()) {
+  const [exp, id, sig, extra] = readCookie(cookieHeader, SESSION_COOKIE).split('.')
+  if (!secret || !exp || !id || !sig || extra !== undefined || !(Number(exp) > now)) return ''
+  if (!same(await hmac(secret, `session:${exp}:${id}`), sig)) return ''
+  return hmac(secret, `sid:${id}`)
 }
 
 const attrs = (secure, maxAge) => `Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
@@ -87,6 +98,11 @@ export const clearSession = ({ secure = true } = {}) => `${SESSION_COOKIE}=; ${a
 export const challengeCookie = (id, { secure = true } = {}) => `${CHALLENGE_COOKIE}=${id}; ${attrs(secure, CODE_MS / 1000)}`
 export const clearChallenge = ({ secure = true } = {}) => `${CHALLENGE_COOKIE}=; ${attrs(secure, 0)}`
 export const challengeId = (cookieHeader) => readCookie(cookieHeader, CHALLENGE_COOKIE)
+// Set while a Claude connector sign-in waits for the emailed code, so the consent page follows it.
+const NEXT_COOKIE = 'orbelis_connect'
+export const nextCookie = (id, { secure = true } = {}) => `${NEXT_COOKIE}=${id}; ${attrs(secure, 15 * 60)}`
+export const clearNext = ({ secure = true } = {}) => `${NEXT_COOKIE}=; ${attrs(secure, 0)}`
+export const nextId = (cookieHeader) => readCookie(cookieHeader, NEXT_COOKIE)
 
 // ---- Sending the code ----
 

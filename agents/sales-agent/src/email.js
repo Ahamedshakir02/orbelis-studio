@@ -5,7 +5,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 export function codeEmail(code, { minutes = 5 } = {}) {
   const digits = String(code).replace(/\D/g, '')
-  const spaced = `${digits.slice(0, 3)} ${digits.slice(3)}`
+  const spaced = digits.length === 8 ? `${digits.slice(0, 4)} ${digits.slice(4)}` : `${digits.slice(0, 3)} ${digits.slice(3)}`
   const subject = `${spaced} is your Orbelis inbox code`
   const text = [
     'orbelis.',
@@ -16,7 +16,7 @@ export function codeEmail(code, { minutes = 5 } = {}) {
     '',
     `It works once and ends in ${minutes} minutes.`,
     '',
-    "Didn't ask for this? Ignore it. Someone typed your number on the sign-in page, and they can't get in without this code.",
+    "Didn't ask for this? Ignore it. Someone typed this address on the sign-in page, and they can't get in without this code.",
     '',
     'Orbelis · orbelis.co',
   ].join('\n')
@@ -50,7 +50,7 @@ export function codeEmail(code, { minutes = 5 } = {}) {
     </td></tr>
     </table>
     <p class="muted" style="margin:16px 0 0;font-size:15px;line-height:1.5;color:#5d6170">It works once and ends in <strong class="ink" style="color:#14161f">${minutes} minutes</strong>.</p>
-    <p class="muted rule" style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e7e8ee;font-size:13px;line-height:1.55;color:#5d6170">Didn't ask for this? Ignore it. Someone typed your number on the sign-in page, and they can't get in without this code.</p>
+    <p class="muted rule" style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e7e8ee;font-size:13px;line-height:1.55;color:#5d6170">Didn't ask for this? Ignore it. Someone typed this address on the sign-in page, and they can't get in without this code.</p>
   </td></tr>
   </table>
   <p class="muted" style="margin:18px 0 0;font-family:Manrope,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;color:#8a8e9c">Orbelis · <a href="https://orbelis.co" style="color:#8a8e9c;text-decoration:underline">orbelis.co</a></p>
